@@ -1,0 +1,10 @@
+# Registro de uso de IA
+Registro retrospectivo inicial, não transcrição integral.
+
+## 04/12/2026 — ideação e organização
+A candidata solicitou pesquisa sobre objetivos do Comer Fora, chuva de ideias, experiências personalizadas, combinação de funcionalidades e etapas de produto. A IA sugeriu alternativas, fluxo integrado e riscos. A candidata selecionou ideias de interesse, propôs transporte integrado e questionou a complexidade de materiais para restaurantes. Em seguida, aprovou explorar a direção de experiências conectadas à inteligência de ocupação e pediu documentação versionada.
+
+A documentação inicial foi redigida com auxílio do ChatGPT e registrada via conector GitHub a pedido da candidata. Não houve construção ou testes de software nesta etapa.
+
+## Para próximas interações
+Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.
