@@ -13,3 +13,6 @@ Registrar decisão, data, alternativas, justificativa, evidência, status e impa
 
 ## Revisão de naming — 04/12/2026
 A candidata decidiu manter o nome Comer Fora, preservando a identidade da vertical existente. A proposta é uma evolução conceitual do produto, não uma nova marca. Discover, Go e Growth são rótulos internos de módulos, não marcas independentes.
+
+## Infraestrutura — 04/12/2026
+Candidata escolheu Vercel para hospedagem e banco integrado. Recomendação: PostgreSQL via Neon Marketplace, substituindo a sugestão anterior de Supabase. Provisionamento pendente; detalhes em docs/11-arquitetura-infraestrutura.md.
