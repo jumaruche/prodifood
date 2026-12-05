@@ -101,3 +101,15 @@ Recomendada a exclusão dos deploys antigos `prodifood-40wu27qen`, `-mqr8vbptl` 
 1. Aceitar os termos do Neon na conta pessoal da Vercel; depois provisionar o plano gratuito, conectar e aplicar a migration.
 2. Aprovar o template das telas (prompts/04-template-telas.md) e decidir o destino das telas provisórias.
 3. Merge na `main` (gera deploy de produção) e teste em janela anônima.
+
+### Atualização de 05/12, 00:27 — banco e limpeza dos deploys antigos
+| Ação | Resultado |
+|---|---|
+| Exclusão, aprovada pela candidata, dos deploys `prodifood-40wu27qen`, `-mqr8vbptl` e `-32bdgswvy`, anteriores à correção | Removidos; endereços respondem 404 |
+| Aceite dos termos do Neon pela candidata e provisionamento (`prodifood-db`, plano gratuito, gru1) | Criado e conectado ao projeto |
+| Variáveis do banco | Criadas pela integração, criptografadas; cópia local em `.env.local`, ignorada pelo Git |
+| `npm run db:migrate` | Migration aplicada; tabela `workspaces` presente |
+| Aplicação compilada e iniciada localmente | `/api/saude` 200 `conectado`; página informa banco conectado; cabeçalho noindex presente |
+| Busca pela senha do banco no JavaScript do cliente, no HTML e nos arquivos versionados | Nenhuma ocorrência |
+
+Pendências restantes: aprovação do template das telas; merge na `main` e teste do link em janela anônima. Limitação: produção, preview e desenvolvimento usam o mesmo banco.
