@@ -3,6 +3,10 @@
 !.env.example
 node_modules/
 .next/
-.vercel/
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+coverage/
 __pycache__/
 *.log
+.playwright-mcp/
