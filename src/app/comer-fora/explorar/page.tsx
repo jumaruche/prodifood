@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal, campo, rotulo } from "@/components/estilos";
+import { AbasDeExplorar } from "@/components/Experiencia";
 import { Foto } from "@/components/Foto";
 import { catalogoDoDia } from "@/domain/catalogo";
 import { aplicarFiltros, BAIRROS, lerFiltros, OCASIOES, ORCAMENTOS, type Parametros } from "@/domain/filtros";
@@ -19,6 +20,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
     <>
       <Cabecalho titulo="Explorar" voltar="/comer-fora" />
       <main className="flex flex-col gap-5 px-5 py-5">
+        <AbasDeExplorar atual="restaurantes" />
         {filtros.ocasiao === "de-viagem" && (
           <div className="relative mx-auto aspect-[8/3] w-full max-w-[25rem] overflow-hidden rounded-2xl bg-[#3b2214]">
             <Foto src={doAcervo("sao-paulo").src} sizes="(min-width: 440px) 400px, 90vw" prioridade />

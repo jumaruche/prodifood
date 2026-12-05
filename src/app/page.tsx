@@ -17,7 +17,7 @@ const acessos: { destino: string; icone: NomeIcone; titulo: string; texto: strin
     destino: "/parceiro",
     icone: "loja",
     titulo: "Sou restaurante",
-    texto: "Quero ver as reservas recebidas.",
+    texto: "Quero ver demanda, publicar experiências e acompanhar reservas.",
   },
 ];
 
