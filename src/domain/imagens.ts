@@ -34,23 +34,15 @@ export const imagemDaOcasiao: Record<string, string> = {
   "em-grupo": doAcervo("mesa-compartilhada").src,
 };
 
-export const banners = [
-  {
-    imagem: doAcervo("gastronomia"),
+export const destaquesDoInicio = {
+  principal: {
+    imagem: doAcervo("amigos-jantar"),
     titulo: "Hoje merece algo diferente.",
-    chamada: "Explorar restaurantes",
     destino: "/comer-fora/explorar",
   },
-  {
-    imagem: doAcervo("amigos-jantar"),
-    titulo: "Mesa para reunir a turma.",
-    chamada: "Ver opções em grupo",
-    destino: "/comer-fora/explorar?ocasiao=em-grupo",
-  },
-  {
+  viagem: {
     imagem: doAcervo("sao-paulo"),
-    titulo: "De viagem por São Paulo?",
-    chamada: "Ver sugestões",
+    titulo: "Descubra os sabores de São Paulo",
     destino: "/comer-fora/explorar?ocasiao=de-viagem",
   },
-];
+};
