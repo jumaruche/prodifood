@@ -113,3 +113,20 @@ Recomendada a exclusão dos deploys antigos `prodifood-40wu27qen`, `-mqr8vbptl` 
 | Busca pela senha do banco no JavaScript do cliente, no HTML e nos arquivos versionados | Nenhuma ocorrência |
 
 Pendências restantes: aprovação do template das telas; merge na `main` e teste do link em janela anônima. Limitação: produção, preview e desenvolvimento usam o mesmo banco.
+
+### Publicação e validação em produção — 05/12, 11:20
+Template aprovado sem coração, compartilhar, sino e Relatórios; merge na `main` autorizado (prompts/05-conclusao-incremento-0.md).
+
+| Verificação em https://prodifood.vercel.app, sem login | Resultado |
+|---|---|
+| `/`, `/comer-fora`, `/parceiro` | 200 |
+| `/api/saude` | 200 `{"banco":"conectado"}` |
+| Cabeçalhos | noindex, DENY, nosniff, referrer-policy |
+| Larguras 360, 390, 768 e 1280 px nas três rotas | Sem rolagem horizontal, sem imagem quebrada, sem erro no console |
+| Navegação entrada, consumidor e volta | Funcionou |
+| `npm run verificar:exposicao` | 58 caminhos, todos 404 |
+| Senha e host do banco na página inicial e nos scripts carregados por ela | Nenhuma ocorrência |
+
+Incremento 0 concluído segundo os critérios de aceite. Limitações: fotografias são recortes de baixa resolução da imagem de referência e precisam ser substituídas; teste em navegador automatizado, ainda não em aparelho físico.
+
+Erro desta etapa: uma consulta a fontes externas de fotografias foi bloqueada pelo controle de permissões da ferramenta; nenhuma imagem externa foi incorporada.
