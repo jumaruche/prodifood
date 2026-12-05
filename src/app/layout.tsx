@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Figtree } from "next/font/google";
 import "./globals.css";
+
+const figtree = Figtree({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--fonte-figtree",
+});
 
 export const metadata: Metadata = {
   title: "iFood Comer Fora — proposta conceitual",
@@ -11,11 +18,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={figtree.variable}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <div className="flex-1">{children}</div>
-        <footer className="border-t border-neutral-200 bg-white px-4 py-3 text-center text-xs text-secundario">
-          Proposta conceitual independente, sem vínculo oficial com o iFood. Dados sintéticos.
+        <div className="flex flex-1 flex-col">{children}</div>
+        <footer className="border-t border-linha bg-white px-4 py-3 text-center text-xs text-secundario">
+          Proposta conceitual independente, sem vínculo oficial com o iFood. Dados fictícios.
         </footer>
       </body>
     </html>

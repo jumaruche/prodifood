@@ -1,13 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-destaque: #ea1d2c;
-  --color-destaque-escuro: #b3141f;
-  --color-fundo: #f7f7f7;
-  --color-texto: #202020;
-  --color-secundario: #595959;
-  --color-sucesso: #167343;
-  --color-atencao: #946200;
+  --font-sans: var(--fonte-figtree), system-ui, sans-serif;
+  --color-destaque: #d50a28;
+  --color-destaque-escuro: #a80019;
+  --color-rosa: #fdebee;
+  --color-fundo: #faf6f6;
+  --color-texto: #1b1b1f;
+  --color-secundario: #5c5c63;
+  --color-linha: #ebe7e8;
+  --color-sucesso: #12793a;
+  --color-sucesso-fundo: #e4f5ea;
+  --color-atencao: #7a4b00;
+  --color-atencao-fundo: #ffebc2;
+}
+
+@utility fundo-marca {
+  background-image: linear-gradient(135deg, #e5102f 0%, #cc0724 55%, #ae001d 100%);
 }
 
 body {
