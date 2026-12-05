@@ -20,11 +20,11 @@ Aceite: busca dentro do orçamento e região retorna apenas registros compatíve
 
 ## Growth
 - GRO-01 P0: painel de ocupação sintética por faixa horária; capacidade alocada a experiências exibida separadamente das vagas efetivamente reservadas; sem previsão externa.
-- GRO-02 P0: demanda agregada por região, interesse, orçamento e horário, com contagem de interesses e de consumidores únicos calculada por código; interesses vencidos excluídos. Horário ocioso é definido por percentual explícito de vagas livres (valor pendente).
+- GRO-02 P0: demanda agregada por região, interesse, orçamento e horário, com contagem de interesses e de consumidores únicos calculada por código; interesses vencidos excluídos. Horário ocioso: pelo menos 40% de vagas livres, parâmetro configurável e hipótese sem validação.
 - GRO-03 P0: matching de produtor por atividade, região, disponibilidade, capacidade e responsabilidade por materiais; dados simulados.
 - GRO-04 P0: IA gera proposta estruturada apenas com candidatos e dados validados; mostra justificativa, limitações e ao menos um candidato rejeitado com a regra violada, quando houver.
 - GRO-05 P0: simulador determinístico em centavos. Custos separados: alimentação por participante, materiais por participante (zero quando incluídos no cachê; sem duplicar), cachê fixo do produtor, outros custos fixos incrementais e taxa hipotética sobre a receita. Receita = preço × participantes. Contribuição unitária = preço − alimentação − materiais − taxa por participante. Contribuição estimada = contribuição unitária × participantes − cachê − outros fixos. Mínimo econômico = máximo(1, teto((cachê + outros fixos) / contribuição unitária)). Inviável quando contribuição unitária ≤ 0 ou mínimo > capacidade. O parceiro pode elevar o mínimo, nunca reduzi-lo abaixo do econômico. Não chamar de lucro líquido; a estimativa não considera canibalização nem a margem de vagas que seriam vendidas de qualquer forma.
-- GRO-06 P0: parceiro revisa e publica; valida capacidade, conflito de horários, produtor, preço, mínimo e disponibilidade; catálogo atualizado; reserva pendente até mínimo, confirmado ao atingir mínimo; prazo de confirmação e cancelamento de evento explícitos, sem pagamentos reais. Não reduzir status automaticamente após cancelamento sem regra: reavaliar mínimo antes do prazo, depois sinalizar parceiro.
+- GRO-06 P0: parceiro revisa e publica; valida capacidade, conflito de horários, produtor, preço, mínimo e disponibilidade; catálogo atualizado; reserva pendente até mínimo, confirmado ao atingir mínimo; prazo de confirmação e cancelamento de evento explícitos, sem pagamentos reais. Antes do prazo, queda abaixo do mínimo volta o evento a pendente. Evento que não atinge o mínimo dentro do prazo é cancelado, libera a alocação uma única vez e é sinalizado ao parceiro. Queda abaixo do mínimo depois do prazo, em evento já confirmado, apenas sinaliza o parceiro.
 
 Aceite: interesse registrado muda contagem; proposta válida pode ser publicada e encontrada; inviável não publica; estoque de vagas protegido atomicamente.
 
@@ -35,7 +35,7 @@ Aceite: interesse registrado muda contagem; proposta válida pode ser publicada 
 - GO-04 P0: início sugerido = chegada prevista − maior tempo de preparo entre os pratos. Limitação exibida: o cálculo assume pratos em paralelo e não considera quantidade nem fila; não garante comida pronta.
 - GO-05 P0: painel cozinha com aguardando, preparando, pronto, entregue e cancelado; início exige confirmação do parceiro; atraso antes do início recalcula, após início gera alerta. Alteração/cancelamento antes do início; após início, sujeito à avaliação do parceiro. Reserva cancelada devolve capacidade uma única vez.
 - GO-06 P1: link Uber opcional, destino demo, sem corrida real; P2 agendamento/rastreamento real, pagamentos e integração de cozinha.
-- GO-07 P0: registro de chegada, conclusão da visita e avaliação simples (nota, sem texto livre). Quem registra chegada e conclusão está pendente de decisão.
+- GO-07 P0: registro de chegada, conclusão da visita e avaliação simples (nota, sem texto livre). O restaurante registra chegada e conclusão em modo simulado, identificado como tal e permitido antes do horário reservado na demonstração; o consumidor avalia depois da conclusão.
 - GO-08 condicional: após a conclusão, uma recomendação relacionada por regras sobre tags; incluir somente se não comprometer o fluxo principal.
 
 Aceite: reservar, selecionar itens, persistir, recalcular atraso, atualizar estados no parceiro e visualizar no consumidor; concluir visita e avaliar. Impedir overbooking e pedidos indisponíveis. Preços/capacidade validados no servidor.
@@ -64,10 +64,5 @@ Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação
 ## Plano de entrega e cortes
 Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo, reserva. 2: ciclo determinístico interesse→demanda→proposta por template→simulação→publicação. 3: IA e avaliação. 4: Go e conclusão da visita. 5: testes, ajustes, documentação e apresentação. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
 
-## Pendências de decisão
-1. Quem registra chegada e conclusão, e se a demonstração permite concluir antes do horário reservado.
-2. Percentual de vagas livres que define horário ocioso.
-3. Cancelamento automático de evento abaixo do mínimo após o prazo e forma de sinalizar o parceiro (docs/12).
-4. Orçamento de chamadas de IA.
-
-Nenhum teste executado ou código de aplicação entregue nesta etapa.
+## Pendências
+Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado de implementação e testes registrado em docs/13-incremento-0.md; nenhum requisito Discover, Growth ou Go implementado até o Incremento 0.

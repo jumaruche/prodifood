@@ -8,7 +8,8 @@
 - reservations: delay_minutes (movido de journeys), arrived_at e completed_at. orders: prep_minutes_snapshot é o maior tempo entre os itens; estado `scheduled` corresponde a "aguardando" na interface.
 - reviews (nova): reservation_id unique, rating, created_at; sem texto livre.
 - orders apenas para reservas sem experience_id.
-- Pendente: cancelamento automático após o prazo e campo de sinalização ao parceiro.
+- experiences: cancelamento no prazo abaixo do mínimo aprovado; acrescentar partner_alert para sinalizar o parceiro.
+- Implementado até agora: apenas workspaces (migration drizzle/0000), ainda não aplicada em banco.
 
 ## Convenções
 UUID, timestamps timestamptz, timezone de exibição America/Sao_Paulo, dinheiro em centavos inteiros BRL, quantidades inteiras positivas. Workspace demo identificado por token opaco em cookie HttpOnly, validado no servidor; ambos os papéis compartilham apenas seu workspace. FKs compostas com workspace_id quando dados mutáveis; catálogo base sintético pode ser somente leitura e compartilhado. Nenhum nome, endereço, contato ou GPS pessoal real.
