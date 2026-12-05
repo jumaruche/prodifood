@@ -1,22 +1,23 @@
 import Image from "next/image";
-import Link from "next/link";
 import { connection } from "next/server";
+import { BotaoEnvio } from "@/components/BotaoEnvio";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { Marca } from "@/components/Marca";
+import { entrar } from "@/server/acoes";
 import { estadoBanco } from "@/server/estado-banco";
 
-const acessos: { href: string; icone: NomeIcone; titulo: string; texto: string }[] = [
+const acessos: { destino: string; icone: NomeIcone; titulo: string; texto: string }[] = [
   {
-    href: "/comer-fora",
+    destino: "/comer-fora",
     icone: "pessoa",
     titulo: "Sou consumidor",
-    texto: "Quero descobrir e reservar experiências e restaurantes.",
+    texto: "Quero descobrir restaurantes e reservar uma mesa.",
   },
   {
-    href: "/parceiro",
+    destino: "/parceiro",
     icone: "loja",
     titulo: "Sou restaurante",
-    texto: "Quero publicar experiências, organizar a cozinha e receber mais clientes.",
+    texto: "Quero ver as reservas recebidas.",
   },
 ];
 
@@ -51,26 +52,28 @@ export default async function Inicio() {
 
       <section className="flex flex-col gap-4 px-5 py-6 lg:w-[26rem] lg:px-0">
         {acessos.map((acesso) => (
-          <Link
-            key={acesso.href}
-            href={acesso.href}
-            className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-[0_4px_18px_rgba(80,0,15,0.10)]"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-rosa text-destaque">
-              <Icone nome={acesso.icone} tamanho={28} />
-            </span>
-            <span className="flex-1">
-              <span className="block text-lg font-bold">{acesso.titulo}</span>
-              <span className="mt-0.5 block text-sm leading-snug text-secundario">{acesso.texto}</span>
-            </span>
-            <span className="text-destaque">
-              <Icone nome="ir" />
-            </span>
-          </Link>
+          <form key={acesso.destino} action={entrar}>
+            <input type="hidden" name="destino" value={acesso.destino} />
+            <BotaoEnvio
+              className="flex w-full cursor-pointer items-center gap-4 rounded-2xl bg-white p-4 text-left shadow-[0_4px_18px_rgba(80,0,15,0.10)]"
+              enviando={<span className="flex min-h-14 items-center font-bold">Abrindo…</span>}
+            >
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-rosa text-destaque">
+                <Icone nome={acesso.icone} tamanho={28} />
+              </span>
+              <span className="flex-1">
+                <span className="block text-lg font-bold">{acesso.titulo}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-secundario">{acesso.texto}</span>
+              </span>
+              <span className="text-destaque">
+                <Icone nome="ir" />
+              </span>
+            </BotaoEnvio>
+          </form>
         ))}
         <p className="text-center text-xs text-secundario">
-          Os dois ambientes compartilharão dados somente nesta sessão, neste navegador. Versão
-          inicial: os fluxos ainda estão em construção.
+          Ao entrar, criamos uma sessão demonstrativa anônima neste navegador, válida por 7 dias. Os
+          dois perfis compartilham dados somente nela.
         </p>
         <p role="status" className={`text-center text-xs font-semibold ${banco.cor}`}>
           {banco.texto}
