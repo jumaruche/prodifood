@@ -1,6 +1,9 @@
 # Modelagem de dados — Comer Fora
 04/12/2026. Proposta de schema PostgreSQL/Neon, ainda não implementada. Candidata confirmou preparação inicial da Vercel/GitHub; provisionamento e deploy não verificados. PRD 09 e UX 10 orientam a modelagem.
 
+## Revisão 1.2 — 05/12/2026 (proposta, não executada)
+Estado do banco: migrations 0000 e 0001 aplicadas; nada abaixo desta nota foi criado. Mudanças previstas para os Incrementos 2 e 4, com cuidados de transação, em docs/17: `demand_baseline` (demanda sintética global, fora de `consumers`), disponibilidade de produtor por recorrência semanal (em vez de datas fixas), experiência com duração alocada em todas as faixas sobrepostas e estado de pagamento simulado no pedido. O trecho "Sem pagamento" de Integridade segue válido para pagamento real.
+
 ## Revisão 1.1 — 04/12/2026 (prevalece sobre o texto abaixo)
 - experiences: substituir fixed_cost_cents e variable_cost_cents por food_cost_cents_per_person, material_cost_cents_per_person, producer_fee_cents, other_fixed_cost_cents e fee_bps; taxa por participante arredondada para cima em centavos (decisão técnica, conservadora). Registrar a origem em demanda (grupo de interesses) para a métrica de Growth.
 - interests: dedupe_key formada só por campos estruturados e tags de vocabulário controlado.

@@ -1,5 +1,16 @@
-# PRD — iFood Comer Fora — MVP 1.1
+# PRD — iFood Comer Fora — MVP 1.2
 Versão 1.0: 04/12/2026. Versão 1.1: 04/12/2026, após revisão crítica e decisões do Prompt 02 (ver docs/03-decisoes.md). Referência principal do MVP. Proposta conceitual independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
+
+## Revisão 1.2 — 05/12/2026 (refinamento do Incremento 2; prevalece sobre o texto abaixo)
+Aprovada para prototipação; a implementação depende da aprovação do Artifact (docs/17).
+- Pilares integrados: Descobrir, Planejar e Crescer. A reserva convencional tem destaque próprio na Início.
+- DIS-07: interesse pode ser registrado também quando há resultados que não atendem; incluir Meus interesses e indicação de experiência compatível, sem notificações reais. Seis categorias com atividades em vocabulário controlado.
+- Demanda: base sintética global somada aos registros da sessão, com contagens separadas.
+- GRO-01/02: janelas de manhã, tarde e noite sugeridas pela ocupação habitual sintética; capacidade validada durante toda a duração, sem comprometer reservas de mesa.
+- GRO-03: priorizar produtor que fornece materiais, com responsabilidade explícita.
+- GRO-04: no Incremento 2 a proposta é gerada por regras e modelo de texto, sem se apresentar como IA; o requisito de IA permanece no Incremento 3.
+- GRO-06: prazo padrão de 48h antes, editável; cancelamento manual pelo parceiro; sem edição após publicar; ação identificada para simular outras reservas.
+- GO (Incremento 4): pagamento antecipado **simulado** com estado persistido é ampliação deste MVP; sem cartão, cobrança ou gateway; considerar cancelamento e estorno simulado. Transporte segue simulado; corrida real fora do MVP.
 
 ## Objetivo
 Criar, capturar e otimizar demanda presencial. O consumidor é o usuário primário. O restaurante é o viabilizador da oferta e também recebe valor direto. Dois ambientes (consumidor e restaurante), dados compartilhados; produtores pré-cadastrados, sem portal próprio. São Paulo como recorte. Requisitos de referência: briefing pp. 6–8; entrega pública funcional até 07/12, construção individual, dados persistidos, IA com propósito, slide de prompts/APIs/riscos. A entrevista reserva 8 minutos para apresentação do case e demonstração somadas; a demonstração é planejada para cerca de 5 minutos. Não usar dados pessoais reais ou internos.
@@ -65,4 +76,4 @@ Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação
 Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo, reserva. 2: ciclo determinístico interesse→demanda→proposta por template→simulação→publicação. 3: IA e avaliação. 4: Go e conclusão da visita. 5: testes, ajustes, documentação e apresentação. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
 
 ## Pendências
-Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado de implementação e testes registrado em docs/13-incremento-0.md; nenhum requisito Discover, Growth ou Go implementado até o Incremento 0.
+Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado em 05/12: Incrementos 0 e 1 publicados (docs/13 e docs/15), com acervo de imagens e nova Início (docs/16). Do Discover e do Go há filtros determinísticos, catálogo, cardápio e reserva de mesa; experiências, interesses, Growth, IA, pré-pedido, transporte e cozinha não estão implementados. Incremento 2 em aprovação de protótipo (docs/17). Aprovações pendentes listadas em docs/17.

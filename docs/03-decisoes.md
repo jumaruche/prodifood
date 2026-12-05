@@ -61,3 +61,25 @@ Estados do pedido: prevalece o PRD (aguardando, preparando, pronto, entregue, ca
 | Manter fotografias e identidade Comer Fora | Ilustrações | Desejo e continuidade da vertical | Aprovada | Interface |
 | Publicar o Incremento 0 em produção | Publicar depois | Garantir link funcionando | Aprovada | Deploy |
 | Banco compartilhado entre desenvolvimento, preview e produção, temporariamente | Bancos separados | Suficiente para o MVP; sem operações destrutivas | Aprovada | Isolamento por workspace no Incremento 1 |
+
+## Refinamento do Incremento 2 — 05/12/2026 (Prompts 09 e 10)
+Incremento 1 aprovado. A partir do Incremento 2 há etapas obrigatórias de aprovação: refinamento, decisões, Artifact, aprovação das telas, implementação, testes e aprovação de merge e deploy. Isso substitui, para este incremento, a orientação do Prompt 05 de não criar novos protótipos. As alternativas abaixo foram apresentadas no refinamento. Status "aprovada" vale para o protótipo; a implementação depende da aprovação do Artifact.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| 1. Escopo enxuto, preservando Descobrir, Planejar e Crescer; uma rodada de protótipo e uma de ajustes | Escopo completo; completo adiando parte do Go | Prazo | Aprovada | Menos telas e acabamento |
+| 2. Demanda sintética global somada aos registros da sessão, com contagens distintas (base, novos interesses, consumidores únicos, participantes potenciais, reservas) | Consumidores falsos por sessão; só o interesse real | Um consumidor por sessão; interesse não é venda | Aprovada | Tabela de demanda base |
+| 3. Restaurante pode "simular outras reservas", identificado como simulação e sob as mesmas regras | Participantes sintéticos ao publicar; forçar mínimo até 8 | Mostrar a passagem de pendente a confirmado | Aprovada | Ação de demonstração com testes |
+| 4. Horários sugeridos pela baixa movimentação, em janelas de manhã, tarde e noite | Janelas fixas às 10h e 15h; horários atuais | Revisão da recomendação: limitar o período enfraquece a inteligência do produto | Aprovada | Janelas noturnas sobrepõem mesas de jantar; alocação em várias faixas |
+| 5. Ociosidade a partir de 40% de vagas livres, configurável e não validada; destacar intensidade | Refazer a ocupação; mudar o limiar | Não alterar o Incremento 1 | Aprovada | Padrão sintético para as novas janelas |
+| 6. Seis categorias com atividades associadas, em vocabulário controlado | Quatro atividades; texto livre | Matching, deduplicação e preparação para IA | Aprovada | Seed e modelos de proposta maiores |
+| 7. Priorizar produtor que fornece materiais, permitindo avaliar alternativas | Eliminar quem não fornece; aceitar todos somando custo | Restaurante não assume compra especializada por padrão | Aprovada | Controle no matching |
+| 8. Valores hipotéticos editáveis; preço pode partir da mediana dos orçamentos | Valores definidos manualmente; campos vazios | Fluidez, sem tratar mediana como disposição a pagar | Aprovada | Simulador identifica inviáveis |
+| 9. Seletor de restaurante fictício | Restaurante fixo; visão de todos | Sem login | Aprovada | Indicadores por restaurante |
+| 10. Prazo padrão de 48h, editável; publicar, acompanhar, confirmar no mínimo, cancelar no prazo ou manualmente; sem edição | Sem cancelamento manual; rascunho e edição | Gestão mínima real | Aprovada | Cancelamento atualiza reservas e libera capacidade uma vez |
+| 11. De 6 a 8 experiências reserváveis, sem a de cerâmica; reduzir se afetar o prazo | Cerca de 3; catálogo vazio; ilustrativas sem reserva | Início com diversidade; preservar o roteiro de demanda | Aprovada | Ampliação do seed |
+| 12. Registrar interesse sem resultado ou com resultado insuficiente; Meus interesses e indicação de compatível | Só no vazio; com notificações | Captar demanda sem processo de fundo | Aprovada | Sem notificações reais |
+| 13. Modo viagem como descoberta visual de gastronomia local; produtores dentro do matching | Atalho simples; módulo de produtores | Valor sem GPS, roteiros ou portal | Aprovada | Reuso do catálogo |
+| 14. Nova página no canvas editável existente | Artifact separado | Preserva identidade e edições | Aprovada | 10 telas anteriores mantidas |
+| 15. Reserva inteligente: mesa, pedido antecipado, pagamento simulado e transporte opcionais, em até três etapas; reserva simples sempre possível | Go apresentado só como integração de transporte | A reserva convencional atende quase todo consumidor | Aprovada para protótipo | Amplia o PRD; ver impacto em docs/17 |
+| 16. Nome permanece iFood Comer Fora, um único produto com três pilares | Três produtos | Experiência integrada | Aprovada | Navegação única |
