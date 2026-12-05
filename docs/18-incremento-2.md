@@ -1,0 +1,67 @@
+# Incremento 2 — Descobrir e Crescer
+05/12/2026. Branch `incremento-2`. Autorização em [prompts/12](../prompts/12-aprovacao-artifact-incremento-2.md). **Sem merge em `main` e sem deploy em produção**: aguarda aprovação.
+
+## Entregue
+- Consumidor: Início com atalhos e experiências; catálogo de experiências com filtros; detalhe, reserva, estado do grupo e cancelamento; registro de interesse e Meus interesses, com indicação de experiência compatível; modo viagem; Minhas reservas com experiências e mesas.
+- Restaurante: seletor de casa fictícia; painel com indicadores, mapa de ocupação, funil e radar de demanda; oportunidades; produtores compatíveis e rejeitados com a regra; proposta, simulador e publicação; experiências, participantes, simulação de outras reservas, fim de prazo e cancelamento; reservas recebidas.
+- Dados: 17 produtores e 58 sinais de demanda sintéticos; 8 experiências iniciais.
+
+Todos os estados ficam no banco, compartilhados entre consumidor e restaurante da mesma sessão.
+
+## Decisões técnicas
+| Decisão | Justificativa |
+|---|---|
+| Reservas de experiência em `experience_bookings`, em vez de `reservations.experience_id` (previsto em docs/17) | Migration 100% aditiva: o código publicado continua funcionando e o cancelamento de mesa não muda |
+| Experiência inicial é um modelo calculado (próximo dia da semana previsto, com pelo menos 3 dias; prazo 48h antes) e só vira registro quando usada | Não vence durante a avaliação; registro gravado nunca tem a data alterada |
+| Prazos são processados quando alguém consulta ou age | Sem processo em segundo plano |
+| Publicação confere data, produtor, mesas já reservadas e capacidade na duração inteira, em uma transação, e aloca os lugares nos horários sobrepostos | Falha em um horário desfaz tudo |
+| Cancelamento do evento libera a alocação uma única vez | Marca de liberação na própria alocação |
+| Idempotência por tela em reserva, simulação e publicação | Envio repetido não duplica |
+| Proposta por regras e modelo de texto, com o mesmo formato previsto para a IA (`origem: "modelo" \| "ia"`) | Incremento 3 troca a origem sem refazer simulador e publicação |
+| Oportunidade não escolhe produtor já ocupado no horário | Evita sugerir proposta que a publicação recusaria |
+| Reserva simulada identificada como simulação e sujeita às mesmas regras | Demonstrar a formação do grupo sem consumidores falsos |
+
+## Migration `0002` em banco compartilhado com produção
+| Momento | Verificação | Resultado |
+|---|---|---|
+| Antes | Revisão do SQL | 21 comandos: criação de tipos, tabelas, índices e chaves das tabelas novas; nada destrutivo |
+| Antes | Cópia local e impressão digital das tabelas | Feita; a cópia não é versionada |
+| Antes | Ensaio dos 21 comandos com `ROLLBACK` | Sem erro; 12 tabelas durante, 6 depois |
+| Antes | `/api/saude` em produção | 200 |
+| Depois | `npm run db:migrate` | Aplicada; migrations de 2 para 3; 12 tabelas |
+| Depois | 6 tabelas anteriores | Estrutura e conteúdo idênticos (13 sessões, 13 consumidores, 15 restaurantes, 90 pratos, 4 horários, 4 reservas) |
+| Depois | `npm run db:seed` | 17 produtores e 58 sinais; tabelas anteriores idênticas |
+| Depois | Testes de integração do Incremento 1 | 7 de 7 |
+| Depois | Produção publicada, no navegador | Reserva de mesa criada, vista pelo restaurante e cancelada; sem erro de página |
+
+**Recuperação:** a primeira medida é voltar o código, que funciona com ou sem os objetos novos. [`scripts/recuperacao/0002_reverter.sql`](../scripts/recuperacao/0002_reverter.sql) remove só o que a `0002` criou, apaga os dados do Incremento 2, não foi executado e exige aprovação.
+
+## Verificações do código final (05/12)
+| Verificação | Resultado |
+|---|---|
+| `npm run check` (tipos, lint, testes unitários, build) | Aprovado; 64 testes unitários |
+| `npm run test:integracao` (Neon real) | 20 de 20: 7 do Incremento 1 e 13 novos |
+| Navegador, build de produção local: interesse → painel → produtores → simulador → publicação → catálogo → reserva → confirmação → cancelamento → fim de prazo | Interesses da região 36 → 37; preço de R$ 60 bloqueia a publicação; grupo confirmado com 14 de 20; cancelamento volta a 12 e a pendente; fim do prazo cancela o evento |
+| Reserva de mesa convencional no mesmo roteiro | Confirmada e cancelada |
+| Outra sessão | Experiência e reserva da primeira respondem 404; lista de interesses vazia |
+| 16 rotas em 360, 768 e 1280 px | Sem rolagem horizontal, imagem quebrada ou erro de página |
+
+Os testes de integração cobrem ainda concorrência por vagas, envio repetido, conflito de produtor, alocação liberada uma vez, publicação sobre mesas reservadas e prazo vencido.
+
+## Erros encontrados e corrigidos
+- Painel do restaurante estourava a largura no celular (texto oculto do mapa de calor fora da área de rolagem).
+- Após publicar, a oportunidade continuava indicando o produtor já ocupado no horário.
+- Textos no singular ("faltam 1") e selo quebrando linha.
+- Modo viagem (decisão 13) ainda não tinha tela própria na primeira rodada de implementação.
+
+## Limitações
+- Experiências iniciais não retiram lugares das mesas; entram só na conta de disponibilidade ao publicar.
+- A data de uma experiência inicial ainda sem registro muda com o passar dos dias.
+- Não há IA: intenção em linguagem natural (DIS-01) e proposta gerada por IA (GRO-04) ficam para o Incremento 3.
+- Go não implementado: pré-pedido, pagamento e estorno simulados, transporte, almoço, cozinha e avaliação. Regras aprovadas em [docs/09](09-prd.md).
+- Depois de publicada uma atividade, a oportunidade continua listada, sem marca de "já publicada".
+- Publicação não tem edição.
+- Ocupação, demanda, custos e taxa são sintéticos; o limiar de 40% não foi validado.
+- Imagens ausentes aparecem como espaço neutro (lista em [docs/17](17-incremento-2-refinamento.md)).
+- Produção, preview e desenvolvimento usam o mesmo banco; sessões de teste no navegador permanecem, sem limpeza automática.
+- Sem teste com usuários e sem teste em aparelho físico.

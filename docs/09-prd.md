@@ -1,6 +1,15 @@
 # PRD — iFood Comer Fora — MVP 1.3
 Versão 1.0: 04/12/2026. Versão 1.1: 04/12/2026, após revisão crítica e decisões do Prompt 02 (ver docs/03-decisoes.md). Referência principal do MVP. Proposta conceitual independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
 
+## Revisão 1.4 — 05/12/2026 (aprovação final e Incremento 2; prevalece sobre as anteriores)
+Direção, telas e jornadas aprovadas; implementação autorizada.
+- GO-03 (substitui a regra do texto abaixo e a linha de almoço do protótipo): o horário reservado é sempre a chegada prevista ao restaurante. Distinguir horário original, saída sugerida (= horário reservado − duração), duração estimada, chegada prevista atualizada, início sugerido e início efetivo do preparo e chegada efetiva. Atraso atualiza a chegada prevista sem sobrescrever o horário original. O preparo só começa com confirmação do restaurante.
+- Pagamento e estorno simulados: pagamento no local, antecipado simulado, estornado, estorno em avaliação, estorno recusado. Antecipado somente para pratos pedidos antes.
+- Transporte opcional e simulado; pode ser reduzido a só UberX.
+- Datas relativas apenas nos dados demonstrativos iniciais; registros publicados, interesses e reservas mantêm as datas gravadas.
+- Cortes sob risco de prazo, nesta ordem e com impacto apresentado antes: recomendação pós-visita; 8 para 6 experiências; só UberX; desfecho do estorno; acabamento de gráficos e mapa; almoço sem página própria; cozinha em lista.
+- Estado: Incremento 2 implementado na branch `incremento-2`, sem merge nem produção (docs/18).
+
 ## Revisão 1.3 — 05/12/2026 (revisão final do Artifact; prevalece sobre a 1.2 e o texto abaixo)
 Direção aprovada com ajustes; implementação ainda não autorizada.
 - Reserva inteligente em destaque na Início: restaurante, mesa, pré-pedido opcional, pagamento antecipado simulado ou no restaurante, transporte opcional, "Confirmar a saída", acompanhamento do preparo e da chegada. Reserva só de mesa permanece.
@@ -86,4 +95,4 @@ Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação
 Ordem vigente desde 05/12 (Prompt 11). Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo e reservas. 2: Descobrir e Crescer determinísticos (interesse→demanda→proposta por template→simulação→publicação). 3: IA essencial integrada. 4: reserva inteligente e cozinha. 5: avaliação comparativa de IA e testes finais. 6: apresentação e entrega. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
 
 ## Pendências
-Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado em 05/12: Incrementos 0 e 1 publicados (docs/13 e docs/15), com acervo de imagens e nova Início (docs/16). Do Discover e do Go há filtros determinísticos, catálogo, cardápio e reserva de mesa; experiências, interesses, Growth, IA, pré-pedido, transporte e cozinha não estão implementados. Incremento 2 com protótipo ajustado, aguardando aprovação final das telas (docs/17). Aprovações pendentes listadas em docs/17.
+Estado em 05/12: Incrementos 0 e 1 publicados (docs/13, docs/15 e docs/16). Incremento 2, Descobrir e Crescer determinísticos, implementado e verificado na branch `incremento-2`, aguardando aprovação de merge e deploy (docs/18). Não implementados: IA (Incremento 3), pré-pedido, pagamento e transporte simulados, almoço, cozinha e avaliação (Incremento 4). Pendente a ativação do orçamento de IA e a escolha do modelo.

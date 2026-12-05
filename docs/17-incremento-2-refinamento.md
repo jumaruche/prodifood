@@ -1,5 +1,7 @@
 # Incremento 2 — refinamento e protótipo
 
+> **Registro histórico.** O protótipo foi aprovado e o Incremento 2 implementado em 05/12: estado atual em [docs/18](18-incremento-2.md). A regra de horário do almoço descrita abaixo **foi rejeitada**; vale a revisão 1.4 do [PRD](09-prd.md). A correção do AS IS foi aprovada e aplicada.
+
 05/12/2026. Branch `incremento-2-refinamento`. **Nada deste documento está implementado.** O protótipo passou por uma última rodada de ajustes e aguarda aprovação final antes de qualquer desenvolvimento. Autorizações em [prompts/09](../prompts/09-aprovacao-incremento-1-refinamento-2.md), [prompts/10](../prompts/10-incremento-2-refinamento-aprovado.md) e [prompts/11](../prompts/11-revisao-final-artifact.md); decisões em [docs/03](03-decisoes.md).
 
 ## Processo em etapas

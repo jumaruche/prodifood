@@ -4,10 +4,10 @@ Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual
 
 **Link:** https://prodifood.vercel.app
 
-**Status (05/12/2026):** Incrementos 0 e 1 publicados. O consumidor filtra restaurantes fictícios, consulta cardápio e horários, reserva e cancela; o restaurante consulta as reservas da própria sessão. Também publicados um acervo de imagens ilustrativas e a nova Início. Experiências, demanda, IA, pré-pedido, transporte e cozinha ainda não foram construídos: o protótipo do Incremento 2 foi ajustado e aguarda aprovação final ([docs/17](docs/17-incremento-2-refinamento.md)). Nenhuma hipótese comercial foi validada. Detalhes e limitações em [docs/15](docs/15-incremento-1.md).
+**Status (05/12/2026):** em produção estão os Incrementos 0 e 1 (filtros, cardápio, reserva de mesa e cancelamento, imagens e nova Início). O Incremento 2 está na branch `incremento-2`, aguardando aprovação: interesse não atendido, demanda e ociosidade, produtores, simulador, publicação, experiências com mínimo de participantes e modo viagem ([docs/18](docs/18-incremento-2.md)). IA, pré-pedido, pagamento, transporte e cozinha ainda não foram construídos. Nenhuma hipótese comercial foi validada.
 
 ## Como executar
-Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon, `npm run db:migrate`, `npm run dev`. Verificações: `npm run check` e `npm run verificar:exposicao`.
+Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon, `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Verificações: `npm run check`, `npm run test:integracao` e `npm run verificar:exposicao`.
 
 Hipótese central: conectar interesses de consumidores à capacidade ociosa de restaurantes por meio de experiências gastronômicas, eventualmente com produtores externos, e reduzir a espera em refeições com reserva e pré-pedido.
 
@@ -30,7 +30,8 @@ Referência vigente: [PRD](docs/09-prd.md) e [registro de decisões](docs/03-dec
 - [14 Avaliação de modelos](docs/14-avaliacao-modelos.md)
 - [15 Incremento 1](docs/15-incremento-1.md)
 - [16 Acervo de imagens](docs/16-acervo-de-imagens.md)
-- [17 Incremento 2: refinamento e protótipo](docs/17-incremento-2-refinamento.md)
+- [17 Incremento 2: refinamento e protótipo (histórico)](docs/17-incremento-2-refinamento.md)
+- [18 Incremento 2: implementação](docs/18-incremento-2.md)
 - [Histórico de uso de IA](prompts/historico.md)
 
 Entrega: 07/12/2026. Usar somente dados sintéticos ou públicos permitidos, sem dados pessoais reais, dados internos ou segredos. Resultados simulados não constituem validação de negócio.

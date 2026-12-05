@@ -104,3 +104,19 @@ A candidata aprovou a direção geral do produto e a estrutura de telas e jornad
 | Se o prazo for ameaçado, apresentar alternativas de simplificação antes de retirar item P0 | Cortar direto | Preservar o escopo aprovado | Aprovada | Processo |
 | Correção da análise AS IS só depois de apresentada com evidência | Corrigir direto | Conclusões de pesquisa não mudam sem revisão | Aguardando | docs/05 inalterado |
 | Autorizar o push da branch `incremento-2-refinamento`, preservando as proteções de publicação, sem merge na main | Manter só local | Registro versionado | Aprovada | Pode gerar preview na Vercel; produção inalterada |
+
+## Aprovação final e implementação do Incremento 2 — 05/12/2026 (Prompt 12)
+A candidata aprovou direção visual, telas e jornadas e encerrou a prototipação. Atualiza o status "Aguardando" da correção do AS IS e a regra de almoço do protótipo, sem apagar os registros anteriores.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Corrigir o AS IS preservando o relato original | Reescrever o item 5 | Rastreabilidade | Aprovada | docs/05 acrescido |
+| O horário da reserva é sempre a chegada prevista ao restaurante, em qualquer ocasião ou transporte | Horário de saída do trabalho no almoço (protótipo) | Um só significado para o horário reservado | Aprovada | Substitui a linha do almoço de docs/17; vale no Incremento 4 |
+| Estados simulados de pagamento: no local, antecipado simulado, estornado, estorno em avaliação, estorno recusado | Sem desfecho da avaliação | Fechar o ciclo | Aprovada | Incremento 4; sem cartão nem transação |
+| Manter o agendamento de transporte simulado, opcional e persistido; pode reduzir a só UberX | Retirar o transporte | Valor da jornada | Aprovada | Incremento 4 |
+| Datas relativas só nos dados demonstrativos iniciais; registros gravados mantêm as datas | Datas fixas | Catálogo não vencer na avaliação | Aprovada | Modelos calculados |
+| Migration aditiva autorizada em banco compartilhado, com revisão, preservação e recuperação | Banco separado | Prazo | Aprovada e executada | docs/18 |
+| Reservas de experiência em tabela própria | `reservations.experience_id` | Migration sem alterar tabelas publicadas | Decisão técnica, a validar pela candidata | Cancelamento de mesa inalterado |
+| Ordem de cortes sob risco de prazo (recomendação pós-visita, 6 experiências, só UberX, estorno, gráficos, almoço sem página, cozinha em lista), apresentando impacto antes | Cortar direto | Preservar jornadas integradas | Aprovada | Nenhum corte aplicado no Incremento 2 |
+| Imagens: acervo atual e espaço neutro | Bloquear à espera das fotos | Prazo | Aprovada | Fotos entram depois sem mudar dados |
+
