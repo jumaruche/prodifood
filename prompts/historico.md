@@ -9,6 +9,9 @@ A documentação inicial foi redigida com auxílio do ChatGPT e registrada via c
 ## Interações com Claude Code
 - [Prompt 01 — contextualização e revisão crítica](01-contextualizacao-claude.md)
 - [Prompt 02 — refinamento e aprovação técnica](02-refinamento.md)
+- [Prompt 03 — autorização do Incremento 0](03-incremento-0.md)
+- [Prompt 04 — template das telas](04-template-telas.md)
+- [Prompt 05 — conclusão do Incremento 0 e início do 1](05-conclusao-incremento-0.md)
 
 ## Para próximas interações
 Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.

@@ -39,3 +39,25 @@ Origem: revisão crítica do Claude Code (proposta de IA), comentários de apoio
 | Usar somente contas pessoais no projeto | Contas já autenticadas na máquina | Não usar recursos de terceiros | Aprovada | docs/11 |
 
 Estados do pedido: prevalece o PRD (aguardando, preparando, pronto, entregue, cancelado); "liberado", citado em docs/08, não será implementado.
+
+## Autorização do Incremento 0 — 04/12/2026 (Prompt 03)
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Corrigir a exposição com prioridade e verificar deploys antigos | Corrigir junto com o código | Documentos estavam públicos (docs/13) | Executada e verificada | `.vercelignore` em lista de permissão |
+| Trabalhar em branches, com commits pequenos | Commits na `main` | Governança; push na `main` publica | Aprovada | Fluxo de trabalho |
+| Neon no plano gratuito, contas pessoais, sem serviços pagos | Outro banco | Suficiente para o MVP, dentro dos limites do plano | Aprovada; aguarda aceite dos termos | Incremento 0 |
+| Restaurante registra chegada e conclusão, em modo simulado, inclusive antes do horário; avaliação após conclusão | Consumidor registra; sem conclusão | Permite demonstrar a jornada completa | Aprovada | GO-07 |
+| Horário ocioso: pelo menos 40% de vagas livres, configurável | Outro percentual | Parâmetro inicial; hipótese sem validação de mercado | Aprovada | GRO-02 |
+| Evento abaixo do mínimo no prazo é cancelado, liberando a alocação uma vez e sinalizando o parceiro | Sinalizar sem cancelar | Reduz risco operacional e financeiro | Aprovada | GRO-06 e docs/12 |
+| Pilares apresentados como Descobrir, Planejar e Crescer (Discover, Go, Growth) | Rótulos em inglês | Mesmos módulos | Aprovada | Interface |
+| Modelo de IA escolhido depois, por testes; sem chamadas pagas nesta etapa | Fixar agora | Custo, qualidade e latência medidos | Aprovada; orçamento de US$ 5 condicionado à capacidade da candidata, não ativado | Incremento 3 |
+| Prazo interno: produto funcional domingo à noite; revisão, apresentação e submissão segunda de manhã | Contar com segunda inteira | Horário limite não informado | Aprovada | Cronograma |
+
+## Interface e publicação — 05/12/2026 (Prompt 05)
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Adotar o template visual da referência | Visual anterior | Referência aprovada pela candidata | Aprovada | Interface |
+| Remover coração, compartilhar, sino e Relatórios | Manter como elemento visual | Fora do MVP; nenhum botão sem ação | Aprovada | Interface |
+| Manter fotografias e identidade Comer Fora | Ilustrações | Desejo e continuidade da vertical | Aprovada | Interface |
+| Publicar o Incremento 0 em produção | Publicar depois | Garantir link funcionando | Aprovada | Deploy |
+| Banco compartilhado entre desenvolvimento, preview e produção, temporariamente | Bancos separados | Suficiente para o MVP; sem operações destrutivas | Aprovada | Isolamento por workspace no Incremento 1 |

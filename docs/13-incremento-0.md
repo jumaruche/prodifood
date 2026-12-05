@@ -61,3 +61,55 @@ O total, perto de 31h, deixa pouca margem. Horário limite de segunda: não info
 | `vercel login --global-config` | Autenticado na conta pessoal; usado no lugar de `vercel logout` para não encerrar sessão de terceiro |
 | `vercel project inspect`, `vercel ls`, `vercel api` (GET) | Estado do projeto acima |
 | Requisições HTTP ao domínio de produção | Raiz 404; documentos testados em `docs/` e `prompts/` 200 |
+
+## Execução autorizada — Prompt 03 (04 e 05/12/2026)
+O texto acima é o plano original e foi mantido. Esta seção registra o que foi feito. Situação: **incremento incompleto**.
+
+### Incidente de exposição
+| Momento | Fato |
+|---|---|
+| 04/12, 22:35 às 23:19 | 14 arquivos de `docs/` e `prompts/` públicos em prodifood.vercel.app, desde o primeiro deploy |
+| Correção | `.vercelignore` em lista de permissão (commit 8b27676) e script de verificação (0ae046e), na `main` |
+| Após o deploy | 27 de 27 caminhos testados responderam 404 |
+| 05/12, 00:22 | `npm run verificar:exposicao`: 53 caminhos, todos 404 |
+| 05/12, 00:22 | Três deploys antigos que contêm os documentos redirecionam acesso anônimo para o login da Vercel (302) |
+
+Recomendada a exclusão dos deploys antigos `prodifood-40wu27qen`, `-mqr8vbptl` e `-32bdgswvy`; aguarda aprovação.
+
+### Fundação construída na branch `incremento-0`
+- Next.js 16.5.0, React 19.3.1, TypeScript 6.0.3, Tailwind 4.3.5, Drizzle ORM 0.45.4, Vitest 5.1.2, ESLint 9.39.5, Node 24.x; região gru1.
+- ESLint 10 e TypeScript 7 apresentaram incompatibilidade; versões anteriores fixadas.
+- Tabela `workspaces` e migration `drizzle/0000`, gerada e **não aplicada**.
+- Entrada demo provisória, aviso de proposta independente, não indexação e rota `/api/saude`.
+
+### Verificações
+| Verificação | Resultado |
+|---|---|
+| 05/12: `npm run check` (typecheck, lint, testes, build) | Aprovado; 8 de 8 testes em 2 arquivos |
+| 04/12: `npm audit` de produção | 0 vulnerabilidades; 4 moderadas em desenvolvimento (esbuild via drizzle-kit) |
+| 04/12: navegador local | Sem rolagem horizontal no celular; `/api/saude` responde 503 `nao_configurado`; noindex presente; caminhos de documentos 404 |
+
+### Critérios de aceite
+| Critério | Situação |
+|---|---|
+| Link anônimo lendo o banco | Não atendido: sem banco e sem aplicação publicada |
+| Aviso visível e noindex | Verificado apenas localmente |
+| `docs/` e `prompts/` inacessíveis | Verificado em produção |
+| Nenhum segredo no repositório | `.env.example` sem valores; arquivos de ambiente ignorados |
+
+### Pendências
+1. Aceitar os termos do Neon na conta pessoal da Vercel; depois provisionar o plano gratuito, conectar e aplicar a migration.
+2. Aprovar o template das telas (prompts/04-template-telas.md) e decidir o destino das telas provisórias.
+3. Merge na `main` (gera deploy de produção) e teste em janela anônima.
+
+### Atualização de 05/12, 00:27 — banco e limpeza dos deploys antigos
+| Ação | Resultado |
+|---|---|
+| Exclusão, aprovada pela candidata, dos deploys `prodifood-40wu27qen`, `-mqr8vbptl` e `-32bdgswvy`, anteriores à correção | Removidos; endereços respondem 404 |
+| Aceite dos termos do Neon pela candidata e provisionamento (`prodifood-db`, plano gratuito, gru1) | Criado e conectado ao projeto |
+| Variáveis do banco | Criadas pela integração, criptografadas; cópia local em `.env.local`, ignorada pelo Git |
+| `npm run db:migrate` | Migration aplicada; tabela `workspaces` presente |
+| Aplicação compilada e iniciada localmente | `/api/saude` 200 `conectado`; página informa banco conectado; cabeçalho noindex presente |
+| Busca pela senha do banco no JavaScript do cliente, no HTML e nos arquivos versionados | Nenhuma ocorrência |
+
+Pendências restantes: aprovação do template das telas; merge na `main` e teste do link em janela anônima. Limitação: produção, preview e desenvolvimento usam o mesmo banco.
