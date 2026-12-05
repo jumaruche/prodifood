@@ -1,0 +1,33 @@
+# Modelagem de dados — Comer Fora
+04/12/2026. Proposta de schema PostgreSQL/Neon, ainda não implementada. Candidata confirmou preparação inicial da Vercel/GitHub; provisionamento e deploy não verificados. PRD 09 e UX 10 orientam a modelagem.
+
+## Convenções
+UUID, timestamps timestamptz, timezone de exibição America/Sao_Paulo, dinheiro em centavos inteiros BRL, quantidades inteiras positivas. Workspace demo identificado por token opaco em cookie HttpOnly, validado no servidor; ambos os papéis compartilham apenas seu workspace. FKs compostas com workspace_id quando dados mutáveis; catálogo base sintético pode ser somente leitura e compartilhado. Nenhum nome, endereço, contato ou GPS pessoal real.
+
+## Entidades propostas (PK id; workspace_id nas entidades mutáveis)
+- workspaces: id, created_at, expires_at; token armazenado como hash.
+- consumers: id, workspace_id, alias sintético, interests/tags.
+- restaurants: id, name, neighborhood, city, cuisine, tags, description, price_per_person_cents, amenities, synthetic.
+- restaurant_slots: id, workspace_id, restaurant_id, starts_at, ends_at, capacity, allocated_seats, kitchen_limit; unicidade por workspace/restaurante/faixa; não sobrepor slots de um mesmo restaurante no MVP.
+- occupancy_history: restaurant_id, weekday, hour, date, capacity, occupied; dados históricos sintéticos, não previsão.
+- menu_items: restaurant_id, name, price_cents, prep_minutes, available, tags.
+- producers: id, alias comercial fictício, activity_tags, neighborhoods, max_people, fixed_fee_cents, material_cost_cents_per_person, provides_materials.
+- producer_availability: producer_id, starts_at, ends_at.
+- interests: workspace_id, consumer_id, normalized_intent, tags, neighborhood, budget_cents, desired_slot/date, party_size, confirmed_at, dedupe_key; unique(workspace_id,consumer_id,dedupe_key).
+- experiences: workspace_id, restaurant_slot_id, producer_id, title, description, tags, price_cents, capacity, min_participants, deadline, fixed_cost_cents, variable_cost_cents, fee_bps, status (draft/published/confirmed/cancelled/completed), ai_execution_id. Validação de conflito de produtor no workspace.
+- reservations: workspace_id, consumer_id, restaurant_slot_id, experience_id nullable, party_size, status (pending/confirmed/cancelled/completed), price_snapshot_cents, idempotency_key, timestamps. Reserva de experiência consome vagas do evento, já alocadas no slot ao publicar, sem dupla contagem.
+- orders: workspace_id, reservation_id unique, status (scheduled/preparing/ready/served/cancelled), suggested_start_at, actual_start_at, ready_at, served_at, prep_minutes_snapshot, alert.
+- order_items: order_id, menu_item_id, quantity, price_cents_snapshot, prep_minutes_snapshot.
+- journeys: reservation_id unique, simulated=true, duration_minutes, estimated_cost_cents, delay_minutes, departure_at, eta_at, arrival_at nullable.
+- analytics_events: workspace_id, event_type, entity_id, timestamp, metadata allowlist; sem texto pessoal livre.
+- ai_executions: workspace_id, purpose, prompt_version, provider/model, status, latency_ms, token_count nullable, validation_result, error_category; sem segredos nem prompts contendo dados pessoais.
+
+## Integridade e transações
+Reserva comum: UPDATE condicional de capacidade do slot e INSERT reserva na mesma transação. Publicação de experiência aloca capacidade do slot e valida conflitos do produtor. Reserva de experiência bloqueia registro do evento e verifica soma de participantes ativos antes de inserir; confirma ao atingir mínimo. Cancelamento idempotente; liberar vaga uma vez, não liberar capacidade do slot de evento a cada cancelamento individual. Após prazo, reavaliar pendentes ao consultar/operar (sem worker obrigatório); cancelar evento abaixo do mínimo e liberar alocação uma vez. Após confirmação e antes do prazo, queda abaixo do mínimo volta a pendente; após prazo sinalizar parceiro. Bloquear mutações incompatíveis e validar prazo/estado no servidor. Testar concorrência real no banco. Sem pagamento.
+Pré-pedido: validar restaurante, disponibilidade, quantidades, capacidade de cozinha, preço snapshot. Antes de preparar, atraso recalcula horário; depois, preserva início real e gera alerta. Transições de estado autorizadas no servidor.
+
+## Seed proposto
+15 restaurantes, 6 bairros, 20 produtores, 100 perfis fictícios, 300 interesses, 120 pratos, 20 experiências, 30 dias de ocupação, 200 reservas históricas. Quantidades alvo ajustáveis; priorizar seed mínimo coerente e determinístico, com casos limite. Seed idempotente, datas futuras relativas ao momento de criação do workspace; histórico anterior separado. Não usar nomes de pessoas/estabelecimentos reais nem inventar resultados de negócio.
+
+## Próximos passos
+Implementar migrations e seed versionados após configurar projeto Next.js e Neon. Validar transações e isolamento. Provedor LLM pendente. Nenhum código, banco ou teste executado neste registro. Se prazo apertar, reduzir volume de seed e consolidar telas, não remover integridade.
