@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import manifesto from "@/dados/manifesto-imagens.json";
 import { OCASIOES } from "@/domain/filtros";
-import { banners, fotoDoPrato, fotoDoRestaurante, imagemDaOcasiao } from "@/domain/imagens";
+import { destaquesDoInicio, fotoDoPrato, fotoDoRestaurante, imagemDaOcasiao } from "@/domain/imagens";
 import { pratos, restaurantes } from "../scripts/dados/catalogo.mjs";
 
 const existe = (src: string) => existsSync(`public${src}`);
@@ -41,10 +41,10 @@ describe("acervo ilustrativo", () => {
     expect(mantidos.map((r) => r.slug).sort()).toEqual(["buriti", "cedro", "embauba", "jequitiba"]);
   });
 
-  it("cobre as ocasiões existentes e liga os banners a filtros válidos", () => {
+  it("cobre as ocasiões existentes e liga os destaques do início a filtros válidos", () => {
     expect(Object.keys(imagemDaOcasiao).sort()).toEqual(Object.keys(OCASIOES).sort());
     for (const src of Object.values(imagemDaOcasiao)) expect(existe(src)).toBe(true);
-    for (const b of banners) {
+    for (const b of Object.values(destaquesDoInicio)) {
       expect(existe(b.imagem.src)).toBe(true);
       const ocasiao = new URL(b.destino, "http://local").searchParams.get("ocasiao");
       if (ocasiao) expect(ocasiao in OCASIOES).toBe(true);
