@@ -1,6 +1,9 @@
 # Modelagem de dados — Comer Fora
 04/12/2026. Proposta de schema PostgreSQL/Neon, ainda não implementada. Candidata confirmou preparação inicial da Vercel/GitHub; provisionamento e deploy não verificados. PRD 09 e UX 10 orientam a modelagem.
 
+## Revisão 1.2 — 05/12/2026 (proposta, não executada)
+Estado do banco: migrations 0000 e 0001 aplicadas; nada abaixo desta nota foi criado. Mudanças previstas para os Incrementos 2 e 4, com cuidados de transação, em docs/17: `demand_baseline` (demanda sintética global, fora de `consumers`), disponibilidade de produtor por recorrência semanal (em vez de datas fixas), experiência com duração alocada em todas as faixas sobrepostas e estado de pagamento simulado no pedido. O trecho "Sem pagamento" de Integridade segue válido para pagamento real.
+
 ## Revisão 1.1 — 04/12/2026 (prevalece sobre o texto abaixo)
 - experiences: substituir fixed_cost_cents e variable_cost_cents por food_cost_cents_per_person, material_cost_cents_per_person, producer_fee_cents, other_fixed_cost_cents e fee_bps; taxa por participante arredondada para cima em centavos (decisão técnica, conservadora). Registrar a origem em demanda (grupo de interesses) para a métrica de Growth.
 - interests: dedupe_key formada só por campos estruturados e tags de vocabulário controlado.
@@ -41,3 +44,8 @@ Pré-pedido: validar restaurante, disponibilidade, quantidades, capacidade de co
 
 ## Próximos passos
 Implementar migrations e seed versionados após configurar projeto Next.js e Neon. Validar transações e isolamento. Provedor LLM pendente. Nenhum código, banco ou teste executado neste registro. Se prazo apertar, reduzir volume de seed e consolidar telas, não remover integridade.
+
+## Revisão 1.3 — 05/12/2026 (proposta, sem migration)
+- Reserva (Incremento 4): modo de transporte, saída escolhida, opção, duração e custo hipotéticos, indicação de agendamento simulado e chegada prevista. Sem endereço ou localização pessoal.
+- Pagamento simulado: não se aplica, pago, estornado, estorno em avaliação e, se aprovados os estados do protótipo, estorno aprovado ou recusado.
+- Experiências iniciais (Incremento 2): participantes sintéticos de base, separados das reservas da sessão, como `baseBooked` nas mesas; datas e prazos relativos à criação da sessão, para não vencerem durante a avaliação.

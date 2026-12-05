@@ -17,6 +17,10 @@ export function doAcervo(id: string): Imagem {
   return { src: item.arquivo, largura: item.largura, altura: item.altura };
 }
 
+// Para registros que guardam o id do acervo: sem id ou sem arquivo, a tela mostra um espaço neutro.
+export const imagemDoAcervo = (id: string | null) =>
+  manifesto.assets.find((a) => a.id === id)?.arquivo ?? null;
+
 const anterior = (foto: string) => `/fotos/${foto}.webp`;
 
 // Sem correspondência no manifesto, o restaurante conserva a foto que já tinha.
@@ -38,11 +42,11 @@ export const destaquesDoInicio = {
   principal: {
     imagem: doAcervo("amigos-jantar"),
     titulo: "Hoje merece algo diferente.",
-    destino: "/comer-fora/explorar",
+    destino: "/comer-fora/experiencias",
   },
   viagem: {
     imagem: doAcervo("sao-paulo"),
     titulo: "Descubra os sabores de São Paulo",
-    destino: "/comer-fora/explorar?ocasiao=de-viagem",
+    destino: "/comer-fora/viagem",
   },
 };

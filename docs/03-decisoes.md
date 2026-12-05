@@ -61,3 +61,73 @@ Estados do pedido: prevalece o PRD (aguardando, preparando, pronto, entregue, ca
 | Manter fotografias e identidade Comer Fora | Ilustrações | Desejo e continuidade da vertical | Aprovada | Interface |
 | Publicar o Incremento 0 em produção | Publicar depois | Garantir link funcionando | Aprovada | Deploy |
 | Banco compartilhado entre desenvolvimento, preview e produção, temporariamente | Bancos separados | Suficiente para o MVP; sem operações destrutivas | Aprovada | Isolamento por workspace no Incremento 1 |
+
+## Refinamento do Incremento 2 — 05/12/2026 (Prompts 09 e 10)
+Incremento 1 aprovado. A partir do Incremento 2 há etapas obrigatórias de aprovação: refinamento, decisões, Artifact, aprovação das telas, implementação, testes e aprovação de merge e deploy. Isso substitui, para este incremento, a orientação do Prompt 05 de não criar novos protótipos. As alternativas abaixo foram apresentadas no refinamento. Status "aprovada" vale para o protótipo; a implementação depende da aprovação do Artifact.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| 1. Escopo enxuto, preservando Descobrir, Planejar e Crescer; uma rodada de protótipo e uma de ajustes | Escopo completo; completo adiando parte do Go | Prazo | Aprovada | Menos telas e acabamento |
+| 2. Demanda sintética global somada aos registros da sessão, com contagens distintas (base, novos interesses, consumidores únicos, participantes potenciais, reservas) | Consumidores falsos por sessão; só o interesse real | Um consumidor por sessão; interesse não é venda | Aprovada | Tabela de demanda base |
+| 3. Restaurante pode "simular outras reservas", identificado como simulação e sob as mesmas regras | Participantes sintéticos ao publicar; forçar mínimo até 8 | Mostrar a passagem de pendente a confirmado | Aprovada | Ação de demonstração com testes |
+| 4. Horários sugeridos pela baixa movimentação, em janelas de manhã, tarde e noite | Janelas fixas às 10h e 15h; horários atuais | Revisão da recomendação: limitar o período enfraquece a inteligência do produto | Aprovada | Janelas noturnas sobrepõem mesas de jantar; alocação em várias faixas |
+| 5. Ociosidade a partir de 40% de vagas livres, configurável e não validada; destacar intensidade | Refazer a ocupação; mudar o limiar | Não alterar o Incremento 1 | Aprovada | Padrão sintético para as novas janelas |
+| 6. Seis categorias com atividades associadas, em vocabulário controlado | Quatro atividades; texto livre | Matching, deduplicação e preparação para IA | Aprovada | Seed e modelos de proposta maiores |
+| 7. Priorizar produtor que fornece materiais, permitindo avaliar alternativas | Eliminar quem não fornece; aceitar todos somando custo | Restaurante não assume compra especializada por padrão | Aprovada | Controle no matching |
+| 8. Valores hipotéticos editáveis; preço pode partir da mediana dos orçamentos | Valores definidos manualmente; campos vazios | Fluidez, sem tratar mediana como disposição a pagar | Aprovada | Simulador identifica inviáveis |
+| 9. Seletor de restaurante fictício | Restaurante fixo; visão de todos | Sem login | Aprovada | Indicadores por restaurante |
+| 10. Prazo padrão de 48h, editável; publicar, acompanhar, confirmar no mínimo, cancelar no prazo ou manualmente; sem edição | Sem cancelamento manual; rascunho e edição | Gestão mínima real | Aprovada | Cancelamento atualiza reservas e libera capacidade uma vez |
+| 11. De 6 a 8 experiências reserváveis, sem a de cerâmica; reduzir se afetar o prazo | Cerca de 3; catálogo vazio; ilustrativas sem reserva | Início com diversidade; preservar o roteiro de demanda | Aprovada | Ampliação do seed |
+| 12. Registrar interesse sem resultado ou com resultado insuficiente; Meus interesses e indicação de compatível | Só no vazio; com notificações | Captar demanda sem processo de fundo | Aprovada | Sem notificações reais |
+| 13. Modo viagem como descoberta visual de gastronomia local; produtores dentro do matching | Atalho simples; módulo de produtores | Valor sem GPS, roteiros ou portal | Aprovada | Reuso do catálogo |
+| 14. Nova página no canvas editável existente | Artifact separado | Preserva identidade e edições | Aprovada | 10 telas anteriores mantidas |
+| 15. Reserva inteligente: mesa, pedido antecipado, pagamento simulado e transporte opcionais, em até três etapas; reserva simples sempre possível | Go apresentado só como integração de transporte | A reserva convencional atende quase todo consumidor | Aprovada para protótipo | Amplia o PRD; ver impacto em docs/17 |
+| 16. Nome permanece iFood Comer Fora, um único produto com três pilares | Três produtos | Experiência integrada | Aprovada | Navegação única |
+
+## Revisão final do Artifact — 05/12/2026 (Prompt 11)
+A candidata aprovou a direção geral do produto e a estrutura de telas e jornadas, **condicionada aos ajustes abaixo**. A aprovação final das telas e a autorização de implementação continuam pendentes. Atualiza as decisões 12 a 15 da seção anterior sem substituí-la.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Pagamento antecipado simulado só em reservas convencionais com pratos pedidos antes; experiências pagas no local | Permitir também em experiências | Menos estados e regras de estorno | Aprovada | Reserva de experiência sem estado de pagamento |
+| Cancelamento após o início do preparo, com pagamento simulado, fica "estorno em avaliação", sujeito à decisão do restaurante | Estorno automático; bloquear o cancelamento | O custo do preparo já ocorreu | Aprovada | Estado novo e ação do restaurante |
+| Retirar o link externo da Uber, mantendo o planejamento e o agendamento simulados de transporte | Manter o link; retirar o transporte | Restaurantes fictícios não têm endereço; o valor da jornada permanece | Aprovada | GO-06 deixa de ter link; sem API da Uber, localização pessoal ou corrida real |
+| Renomear "Almoço sem espera" para "Almoço sem perder tempo" | Manter o nome | Não prometer ausência de espera | Aprovada | Textos e atalho |
+| Almoço com cenário próprio, reaproveitando catálogo, filtros, reserva e pré-pedido | Sistema ou algoritmo separado; atalho para o jantar | Intervalo limitado pede horários coerentes | Aprovada | Filtro e linha do tempo; sem garantia de duração |
+| Publicação valida a disponibilidade na data e durante toda a duração real, além do histórico sintético | Só o mapa habitual | O histórico não representa a data | Aprovada | Validação na transação de publicação |
+| Prazo de confirmação com pelo menos 24h no futuro para publicar, como parâmetro inicial configurável; padrão de 48h antes do evento | Sem antecedência mínima | Evitar evento que nasce vencido | Aprovada | Regra de publicação |
+| Evento confirmado aceita reservas depois do prazo, enquanto houver vagas e antes do início | Encerrar no prazo | Não desperdiçar vagas | Aprovada | Regra de reserva de experiência |
+| Reserva inteligente é o diferencial, com destaque na Início, em poucos cliques e com a reserva só de mesa preservada | Tratar como função secundária | Atende quem já decidiu sair | Aprovada | Destaque na Início; reuso da reserva atual |
+| Detalhe de experiência em um modelo único, alimentado pelo registro | Uma tela desenhada por experiência | Menos manutenção | Aprovada | Uma página para qualquer experiência cadastrada |
+| IA essencial integrada antes do Go; reserva inteligente garantida; comparação ampla de modelos depois dos dois fluxos, sem eliminar testes essenciais de qualidade e segurança | Go antes da IA; comparar modelos antes de integrar | Requisito de IA com prazo curto | Aprovada | Nova ordem de incrementos (docs/09) |
+| Prazo oficial 07/12 sem horário informado; domingo à noite é o prazo interno para o produto funcional | Usar o dia 07 inteiro | Margem de correção e preparação | Registrada | Planejamento |
+| Se o prazo for ameaçado, apresentar alternativas de simplificação antes de retirar item P0 | Cortar direto | Preservar o escopo aprovado | Aprovada | Processo |
+| Correção da análise AS IS só depois de apresentada com evidência | Corrigir direto | Conclusões de pesquisa não mudam sem revisão | Aguardando | docs/05 inalterado |
+| Autorizar o push da branch `incremento-2-refinamento`, preservando as proteções de publicação, sem merge na main | Manter só local | Registro versionado | Aprovada | Pode gerar preview na Vercel; produção inalterada |
+
+## Aprovação final e implementação do Incremento 2 — 05/12/2026 (Prompt 12)
+A candidata aprovou direção visual, telas e jornadas e encerrou a prototipação. Atualiza o status "Aguardando" da correção do AS IS e a regra de almoço do protótipo, sem apagar os registros anteriores.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Corrigir o AS IS preservando o relato original | Reescrever o item 5 | Rastreabilidade | Aprovada | docs/05 acrescido |
+| O horário da reserva é sempre a chegada prevista ao restaurante, em qualquer ocasião ou transporte | Horário de saída do trabalho no almoço (protótipo) | Um só significado para o horário reservado | Aprovada | Substitui a linha do almoço de docs/17; vale no Incremento 4 |
+| Estados simulados de pagamento: no local, antecipado simulado, estornado, estorno em avaliação, estorno recusado | Sem desfecho da avaliação | Fechar o ciclo | Aprovada | Incremento 4; sem cartão nem transação |
+| Manter o agendamento de transporte simulado, opcional e persistido; pode reduzir a só UberX | Retirar o transporte | Valor da jornada | Aprovada | Incremento 4 |
+| Datas relativas só nos dados demonstrativos iniciais; registros gravados mantêm as datas | Datas fixas | Catálogo não vencer na avaliação | Aprovada | Modelos calculados |
+| Migration aditiva autorizada em banco compartilhado, com revisão, preservação e recuperação | Banco separado | Prazo | Aprovada e executada | docs/18 |
+| Reservas de experiência em tabela própria | `reservations.experience_id` | Migration sem alterar tabelas publicadas | Decisão técnica, a validar pela candidata | Cancelamento de mesa inalterado |
+| Ordem de cortes sob risco de prazo (recomendação pós-visita, 6 experiências, só UberX, estorno, gráficos, almoço sem página, cozinha em lista), apresentando impacto antes | Cortar direto | Preservar jornadas integradas | Aprovada | Nenhum corte aplicado no Incremento 2 |
+| Imagens: acervo atual e espaço neutro | Bloquear à espera das fotos | Prazo | Aprovada | Fotos entram depois sem mudar dados |
+
+## Aprovação do Incremento 2 — 05/12/2026 (Prompt 13)
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Reservas de experiência em tabela própria | `reservations.experience_id` | Regras de negócio diferentes e migration aditiva | Aprovada pela candidata | Encerra o "a validar" do Prompt 12 |
+| Minhas reservas continua unificada para mesas e experiências | Telas separadas | Uma só visão para o consumidor | Aprovada | Já implementado |
+| Experiências iniciais disputam a mesma capacidade das mesas, com alocação transacional | Manter fora da conta | Sem overbooking | Exigida; implementada | Consultar passa a gravar no primeiro acesso (docs/18) |
+| Oferta já publicada não reaparece como nova; a demanda é preservada | Remover a demanda atendida | Outros horários continuam possíveis | Exigida; implementada | docs/18 |
+| Reserva simulada não conta como adesão | Somar tudo | Honestidade dos indicadores | Exigida; implementada | Painel e experiências |
+| Merge e deploy do Incremento 2 após correções e validação do preview | — | Publicar o que foi verificado | Autorizada | Produção |
+| Orçamento total de até US$ 5 para a IA, com bloqueio no próprio sistema; chave só em variável de ambiente | Só alertas de gasto | Impedir consumo excessivo | Autorizada; integração aguarda aprovação do refinamento | Incremento 3 |

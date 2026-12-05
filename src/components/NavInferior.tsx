@@ -15,7 +15,11 @@ export function NavInferior() {
   return (
     <nav aria-label="Principal" className="sticky bottom-0 z-10 flex border-t border-linha bg-white">
       {itens.map((item) => {
-        const atual = item.href === "/comer-fora" ? rota === item.href : rota.startsWith(item.href);
+        const tambem = item.href === "/comer-fora/explorar" ? ["/comer-fora/experiencias", "/comer-fora/interesses", "/comer-fora/viagem"] : [];
+        const atual =
+          item.href === "/comer-fora"
+            ? rota === item.href
+            : [item.href, ...tambem].some((base) => rota.startsWith(base));
         return (
           <Link
             key={item.href}

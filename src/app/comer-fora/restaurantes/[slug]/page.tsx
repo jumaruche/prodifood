@@ -21,7 +21,7 @@ export default async function Restaurante({
   const parametros = await searchParams;
   const agora = new Date();
   const filtros = lerFiltros(parametros, agora);
-  const detalhe = await comSessao((banco, sessao) => detalheDoRestaurante(banco, sessao, slug, filtros.data));
+  const detalhe = await comSessao((banco, sessao) => detalheDoRestaurante(banco, sessao, slug, filtros.data, agora));
   if (!detalhe) notFound();
   const { restaurante: r, horarios, cardapio } = detalhe;
   const disponiveis = horarios.filter((h) => aceitaReserva(h, filtros.pessoas, agora));

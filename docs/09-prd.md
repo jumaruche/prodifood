@@ -1,5 +1,35 @@
-# PRD — iFood Comer Fora — MVP 1.1
+# PRD — iFood Comer Fora — MVP 1.3
 Versão 1.0: 04/12/2026. Versão 1.1: 04/12/2026, após revisão crítica e decisões do Prompt 02 (ver docs/03-decisoes.md). Referência principal do MVP. Proposta conceitual independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
+
+## Revisão 1.4 — 05/12/2026 (aprovação final e Incremento 2; prevalece sobre as anteriores)
+Direção, telas e jornadas aprovadas; implementação autorizada.
+- GO-03 (substitui a regra do texto abaixo e a linha de almoço do protótipo): o horário reservado é sempre a chegada prevista ao restaurante. Distinguir horário original, saída sugerida (= horário reservado − duração), duração estimada, chegada prevista atualizada, início sugerido e início efetivo do preparo e chegada efetiva. Atraso atualiza a chegada prevista sem sobrescrever o horário original. O preparo só começa com confirmação do restaurante.
+- Pagamento e estorno simulados: pagamento no local, antecipado simulado, estornado, estorno em avaliação, estorno recusado. Antecipado somente para pratos pedidos antes.
+- Transporte opcional e simulado; pode ser reduzido a só UberX.
+- Datas relativas apenas nos dados demonstrativos iniciais; registros publicados, interesses e reservas mantêm as datas gravadas.
+- Cortes sob risco de prazo, nesta ordem e com impacto apresentado antes: recomendação pós-visita; 8 para 6 experiências; só UberX; desfecho do estorno; acabamento de gráficos e mapa; almoço sem página própria; cozinha em lista.
+- Estado: Incremento 2 implementado na branch `incremento-2`, sem merge nem produção (docs/18).
+
+## Revisão 1.3 — 05/12/2026 (revisão final do Artifact; prevalece sobre a 1.2 e o texto abaixo)
+Direção aprovada com ajustes; implementação ainda não autorizada.
+- Reserva inteligente em destaque na Início: restaurante, mesa, pré-pedido opcional, pagamento antecipado simulado ou no restaurante, transporte opcional, "Confirmar a saída", acompanhamento do preparo e da chegada. Reserva só de mesa permanece.
+- Pagamento antecipado simulado apenas com pratos pedidos antes. Experiências: pagamento no local. Cancelamento após o início do preparo: "estorno em avaliação", decidido pelo restaurante.
+- GO-03: transporte com origem demonstrativa preenchida, destino demonstrativo, saída sugerida, duração e custo hipotéticos, agendamento ou ida por conta própria, e confirmação identificada como simulada. A escolha é persistida e a chegada prevista orienta o preparo.
+- GO-06: link externo da Uber retirado. Sem localização pessoal, corrida real ou chamada à API da Uber.
+- "Almoço sem perder tempo": filtros e horários de almoço sobre o mesmo catálogo, reserva e pré-pedido; tempos estimados, sem garantia.
+- GRO-06: validar a disponibilidade na data e em toda a duração; prazo de confirmação pelo menos 24h no futuro (configurável; padrão 48h antes); evento confirmado aceita reservas até o início enquanto houver vagas.
+- DIS-06: detalhe de experiência em modelo único para qualquer experiência cadastrada.
+
+## Revisão 1.2 — 05/12/2026 (refinamento do Incremento 2; prevalece sobre o texto abaixo)
+Aprovada para prototipação; a implementação depende da aprovação do Artifact (docs/17).
+- Pilares integrados: Descobrir, Planejar e Crescer. A reserva convencional tem destaque próprio na Início.
+- DIS-07: interesse pode ser registrado também quando há resultados que não atendem; incluir Meus interesses e indicação de experiência compatível, sem notificações reais. Seis categorias com atividades em vocabulário controlado.
+- Demanda: base sintética global somada aos registros da sessão, com contagens separadas.
+- GRO-01/02: janelas de manhã, tarde e noite sugeridas pela ocupação habitual sintética; capacidade validada durante toda a duração, sem comprometer reservas de mesa.
+- GRO-03: priorizar produtor que fornece materiais, com responsabilidade explícita.
+- GRO-04: no Incremento 2 a proposta é gerada por regras e modelo de texto, sem se apresentar como IA; o requisito de IA permanece no Incremento 3.
+- GRO-06: prazo padrão de 48h antes, editável; cancelamento manual pelo parceiro; sem edição após publicar; ação identificada para simular outras reservas.
+- GO (Incremento 4): pagamento antecipado **simulado** com estado persistido é ampliação deste MVP; sem cartão, cobrança ou gateway; considerar cancelamento e estorno simulado. Transporte segue simulado; corrida real fora do MVP.
 
 ## Objetivo
 Criar, capturar e otimizar demanda presencial. O consumidor é o usuário primário. O restaurante é o viabilizador da oferta e também recebe valor direto. Dois ambientes (consumidor e restaurante), dados compartilhados; produtores pré-cadastrados, sem portal próprio. São Paulo como recorte. Requisitos de referência: briefing pp. 6–8; entrega pública funcional até 07/12, construção individual, dados persistidos, IA com propósito, slide de prompts/APIs/riscos. A entrevista reserva 8 minutos para apresentação do case e demonstração somadas; a demonstração é planejada para cerca de 5 minutos. Não usar dados pessoais reais ou internos.
@@ -62,7 +92,7 @@ A North Star é proxy própria; a definição oficial de usuário ativo não foi
 Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação→reserva e Go→cozinha→atraso→conclusão→avaliação funcionam; testes de filtros, preço, margem, capacidade concorrente, cancelamento, falha IA e segurança; dados simulados identificados; aviso de proposta independente e não indexação; slide prompts/APIs/riscos e apresentação com demonstração dentro de 8 minutos.
 
 ## Plano de entrega e cortes
-Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo, reserva. 2: ciclo determinístico interesse→demanda→proposta por template→simulação→publicação. 3: IA e avaliação. 4: Go e conclusão da visita. 5: testes, ajustes, documentação e apresentação. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
+Ordem vigente desde 05/12 (Prompt 11). Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo e reservas. 2: Descobrir e Crescer determinísticos (interesse→demanda→proposta por template→simulação→publicação). 3: IA essencial integrada. 4: reserva inteligente e cozinha. 5: avaliação comparativa de IA e testes finais. 6: apresentação e entrega. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
 
 ## Pendências
-Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado de implementação e testes registrado em docs/13-incremento-0.md; nenhum requisito Discover, Growth ou Go implementado até o Incremento 0.
+Estado em 05/12: Incrementos 0 e 1 publicados (docs/13, docs/15 e docs/16). Incremento 2, Descobrir e Crescer determinísticos, implementado e verificado na branch `incremento-2`, aguardando aprovação de merge e deploy (docs/18). Não implementados: IA (Incremento 3), pré-pedido, pagamento e transporte simulados, almoço, cozinha e avaliação (Incremento 4). Pendente a ativação do orçamento de IA e a escolha do modelo.

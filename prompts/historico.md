@@ -15,6 +15,11 @@ A documentação inicial foi redigida com auxílio do ChatGPT e registrada via c
 - [Prompt 06 — aprovação do merge do Incremento 1](06-merge-incremento-1.md)
 - [Prompt 07 — acervo de imagens ilustrativas](07-acervo-de-imagens.md)
 - [Prompt 08 — Início por referência](08-home-por-referencia.md)
+- [Prompt 09 — aprovação do Incremento 1 e refinamento do 2](09-aprovacao-incremento-1-refinamento-2.md)
+- [Prompt 10 — refinamento aprovado e protótipo](10-incremento-2-refinamento-aprovado.md)
+- [Prompt 11 — última rodada de ajustes do Artifact](11-revisao-final-artifact.md)
+- [Prompt 12 — aprovação final do Artifact e autorização do Incremento 2](12-aprovacao-artifact-incremento-2.md)
+- [Prompt 13 — aprovação do Incremento 2 e refinamento do Incremento 3](13-aprovacao-incremento-2-refinamento-ia.md)
 
 ## Para próximas interações
 Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.
