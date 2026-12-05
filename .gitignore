@@ -10,3 +10,6 @@ coverage/
 __pycache__/
 *.log
 .playwright-mcp/
+
+# Pacote original recebido; o que o site usa foi copiado para public/ e src/dados/
+banco-imagens-comer-fora/

@@ -1,0 +1,571 @@
+{
+  "assets": [
+    {
+      "id": "prato-do-dia",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/prato-do-dia.webp",
+      "descricao": "Prato do dia",
+      "largura": 380,
+      "altura": 250,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "salada-completa",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/salada-completa.webp",
+      "descricao": "Salada completa",
+      "largura": 380,
+      "altura": 250,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "risoto-da-casa",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/risoto-da-casa.webp",
+      "descricao": "Risoto da casa",
+      "largura": 380,
+      "altura": 250,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "paes-e-pastas",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/paes-e-pastas.webp",
+      "descricao": "Pães e pastas",
+      "largura": 380,
+      "altura": 250,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "pudim-de-leite",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/pudim-de-leite.webp",
+      "descricao": "Pudim de leite",
+      "largura": 380,
+      "altura": 254,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "peixe-da-estacao",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/peixe-da-estacao.webp",
+      "descricao": "Peixe da estação",
+      "largura": 380,
+      "altura": 254,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "massa-fresca-ao-sugo",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/massa-fresca-ao-sugo.webp",
+      "descricao": "Massa fresca ao sugo",
+      "largura": 380,
+      "altura": 254,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "lasanha-de-berinjela",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/lasanha-de-berinjela.webp",
+      "descricao": "Lasanha de berinjela",
+      "largura": 380,
+      "altura": 254,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "bruschetta",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/bruschetta.webp",
+      "descricao": "Bruschetta",
+      "largura": 380,
+      "altura": 251,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "risoto-de-cogumelos",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/risoto-de-cogumelos.webp",
+      "descricao": "Risoto de cogumelos",
+      "largura": 380,
+      "altura": 251,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "tiramisu-da-casa",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/tiramisu-da-casa.webp",
+      "descricao": "Tiramisù da casa",
+      "largura": 380,
+      "altura": 251,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "nhoque-do-chef",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/nhoque-do-chef.webp",
+      "descricao": "Nhoque do chef",
+      "largura": 380,
+      "altura": 251,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "combinado-do-dia",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/combinado-do-dia.webp",
+      "descricao": "Combinado do dia",
+      "largura": 380,
+      "altura": 253,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "lamen-de-legumes",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/lamen-de-legumes.webp",
+      "descricao": "Lámen de legumes",
+      "largura": 380,
+      "altura": 253,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "guioza",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/guioza.webp",
+      "descricao": "Guioza",
+      "largura": 380,
+      "altura": 253,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "temaki-classico",
+      "categoria": "pratos",
+      "arquivo": "/fotos/acervo/pratos/temaki-classico.webp",
+      "descricao": "Temaki clássico",
+      "largura": 380,
+      "altura": 253,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "amigos-jantar",
+      "categoria": "banners",
+      "arquivo": "/fotos/acervo/banners/amigos-jantar.webp",
+      "descricao": "Amigos em um jantar",
+      "largura": 457,
+      "altura": 151,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "sao-paulo",
+      "categoria": "banners",
+      "arquivo": "/fotos/acervo/banners/sao-paulo.webp",
+      "descricao": "Vista urbana de São Paulo, ilustrativa",
+      "largura": 400,
+      "altura": 151,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "gastronomia",
+      "categoria": "banners",
+      "arquivo": "/fotos/acervo/banners/gastronomia.webp",
+      "descricao": "Risoto e gastronomia",
+      "largura": 411,
+      "altura": 151,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "ceramica-pintura",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/ceramica-pintura.webp",
+      "descricao": "Oficina de pintura em cerâmica",
+      "largura": 317,
+      "altura": 122,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "jazz",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/jazz.webp",
+      "descricao": "Apresentação de jazz",
+      "largura": 310,
+      "altura": 122,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "aula-culinaria",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/aula-culinaria.webp",
+      "descricao": "Aula de culinária em grupo",
+      "largura": 303,
+      "altura": 122,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "harmonizacao",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/harmonizacao.webp",
+      "descricao": "Harmonização de vinhos e queijos",
+      "largura": 307,
+      "altura": 122,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "terraco-verde",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/terraco-verde.webp",
+      "descricao": "Terraço arborizado",
+      "largura": 313,
+      "altura": 114,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "salao-aconchegante",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/salao-aconchegante.webp",
+      "descricao": "Salão aconchegante",
+      "largura": 308,
+      "altura": 114,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "bistro-tijolos",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/bistro-tijolos.webp",
+      "descricao": "Bistrô com tijolos e luz quente",
+      "largura": 303,
+      "altura": 114,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "bar-noturno",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/bar-noturno.webp",
+      "descricao": "Bar noturno",
+      "largura": 303,
+      "altura": 114,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "salmao-grelhado",
+      "categoria": "extras",
+      "arquivo": "/fotos/acervo/extras/salmao-grelhado.webp",
+      "descricao": "Salmão grelhado",
+      "largura": 250,
+      "altura": 100,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "hamburguer",
+      "categoria": "extras",
+      "arquivo": "/fotos/acervo/extras/hamburguer.webp",
+      "descricao": "Hambúrguer tradicional de carne",
+      "largura": 240,
+      "altura": 100,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "brownie",
+      "categoria": "extras",
+      "arquivo": "/fotos/acervo/extras/brownie.webp",
+      "descricao": "Brownie com sorvete",
+      "largura": 229,
+      "altura": 100,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "a-dois",
+      "categoria": "ocasioes",
+      "arquivo": "/fotos/acervo/ocasioes/a-dois.webp",
+      "descricao": "Jantar a dois",
+      "largura": 121,
+      "altura": 125,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "comemorar",
+      "categoria": "ocasioes",
+      "arquivo": "/fotos/acervo/ocasioes/comemorar.webp",
+      "descricao": "Bolo de aniversário",
+      "largura": 121,
+      "altura": 125,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "aprender",
+      "categoria": "ocasioes",
+      "arquivo": "/fotos/acervo/ocasioes/aprender.webp",
+      "descricao": "Aprender a cozinhar",
+      "largura": 122,
+      "altura": 125,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "viajando",
+      "categoria": "ocasioes",
+      "arquivo": "/fotos/acervo/ocasioes/viajando.webp",
+      "descricao": "Viagem pela cidade",
+      "largura": 106,
+      "altura": 125,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "ceramica-cafe",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/ceramica-cafe.webp",
+      "descricao": "Café da manhã com cerâmica",
+      "largura": 204,
+      "altura": 118,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "cerveja-artesanal",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/cerveja-artesanal.webp",
+      "descricao": "Degustação de cerveja artesanal",
+      "largura": 180,
+      "altura": 118,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "pizza-artesanal",
+      "categoria": "extras",
+      "arquivo": "/fotos/acervo/extras/pizza-artesanal.webp",
+      "descricao": "Pizza artesanal",
+      "largura": 121,
+      "altura": 114,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "feijoada",
+      "categoria": "extras",
+      "arquivo": "/fotos/acervo/extras/feijoada.webp",
+      "descricao": "Feijoada brasileira",
+      "largura": 108,
+      "altura": 114,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "terraco-luminoso",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/terraco-luminoso.webp",
+      "descricao": "Restaurante com terraço luminoso",
+      "largura": 229,
+      "altura": 110,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "cantina-rustica",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/cantina-rustica.webp",
+      "descricao": "Cantina rústica",
+      "largura": 199,
+      "altura": 110,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "contemporaneo",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/contemporaneo.webp",
+      "descricao": "Restaurante contemporâneo",
+      "largura": 217,
+      "altura": 110,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "chef",
+      "categoria": "produtores",
+      "arquivo": "/fotos/acervo/produtores/chef.webp",
+      "descricao": "Retrato ilustrativo de chef",
+      "largura": 158,
+      "altura": 101,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "ceramista",
+      "categoria": "produtores",
+      "arquivo": "/fotos/acervo/produtores/ceramista.webp",
+      "descricao": "Retrato ilustrativo de ceramista",
+      "largura": 165,
+      "altura": 101,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "musico",
+      "categoria": "produtores",
+      "arquivo": "/fotos/acervo/produtores/musico.webp",
+      "descricao": "Retrato ilustrativo de músico",
+      "largura": 147,
+      "altura": 101,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "cervejeiro",
+      "categoria": "produtores",
+      "arquivo": "/fotos/acervo/produtores/cervejeiro.webp",
+      "descricao": "Retrato ilustrativo de cervejeiro",
+      "largura": 157,
+      "altura": 101,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "jardim",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/jardim.webp",
+      "descricao": "Restaurante com jardim",
+      "largura": 213,
+      "altura": 181,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "cantina-intimista",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/cantina-intimista.webp",
+      "descricao": "Cantina intimista",
+      "largura": 199,
+      "altura": 181,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "rooftop",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/rooftop.webp",
+      "descricao": "Terraço panorâmico",
+      "largura": 208,
+      "altura": 181,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "bistro-verde",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/bistro-verde.webp",
+      "descricao": "Bistrô com plantas",
+      "largura": 193,
+      "altura": 181,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "cozinha-aberta",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/cozinha-aberta.webp",
+      "descricao": "Restaurante com cozinha aberta",
+      "largura": 177,
+      "altura": 181,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "patio-colorido",
+      "categoria": "restaurantes",
+      "arquivo": "/fotos/acervo/restaurantes/patio-colorido.webp",
+      "descricao": "Pátio artístico",
+      "largura": 203,
+      "altura": 181,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "torno-ceramica",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/torno-ceramica.webp",
+      "descricao": "Oficina de cerâmica no torno",
+      "largura": 213,
+      "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "cozinha-em-grupo",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/cozinha-em-grupo.webp",
+      "descricao": "Oficina de culinária coletiva",
+      "largura": 199,
+      "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "jazz-ao-vivo",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/jazz-ao-vivo.webp",
+      "descricao": "Saxofonista em apresentação",
+      "largura": 208,
+      "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "vinhos-queijos",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/vinhos-queijos.webp",
+      "descricao": "Degustação de queijos",
+      "largura": 193,
+      "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "pintura",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/pintura.webp",
+      "descricao": "Oficina de pintura em tela",
+      "largura": 177,
+      "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "mesa-compartilhada",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/mesa-compartilhada.webp",
+      "descricao": "Encontro entre amigos",
+      "largura": 203,
+      "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    }
+  ],
+  "mapa_pratos": {
+    "Prato do dia": "/fotos/acervo/pratos/prato-do-dia.webp",
+    "Salada completa": "/fotos/acervo/pratos/salada-completa.webp",
+    "Risoto da casa": "/fotos/acervo/pratos/risoto-da-casa.webp",
+    "Pães e pastas": "/fotos/acervo/pratos/paes-e-pastas.webp",
+    "Pudim de leite": "/fotos/acervo/pratos/pudim-de-leite.webp",
+    "Peixe da estação": "/fotos/acervo/pratos/peixe-da-estacao.webp",
+    "Massa fresca ao sugo": "/fotos/acervo/pratos/massa-fresca-ao-sugo.webp",
+    "Lasanha de berinjela": "/fotos/acervo/pratos/lasanha-de-berinjela.webp",
+    "Bruschetta": "/fotos/acervo/pratos/bruschetta.webp",
+    "Risoto de cogumelos": "/fotos/acervo/pratos/risoto-de-cogumelos.webp",
+    "Tiramisù da casa": "/fotos/acervo/pratos/tiramisu-da-casa.webp",
+    "Nhoque do chef": "/fotos/acervo/pratos/nhoque-do-chef.webp",
+    "Combinado do dia": "/fotos/acervo/pratos/combinado-do-dia.webp",
+    "Lámen de legumes": "/fotos/acervo/pratos/lamen-de-legumes.webp",
+    "Guioza": "/fotos/acervo/pratos/guioza.webp",
+    "Temaki clássico": "/fotos/acervo/pratos/temaki-classico.webp",
+    "Sorvete de gergelim": null,
+    "Tempurá misto": null,
+    "Bowl de grãos": null,
+    "Curry de grão-de-bico": null,
+    "Hambúrguer de cogumelo": null,
+    "Sopa do dia": null,
+    "Torta de banana": null,
+    "Wrap verde": null,
+    "Café da manhã completo": null,
+    "Pão na chapa com ovos": null,
+    "Croissant recheado": null,
+    "Panqueca com frutas": null,
+    "Café filtrado": null,
+    "Iogurte com granola": null
+  },
+  "mapa_restaurantes_sugerido": {
+    "aroeira": "/fotos/acervo/restaurantes/jardim.webp",
+    "jatoba": "/fotos/acervo/restaurantes/cantina-rustica.webp",
+    "ipe": "/fotos/acervo/restaurantes/terraco-luminoso.webp",
+    "cambuci": "/fotos/acervo/restaurantes/bistro-verde.webp",
+    "pitanga": "/fotos/acervo/restaurantes/patio-colorido.webp",
+    "jequitiba": null,
+    "manaca": "/fotos/acervo/restaurantes/cantina-intimista.webp",
+    "araca": "/fotos/acervo/restaurantes/cozinha-aberta.webp",
+    "caju": "/fotos/acervo/restaurantes/terraco-verde.webp",
+    "sapucaia": "/fotos/acervo/restaurantes/contemporaneo.webp",
+    "embauba": null,
+    "guabiroba": "/fotos/acervo/restaurantes/salao-aconchegante.webp",
+    "cedro": null,
+    "jucara": "/fotos/acervo/restaurantes/bistro-tijolos.webp",
+    "buriti": null
+  },
+  "observacoes": [
+    "Imagens geradas por IA; não são imagens de Unsplash/Pexels.",
+    "Recortes de montagens: dimensões nativas variam; preferir cards e miniaturas.",
+    "Não associar fotos que não correspondam ao prato ou ao tipo de estabelecimento; manter fallback quando mapa for null."
+  ]
+}

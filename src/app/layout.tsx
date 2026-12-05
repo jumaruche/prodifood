@@ -22,7 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <div className="flex flex-1 flex-col">{children}</div>
         <footer className="border-t border-linha bg-white px-4 py-3 text-center text-xs text-secundario">
-          Proposta conceitual independente, sem vínculo oficial com o iFood. Dados fictícios.
+          Proposta conceitual independente, sem vínculo oficial com o iFood. Dados fictícios. Imagens
+          ilustrativas, incluindo conteúdo gerado por IA, sem representar locais, pratos ou pessoas reais.
         </footer>
       </body>
     </html>

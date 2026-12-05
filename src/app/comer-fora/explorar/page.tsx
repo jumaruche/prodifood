@@ -1,11 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal, campo, rotulo } from "@/components/estilos";
+import { Foto } from "@/components/Foto";
 import { catalogoDoDia } from "@/domain/catalogo";
 import { aplicarFiltros, BAIRROS, lerFiltros, OCASIOES, ORCAMENTOS, type Parametros } from "@/domain/filtros";
 import { diaDaData, hora, pessoas, reais } from "@/domain/formatos";
 import { janelaDeDatas, MAX_PESSOAS } from "@/domain/horarios";
+import { doAcervo, fotoDoRestaurante } from "@/domain/imagens";
 import { comSessao } from "@/server/sessao";
 
 export default async function Explorar({ searchParams }: { searchParams: Promise<Parametros> }) {
@@ -18,6 +19,13 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
     <>
       <Cabecalho titulo="Explorar" voltar="/comer-fora" />
       <main className="flex flex-col gap-5 px-5 py-5">
+        {filtros.ocasiao === "de-viagem" && (
+          <div className="relative mx-auto aspect-[8/3] w-full max-w-[25rem] overflow-hidden rounded-2xl bg-[#3b2214]">
+            <Foto src={doAcervo("sao-paulo").src} sizes="(min-width: 440px) 400px, 90vw" prioridade />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+            <p className="absolute inset-x-4 bottom-3 text-sm font-bold text-white">Sugestões para quem está de viagem</p>
+          </div>
+        )}
         {/* A chave recria o formulário quando a URL muda, para refletir os filtros atuais. */}
         <form key={JSON.stringify(filtros)} className="grid grid-cols-2 gap-3">
           <label className={rotulo}>
@@ -105,7 +113,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
             return (
               <li key={r.id} className="flex gap-3">
                 <Link href={destino} tabIndex={-1} aria-hidden="true" className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-linha">
-                  <Image src={`/fotos/${r.photo}.webp`} alt="" fill sizes="112px" className="object-cover" />
+                  <Foto src={fotoDoRestaurante(r)} sizes="112px" />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <h2 className="font-bold leading-tight">

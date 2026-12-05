@@ -9,6 +9,7 @@ export const cabecalhos = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [75, 90] },
   async headers() {
     return [{ source: "/:path*", headers: cabecalhos }];
   },
