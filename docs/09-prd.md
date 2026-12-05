@@ -1,5 +1,5 @@
-# PRD — iFood Conecta — MVP 1.0
-Data: 04/12/2026. Escopo de referência após a candidata pedir inclusão de Go e autorizar avançar. Proposta independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome provisório.
+# PRD — iFood Comer Fora — MVP 1.0
+Data: 04/12/2026. Escopo de referência após a candidata pedir inclusão de Go e autorizar avançar. Proposta independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
 
 ## Objetivo
 Criar, capturar e otimizar demanda presencial. Dois ambientes (consumidor e restaurante), dados compartilhados; produtores pré-cadastrados, sem portal próprio. São Paulo como recorte. Requisitos de referência: briefing pp. 6–8; entrega pública funcional até 07/12, construção individual, dados persistidos, IA com propósito, slide de prompts/APIs/riscos, demo de 8 minutos. Não usar dados pessoais reais ou internos.
