@@ -1,6 +1,6 @@
-# iFood Conecta (nome provisório)
+# iFood Comer Fora
 
-Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual independente, sem integração oficial com iFood.
+Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual independente de evolução do Comer Fora, sem integração oficial com iFood.
 
 **Status (04/12/2026):** alinhamento estratégico e discovery. Nenhum MVP implementado ou hipótese validada.
 
