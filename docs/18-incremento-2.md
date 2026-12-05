@@ -54,12 +54,35 @@ Os testes de integração cobrem ainda concorrência por vagas, envio repetido, 
 - Textos no singular ("faltam 1") e selo quebrando linha.
 - Modo viagem (decisão 13) ainda não tinha tela própria na primeira rodada de implementação.
 
+## Correções após a aprovação (Prompt 13)
+05/12/2026. Substituem, nos pontos citados, as decisões e limitações registradas acima.
+
+| Correção | Como ficou |
+|---|---|
+| Experiências iniciais fora da capacidade das mesas | São gravadas no primeiro acesso da sessão, na mesma transação que retira os lugares dos horários sobrepostos. Antes eram calculadas e só gravadas no uso: consultar passa a gravar |
+| Horário sem lugares suficientes | A capacidade reduz até o necessário para o grupo; abaixo disso, ou com o produtor ocupado, a experiência vai para a semana seguinte (até 4) |
+| Datas gravadas | Nunca mudam; data cancelada não é recriada |
+| Ocupação sintética de horário ainda sem registro | Gerada já descontando a experiência inicial |
+| Prazos vencidos | Passam a ser resolvidos também antes de consultar ou reservar mesas |
+| Oportunidade já publicada | O mesmo dia da semana e período não é sugerido de novo. A demanda continua no radar; há novo horário só se algum interesse ainda sem oferta couber em outra janela ociosa; senão o cartão fica como "Já em cartaz" |
+| Produtor compatível ocupado na data | A sugestão avança até 4 semanas; sem data, o cartão diz que o produtor está ocupado, em vez de "sem produtor compatível" |
+| Indicadores | Interesses sintéticos e da sessão separados; publicações separadas do catálogo inicial; lugares do consumidor sem somar os simulados; grupos que só fecharam com simulação são apontados |
+
+### Verificações das correções (05/12)
+| Verificação | Resultado |
+|---|---|
+| `npm run check` | Aprovado; 73 testes unitários |
+| `npm run test:integracao` (Neon real) | 26 de 26; 6 novos cobrem registro simultâneo, mesas contra experiência sob concorrência, redução de capacidade, mudança de semana, produtor ocupado e cancelamento |
+| Integridade do banco (somente leitura) | Nenhum horário acima da capacidade nem divergente das alocações ou reservas; restaurantes e pratos idênticos aos semeados; 3 migrations; nenhuma migration nova |
+| Navegador, build de produção local | Roteiro completo aprovado; após publicar cerâmica, a nova sugestão é outro dia, para os 5 interesses sem oferta; cancelada a publicação, a oportunidade original reabre |
+
+Resta 1 sessão de teste anterior com experiência inicial gravada sem alocação; afeta somente ela e expira sozinha. Nada foi apagado.
+
 ## Limitações
-- Experiências iniciais não retiram lugares das mesas; entram só na conta de disponibilidade ao publicar.
-- A data de uma experiência inicial ainda sem registro muda com o passar dos dias.
+- O primeiro acesso de cada sessão grava as experiências iniciais e fica mais lento que os seguintes.
 - Não há IA: intenção em linguagem natural (DIS-01) e proposta gerada por IA (GRO-04) ficam para o Incremento 3.
 - Go não implementado: pré-pedido, pagamento e estorno simulados, transporte, almoço, cozinha e avaliação. Regras aprovadas em [docs/09](09-prd.md).
-- Depois de publicada uma atividade, a oportunidade continua listada, sem marca de "já publicada".
+- A comparação de oferta considera dia da semana e período; não distingue preço nem tamanho de grupo.
 - Publicação não tem edição.
 - Ocupação, demanda, custos e taxa são sintéticos; o limiar de 40% não foi validado.
 - Imagens ausentes aparecem como espaço neutro (lista em [docs/17](17-incremento-2-refinamento.md)).

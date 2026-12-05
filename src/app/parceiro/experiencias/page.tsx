@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { quando, SituacaoDaExperiencia } from "@/components/Experiencia";
+import { composicao, quando, SituacaoDaExperiencia } from "@/components/Experiencia";
 import { botaoCompacto, botaoCompactoSecundario, cartao, Titulo } from "@/components/parceiro/Blocos";
 import { SeletorDeCasa } from "@/components/parceiro/Navegacao";
 import type { Experiencia } from "@/domain/experiencias";
@@ -14,6 +14,15 @@ export default async function ExperienciasDoRestaurante({ searchParams }: { sear
     carregarPainel(banco, sessao, typeof casa === "string" ? casa : undefined, new Date()),
   );
   const r = p.restaurante;
+  const registrados = (atividade: string) =>
+    p.sinais.filter((s) => s.daSessao && s.regiao === r.neighborhood && s.atividade === atividade).length;
+  const origemDa = (e: Experiencia) => {
+    if (e.origem === "catalog") return "Experiência inicial do catálogo, não veio de demanda desta sessão.";
+    const n = registrados(e.atividade);
+    return n === 0
+      ? "Publicada a partir de interesses sintéticos iniciais."
+      : `Publicada a partir da demanda: ${n} ${n === 1 ? "interesse registrado" : "interesses registrados"} nesta sessão na atividade.`;
+  };
 
   const bloco = (titulo: string, lista: Experiencia[], vazio: React.ReactNode) => (
     <section className="flex flex-col gap-3">
@@ -33,6 +42,9 @@ export default async function ExperienciasDoRestaurante({ searchParams }: { sear
               </div>
               <p className="text-sm">
                 {e.participantes} participantes de {e.capacidade} · mínimo {e.minimo} · {reais(e.precoCents)} · {e.produtor}
+              </p>
+              <p className="text-xs text-secundario">
+                {composicao(e)}. {origemDa(e)}
               </p>
               {e.situacao === "pending" && (
                 <p className="text-xs text-secundario">

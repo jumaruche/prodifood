@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import type { Banco } from "@/db/cliente";
 import { reservations, restaurants, restaurantSlots } from "@/db/schema";
+import { sincronizar } from "./capacidade";
 import { HORAS, inicioDoHorario, janelaDeDatas, MAX_PESSOAS, ocupacaoBase } from "./horarios";
 import type { Sessao } from "./sessoes";
 
@@ -58,6 +59,9 @@ export async function criarReserva(
       );
     return r;
   };
+
+  // Experiências iniciais e prazos vencidos entram na conta antes de ocupar a mesa.
+  await sincronizar(banco, sessao, agora);
 
   try {
     return await banco.transaction(async (tx): Promise<ResultadoDeReserva> => {

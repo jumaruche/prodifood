@@ -13,7 +13,7 @@ import { comSessao } from "@/server/sessao";
 export default async function Explorar({ searchParams }: { searchParams: Promise<Parametros> }) {
   const agora = new Date();
   const filtros = lerFiltros(await searchParams, agora);
-  const catalogo = await comSessao((banco, sessao) => catalogoDoDia(banco, sessao, filtros.data));
+  const catalogo = await comSessao((banco, sessao) => catalogoDoDia(banco, sessao, filtros.data, agora));
   const resultado = aplicarFiltros(catalogo, filtros, agora);
 
   return (

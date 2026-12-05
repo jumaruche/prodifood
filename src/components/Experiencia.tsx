@@ -152,3 +152,13 @@ export function AbasDeExplorar({ atual }: { atual: "experiencias" | "restaurante
     </nav>
   );
 }
+
+// Quem ocupa os lugares: só o consumidor conta como adesão.
+export function composicao(e: { participantes: number; participantesBase: number; simulados: number }) {
+  const consumidor = e.participantes - e.participantesBase - e.simulados;
+  return [
+    `${consumidor} do consumidor`,
+    `${e.simulados} simulados`,
+    ...(e.participantesBase > 0 ? [`${e.participantesBase} do grupo inicial fictício`] : []),
+  ].join(" · ");
+}

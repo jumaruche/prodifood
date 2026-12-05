@@ -73,7 +73,8 @@ export default async function DetalheDaExperiencia({
           {e.situacao === "confirmed"
             ? "Grupo confirmado: novas reservas seguem abertas até o início, enquanto houver vagas."
             : `O grupo precisa fechar até ${diaCurto(e.prazo)} às ${horaCurta(e.prazo)}. Sem o mínimo, a experiência é cancelada.`}
-          {e.participantesBase > 0 && ` Inclui ${e.participantesBase} participantes demonstrativos.`}
+          {e.participantesBase + e.simulados > 0 &&
+            ` Inclui ${e.participantesBase + e.simulados} participantes demonstrativos (grupo inicial fictício ou reservas simuladas).`}
         </p>
 
         {impedimento ? (

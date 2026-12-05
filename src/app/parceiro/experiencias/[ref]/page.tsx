@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotaoEnvio } from "@/components/BotaoEnvio";
-import { BarraDeParticipantes, quando, SituacaoDaExperiencia } from "@/components/Experiencia";
+import { BarraDeParticipantes, composicao, quando, SituacaoDaExperiencia } from "@/components/Experiencia";
 import { botaoCompacto, botaoCompactoSecundario, cartao, Titulo } from "@/components/parceiro/Blocos";
 import { impedimentoDeReserva, prazoEncerrado } from "@/domain/eventos";
 import { buscarExperiencia, listarParticipantes } from "@/domain/experiencias";
@@ -81,6 +81,9 @@ export default async function GerenciarExperiencia({
             <span className="text-sm font-bold">{reais(e.precoCents)} por pessoa · pago no local</span>
           </div>
           <BarraDeParticipantes participantes={e.participantes} minimo={e.minimo} capacidade={e.capacidade} />
+          <p className="text-xs text-secundario">
+            Lugares ocupados: {composicao(e)}. Reservas simuladas e grupo inicial não indicam adesão comercial.
+          </p>
           <p className="text-sm text-secundario">
             {e.situacao === "cancelled"
               ? e.motivoDoCancelamento === "prazo"

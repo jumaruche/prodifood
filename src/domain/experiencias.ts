@@ -1,33 +1,29 @@
-// Experiências da sessão: catálogo, publicação, reservas, estados e cancelamento.
-import { and, asc, desc, eq, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
+// Experiências da sessão: consulta, reservas, gestão pelo restaurante e publicação.
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Banco } from "@/db/cliente";
+import { experienceBookings, experiences, producers, restaurants } from "@/db/schema";
 import {
-  experienceAllocations,
-  experienceBookings,
-  experiences,
-  producers,
-  restaurants,
-  restaurantSlots,
-  workspaces,
-} from "@/db/schema";
-import { MODELOS, modeloPorSlug, ocorrencia, type ModeloDeExperiencia } from "./catalogoExperiencias";
+  alocarNasMesas,
+  bloquear,
+  bloquearSessao,
+  comoEvento,
+  encerrar,
+  reavaliar,
+  SemEspaco,
+  sincronizar,
+  type Registro,
+  type Transacao,
+} from "./capacidade";
+import { modeloPorSlug } from "./catalogoExperiencias";
 import {
   avaliarEvento,
   impedimentoDeReserva,
   prazoDeConfirmacao,
-  type Evento,
   type ImpedimentoDeReserva,
   type SituacaoDoEvento,
 } from "./eventos";
-import { ehData, inicioDoHorario, MAX_PESSOAS, ocupacaoBase, type RegistroDeHorario } from "./horarios";
-import {
-  disponibilidadeNaJanela,
-  horariosDeMesaNaJanela,
-  janelaPorInicio,
-  limitesDaJanela,
-  sobrepoe,
-  type Janela,
-} from "./janelas";
+import { ehData, inicioDoHorario, MAX_PESSOAS, type RegistroDeHorario } from "./horarios";
+import { disponibilidadeNaJanela, janelaPorInicio, limitesDaJanela, sobrepoe, type Janela } from "./janelas";
 import type { Produtor } from "./produtores";
 import { ehUuid, horariosDoDia } from "./reservas";
 import type { Sessao } from "./sessoes";
@@ -35,15 +31,15 @@ import type { EntradaSimulacao } from "./simulador";
 import { verificarPublicacao, type PropostaParaPublicar, type Verificacao } from "./validacaoDePublicacao";
 import { ATIVIDADES, categoriaDa } from "./vocabulario";
 
-type Transacao = Parameters<Parameters<Banco["transaction"]>[0]>[0];
+export { processarPrazos } from "./capacidade";
+
 type Leitor = Pick<Banco, "select">;
-type Registro = typeof experiences.$inferSelect;
 type Restaurante = typeof restaurants.$inferSelect;
 
 export interface Experiencia {
-  // Identificador usado nas rotas: o id gravado ou o slug da experiência inicial.
+  // Identificador usado nas rotas. O slug de uma experiência inicial também é aceito na busca.
   ref: string;
-  id: string | null;
+  id: string;
   origem: "catalog" | "partner";
   catalogo: string | null;
   titulo: string;
@@ -63,6 +59,8 @@ export interface Experiencia {
   precoCents: number;
   capacidade: number;
   participantesBase: number;
+  // Lugares de reservas simuladas pelo restaurante: demonstração, não adesão.
+  simulados: number;
   participantes: number;
   livres: number;
   minimo: number;
@@ -74,16 +72,7 @@ export interface Experiencia {
   imagem: string | null;
 }
 
-const comoEvento = (e: Registro): Evento => ({
-  situacao: e.status,
-  inicio: e.startsAt,
-  prazo: e.deadlineAt,
-  prazoSimulado: e.deadlineSimulatedAt !== null,
-  minimo: e.minParticipants,
-  participantes: e.baseParticipants + e.bookedSeats,
-});
-
-function daLinha(e: Registro, r: Restaurante, p: Produtor, agora: Date): Experiencia {
+function daLinha(e: Registro, r: Restaurante, p: Produtor, simulados: number, agora: Date): Experiencia {
   const evento = comoEvento(e);
   return {
     ref: e.id,
@@ -107,6 +96,7 @@ function daLinha(e: Registro, r: Restaurante, p: Produtor, agora: Date): Experie
     precoCents: e.priceCents,
     capacidade: e.capacity,
     participantesBase: e.baseParticipants,
+    simulados,
     participantes: evento.participantes,
     livres: e.capacity - evento.participantes,
     minimo: e.minParticipants,
@@ -119,43 +109,7 @@ function daLinha(e: Registro, r: Restaurante, p: Produtor, agora: Date): Experie
   };
 }
 
-function doModelo(m: ModeloDeExperiencia, r: Restaurante, p: Produtor, agora: Date): Experiencia {
-  const o = ocorrencia(m, agora);
-  return {
-    ref: m.slug,
-    id: null,
-    origem: "catalog",
-    catalogo: m.slug,
-    titulo: m.titulo,
-    descricao: m.descricao,
-    incluso: m.incluso,
-    atividade: m.atividade,
-    categoria: categoriaDa(m.atividade) ?? "",
-    restauranteId: r.id,
-    restauranteSlug: r.slug,
-    restaurante: r.name,
-    bairro: r.neighborhood,
-    produtorId: p.id,
-    produtor: p.name,
-    fotoDoProdutor: p.photo,
-    inicio: o.inicio,
-    fim: o.fim,
-    precoCents: m.precoCents,
-    capacidade: m.capacidade,
-    participantesBase: m.participantesBase,
-    participantes: m.participantesBase,
-    livres: m.capacidade - m.participantesBase,
-    minimo: m.minimo,
-    prazo: o.prazo,
-    prazoSimulado: false,
-    situacao: o.situacao,
-    alerta: false,
-    motivoDoCancelamento: null,
-    imagem: m.imagem,
-  };
-}
-
-// Gravadas na sessão (em qualquer estado) mais as experiências iniciais ainda não utilizadas.
+// Todas as experiências gravadas da sessão, em qualquer estado.
 async function lerTodas(leitor: Leitor, sessao: Sessao, agora: Date): Promise<Experiencia[]> {
   const linhas = await leitor
     .select({ e: experiences, r: restaurants, p: producers })
@@ -163,26 +117,30 @@ async function lerTodas(leitor: Leitor, sessao: Sessao, agora: Date): Promise<Ex
     .innerJoin(restaurants, eq(restaurants.id, experiences.restaurantId))
     .innerJoin(producers, eq(producers.id, experiences.producerId))
     .where(eq(experiences.workspaceId, sessao.workspaceId))
-    .orderBy(asc(experiences.startsAt));
-  const gravadas = linhas.map(({ e, r, p }) => daLinha(e, r, p, agora));
-  const todosRestaurantes = await leitor.select().from(restaurants);
-  const todosProdutores = await leitor.select().from(producers);
-  const virtuais = MODELOS.flatMap((m) => {
-    const inicio = ocorrencia(m, agora).inicio.getTime();
-    const jaGravada = gravadas.some(
-      (g) =>
-        g.catalogo === m.slug &&
-        (g.inicio.getTime() === inicio || (g.inicio > agora && g.situacao !== "cancelled")),
+    .orderBy(asc(experiences.startsAt), asc(experiences.title));
+  const simulacoes = await leitor
+    .select({ experiencia: experienceBookings.experienceId, pessoas: experienceBookings.partySize })
+    .from(experienceBookings)
+    .where(
+      and(
+        eq(experienceBookings.workspaceId, sessao.workspaceId),
+        eq(experienceBookings.origin, "simulation"),
+        eq(experienceBookings.status, "active"),
+      ),
     );
-    const r = todosRestaurantes.find((x) => x.slug === m.restaurante);
-    const p = todosProdutores.find((x) => x.slug === m.produtor);
-    return jaGravada || !r || !p ? [] : [doModelo(m, r, p, agora)];
-  });
-  return [...gravadas, ...virtuais].sort((a, b) => a.inicio.getTime() - b.inicio.getTime());
+  return linhas.map(({ e, r, p }) =>
+    daLinha(
+      e,
+      r,
+      p,
+      simulacoes.filter((x) => x.experiencia === e.id).reduce((t, x) => t + x.pessoas, 0),
+      agora,
+    ),
+  );
 }
 
 export async function listarExperiencias(banco: Banco, sessao: Sessao, agora: Date) {
-  await processarPrazos(banco, sessao, agora);
+  await sincronizar(banco, sessao, agora);
   return lerTodas(banco, sessao, agora);
 }
 
@@ -193,78 +151,17 @@ export async function buscarExperiencia(banco: Banco, sessao: Sessao, ref: strin
   const todas = await listarExperiencias(banco, sessao, agora);
   const direta = todas.find((e) => e.ref === ref);
   if (direta) return direta;
-  // Experiência inicial que já foi gravada: o slug leva à ocorrência atual.
+  // Slug de experiência inicial: leva à ocorrência atual.
   const doCatalogo = todas.filter((e) => e.catalogo === ref);
   return doCatalogo.find((e) => noCatalogo(e, agora)) ?? doCatalogo.at(-1) ?? null;
 }
 
-// --- Estados ---
-
-async function bloquear(tx: Transacao, sessao: Sessao, id: string) {
-  const [e] = await tx
-    .select()
-    .from(experiences)
-    .where(and(eq(experiences.workspaceId, sessao.workspaceId), eq(experiences.id, id)))
-    .for("update");
-  return e;
-}
-
-// Cancela uma única vez: só quem muda o estado devolve as vagas e cancela as reservas.
-async function encerrar(tx: Transacao, e: Registro, motivo: "prazo" | "restaurante", agora: Date) {
-  const [mudou] = await tx
-    .update(experiences)
-    .set({ status: "cancelled", cancelledAt: agora, cancelReason: motivo, bookedSeats: 0 })
-    .where(and(eq(experiences.id, e.id), ne(experiences.status, "cancelled")))
-    .returning({ id: experiences.id });
-  if (!mudou) return false;
-  await tx
-    .update(experienceBookings)
-    .set({ status: "cancelled", cancelledAt: agora, cancelReason: "evento" })
-    .where(and(eq(experienceBookings.experienceId, e.id), eq(experienceBookings.status, "active")));
-  const liberadas = await tx
-    .update(experienceAllocations)
-    .set({ releasedAt: agora })
-    .where(and(eq(experienceAllocations.experienceId, e.id), isNull(experienceAllocations.releasedAt)))
-    .returning({ slotId: experienceAllocations.slotId, vagas: experienceAllocations.seats });
-  for (const a of liberadas)
-    await tx
-      .update(restaurantSlots)
-      .set({ allocatedSeats: sql`${restaurantSlots.allocatedSeats} - ${a.vagas}` })
-      .where(eq(restaurantSlots.id, a.slotId));
-  return true;
-}
-
-async function reavaliar(tx: Transacao, sessao: Sessao, id: string, agora: Date) {
-  const e = (await bloquear(tx, sessao, id))!;
-  const { situacao } = avaliarEvento(comoEvento(e), agora);
-  if (situacao === e.status) return situacao;
-  if (situacao === "cancelled") await encerrar(tx, e, "prazo", agora);
-  else await tx.update(experiences).set({ status: situacao }).where(eq(experiences.id, e.id));
-  return situacao;
-}
-
-// Sem processo de fundo: prazos vencidos são resolvidos quando a sessão consulta ou altera dados.
-export async function processarPrazos(banco: Banco, sessao: Sessao, agora: Date) {
-  const vencidas = await banco
-    .select({ id: experiences.id })
-    .from(experiences)
-    .where(
-      and(
-        eq(experiences.workspaceId, sessao.workspaceId),
-        eq(experiences.status, "pending"),
-        or(lte(experiences.deadlineAt, agora), isNotNull(experiences.deadlineSimulatedAt)),
-      ),
-    );
-  for (const { id } of vencidas) await banco.transaction((tx) => reavaliar(tx, sessao, id, agora));
-}
-
-// Grava a ocorrência de uma experiência inicial na primeira vez que ela é utilizada.
-async function garantirGravada(
+// A tela envia o id; o slug de uma experiência inicial exige a mesma data que a pessoa viu.
+async function localizar(
   tx: Transacao,
   sessao: Sessao,
   ref: string,
   data: string,
-  agora: Date,
 ): Promise<{ id: string } | { erro: "dados_invalidos" | "data_mudou" }> {
   if (ehUuid(ref)) {
     const e = await bloquear(tx, sessao, ref);
@@ -272,45 +169,17 @@ async function garantirGravada(
   }
   const m = modeloPorSlug(ref);
   if (!m || !ehData(data)) return { erro: "dados_invalidos" };
-  const inicio = inicioDoHorario(data, m.inicio);
-  const daOcorrencia = and(
-    eq(experiences.workspaceId, sessao.workspaceId),
-    eq(experiences.catalogSlug, m.slug),
-    eq(experiences.startsAt, inicio),
-  );
-  let [existente] = await tx.select({ id: experiences.id }).from(experiences).where(daOcorrencia);
-  if (!existente) {
-    const o = ocorrencia(m, agora);
-    if (o.data !== data) return { erro: "data_mudou" };
-    const [r] = await tx.select().from(restaurants).where(eq(restaurants.slug, m.restaurante));
-    const [p] = await tx.select().from(producers).where(eq(producers.slug, m.produtor));
-    if (!r || !p) return { erro: "dados_invalidos" };
-    await tx
-      .insert(experiences)
-      .values({
-        workspaceId: sessao.workspaceId,
-        restaurantId: r.id,
-        producerId: p.id,
-        origin: "catalog",
-        catalogSlug: m.slug,
-        title: m.titulo,
-        description: m.descricao,
-        included: m.incluso,
-        activity: m.atividade,
-        startsAt: o.inicio,
-        endsAt: o.fim,
-        priceCents: m.precoCents,
-        capacity: m.capacidade,
-        minParticipants: m.minimo,
-        baseParticipants: m.participantesBase,
-        deadlineAt: o.prazo,
-        status: o.situacao,
-        photo: m.imagem,
-      })
-      .onConflictDoNothing();
-    [existente] = await tx.select({ id: experiences.id }).from(experiences).where(daOcorrencia);
-  }
-  return { id: existente!.id };
+  const [e] = await tx
+    .select({ id: experiences.id })
+    .from(experiences)
+    .where(
+      and(
+        eq(experiences.workspaceId, sessao.workspaceId),
+        eq(experiences.catalogSlug, m.slug),
+        eq(experiences.startsAt, inicioDoHorario(data, m.inicio)),
+      ),
+    );
+  return e ? { id: e.id } : { erro: "data_mudou" };
 }
 
 // --- Reservas ---
@@ -352,9 +221,10 @@ async function ocupar(
     (!simulada && (!Number.isInteger(pedido.pessoas) || pedido.pessoas < 1 || pedido.pessoas > MAX_PESSOAS))
   )
     return { ok: false, erro: "dados_invalidos" };
+  await sincronizar(banco, sessao, agora);
   try {
     return await banco.transaction(async (tx): Promise<ResultadoDeReservaDeExperiencia> => {
-      const alvo = await garantirGravada(tx, sessao, pedido.ref, pedido.data, agora);
+      const alvo = await localizar(tx, sessao, pedido.ref, pedido.data);
       if ("erro" in alvo) return { ok: false, erro: alvo.erro };
       await reavaliar(tx, sessao, alvo.id, agora); // bloqueia a linha e resolve prazo vencido
       const repetida = await reservaPorChave(tx, sessao, pedido.chave);
@@ -487,8 +357,9 @@ export async function gerirExperiencia(
   pedido: { ref: string; data: string; acao: AcaoDoRestaurante },
   agora: Date,
 ): Promise<ResultadoDeGestao> {
+  await sincronizar(banco, sessao, agora);
   return banco.transaction(async (tx): Promise<ResultadoDeGestao> => {
-    const alvo = await garantirGravada(tx, sessao, pedido.ref, pedido.data, agora);
+    const alvo = await localizar(tx, sessao, pedido.ref, pedido.data);
     if ("erro" in alvo) return { id: null, aviso: alvo.erro === "data_mudou" ? "data_mudou" : "nao_encontrada" };
     await reavaliar(tx, sessao, alvo.id, agora);
     const e = (await bloquear(tx, sessao, alvo.id))!;
@@ -524,9 +395,7 @@ export function ocupacaoDaJanela(
     data,
     janela,
     registros.filter((r) => r.restaurantId === restaurante.id),
-    ativas
-      .filter((e) => e.restauranteId === restaurante.id)
-      .map((e) => ({ inicio: e.inicio, fim: e.fim, capacidade: e.capacidade, alocadaNasMesas: e.origem === "partner" })),
+    ativas.filter((e) => e.restauranteId === restaurante.id),
   );
   const limites = limitesDaJanela(data, janela);
   const produtoresOcupados = new Set(ativas.filter((e) => sobrepoe(e, limites)).map((e) => e.produtorId));
@@ -545,8 +414,6 @@ export type ResultadoDePublicacao =
   | { ok: false; erro: "dados_invalidos" }
   | { ok: false; erro: "condicoes"; verificacoes: Verificacao[] };
 
-class SemEspaco extends Error {}
-
 export async function publicarExperiencia(
   banco: Banco,
   sessao: Sessao,
@@ -556,10 +423,11 @@ export async function publicarExperiencia(
   const janela = janelaPorInicio(pedido.janela);
   if (!janela || !ehUuid(pedido.chave) || !ehData(pedido.data) || !ATIVIDADES.includes(pedido.atividade))
     return { ok: false, erro: "dados_invalidos" };
+  await sincronizar(banco, sessao, agora);
   try {
     return await banco.transaction(async (tx): Promise<ResultadoDePublicacao> => {
       // Uma publicação por vez em cada sessão: duas não podem usar as mesmas vagas.
-      await tx.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, sessao.workspaceId)).for("update");
+      await bloquearSessao(tx, sessao);
       const [repetida] = await tx
         .select({ id: experiences.id })
         .from(experiences)
@@ -615,37 +483,14 @@ export async function publicarExperiencia(
         })
         .returning({ id: experiences.id });
 
-      for (const hora of horariosDeMesaNaJanela(janela)) {
-        const comeco = inicioDoHorario(pedido.data, hora);
-        const s = restaurantSlots;
-        await tx
-          .insert(s)
-          .values({
-            workspaceId: sessao.workspaceId,
-            restaurantId: r.id,
-            startsAt: comeco,
-            capacity: r.slotCapacity,
-            baseBooked: ocupacaoBase(r.slug, pedido.data, hora, r.slotCapacity),
-          })
-          .onConflictDoNothing();
-        const [vaga] = await tx
-          .update(s)
-          .set({ allocatedSeats: sql`${s.allocatedSeats} + ${entrada.capacidade}` })
-          .where(
-            and(
-              eq(s.workspaceId, sessao.workspaceId),
-              eq(s.restaurantId, r.id),
-              eq(s.startsAt, comeco),
-              sql`${s.capacity} - ${s.baseBooked} - ${s.reservedSeats} - ${s.allocatedSeats} >= ${entrada.capacidade}`,
-            ),
-          )
-          .returning({ id: s.id });
-        // Uma reserva de mesa pode ter entrado agora: desfaz a publicação inteira.
-        if (!vaga) throw new SemEspaco();
-        await tx
-          .insert(experienceAllocations)
-          .values({ workspaceId: sessao.workspaceId, experienceId: nova!.id, slotId: vaga.id, seats: entrada.capacidade });
-      }
+      // Uma reserva de mesa pode ter entrado agora: nesse caso a publicação inteira é desfeita.
+      await alocarNasMesas(tx, sessao, {
+        experienciaId: nova!.id,
+        restaurante: r,
+        data: pedido.data,
+        janela,
+        vagas: entrada.capacidade,
+      });
       return { ok: true, id: nova!.id };
     });
   } catch (erro) {

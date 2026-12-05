@@ -6,7 +6,7 @@ import { agregarDemanda } from "./demanda";
 import { listarExperiencias, ocupacaoDaJanela } from "./experiencias";
 import { sinaisDaDemanda } from "./interesses";
 import type { Janela } from "./janelas";
-import { montarOportunidade, type Oportunidade } from "./propostas";
+import { emCartazDa, montarOportunidade, type Oportunidade } from "./propostas";
 import type { Sessao } from "./sessoes";
 
 export const CASA_PADRAO = "pitanga";
@@ -41,18 +41,24 @@ export async function carregarPainel(banco: Banco, sessao: Sessao, casa: string 
   const janelaEm = (data: string, janela: Janela) =>
     ocupacaoDaJanela(experienciasDaSessao, registros, restaurante, data, janela);
   const demanda = agregarDemanda(sinais, restaurante.neighborhood);
-  const oportunidades: Oportunidade[] = demanda.atividades.flatMap(
-    (d) =>
-      montarOportunidade(
-        restaurante,
-        d,
-        sinais,
-        produtores,
-        (data, j) => janelaEm(data, j).disponibilidade,
-        agora,
-        (data, j) => janelaEm(data, j).produtoresOcupados,
-      ) ?? [],
-  );
+  const daCasa = experienciasDaSessao.filter((e) => e.restauranteId === restaurante.id);
+  const emCartaz = (atividade: string) => emCartazDa(daCasa, atividade, agora);
+  const oportunidades: Oportunidade[] = demanda.atividades
+    .flatMap(
+      (d) =>
+        montarOportunidade(
+          restaurante,
+          d,
+          sinais,
+          produtores,
+          (data, j) => janelaEm(data, j).disponibilidade,
+          agora,
+          (data, j) => janelaEm(data, j).produtoresOcupados,
+          emCartaz(d.atividade),
+        ) ?? [],
+    )
+    // O que já está em cartaz vai para o fim, sem sair da lista.
+    .sort((a, b) => Number(a.viabilidade === "em_cartaz") - Number(b.viabilidade === "em_cartaz"));
 
   return {
     restaurantes: todosRestaurantes,
@@ -62,8 +68,9 @@ export async function carregarPainel(banco: Banco, sessao: Sessao, casa: string 
     demanda,
     oportunidades,
     janelaEm,
+    emCartaz,
     reservas,
-    experiencias: experienciasDaSessao.filter((e) => e.restauranteId === restaurante.id),
+    experiencias: daCasa,
   };
 }
 

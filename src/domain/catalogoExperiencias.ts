@@ -1,7 +1,9 @@
 // Experiências demonstrativas iniciais. Datas relativas ao dia de acesso, para não vencerem
-// durante a avaliação. Quando alguém reserva, a ocorrência é gravada e a data deixa de mudar.
+// durante a avaliação. A ocorrência é gravada no primeiro acesso da sessão, com as vagas
+// retiradas das mesas, e a partir daí a data não muda.
 import { PRAZO_PADRAO_EM_HORAS, prazoDeConfirmacao } from "./eventos";
-import { inicioDoHorario, proximaData } from "./horarios";
+import { inicioDoHorario, proximaData, somarDias, type RegistroDeHorario } from "./horarios";
+import { horariosDeMesaNaJanela, sobrepoe } from "./janelas";
 
 // Garante que o prazo de confirmação de uma ocorrência ainda não gravada esteja no futuro.
 export const DIAS_DE_ANTECEDENCIA = 3;
@@ -84,4 +86,88 @@ export function ocorrencia(m: ModeloDeExperiencia, agora: Date) {
     prazo: prazoDeConfirmacao(inicio, PRAZO_PADRAO_EM_HORAS),
     situacao: m.participantesBase >= m.minimo ? ("confirmed" as const) : ("pending" as const),
   };
+}
+
+// Semanas examinadas quando a data prevista não tem vagas ou o produtor está ocupado.
+export const SEMANAS_DE_BUSCA = 4;
+
+export interface ExperienciaGravada {
+  catalogSlug: string | null;
+  restaurantId: string;
+  producerId: string;
+  startsAt: Date;
+  endsAt: Date;
+  capacity: number;
+  status: "pending" | "confirmed" | "cancelled";
+}
+
+// Há ocorrência ativa no futuro, ou a data prevista agora já foi usada (mesmo cancelada).
+export function temOcorrencia(m: ModeloDeExperiencia, gravadas: ExperienciaGravada[], agora: Date) {
+  const prevista = ocorrencia(m, agora).inicio.getTime();
+  return gravadas.some(
+    (g) =>
+      g.catalogSlug === m.slug &&
+      (g.startsAt.getTime() === prevista || (g.status !== "cancelled" && g.startsAt > agora)),
+  );
+}
+
+// Decide quais ocorrências gravar. A capacidade pode ficar menor que a do modelo quando mesas já
+// reservadas ocupam o horário; abaixo do mínimo, passa para a semana seguinte.
+export function planejarCatalogo<R extends { id: string; slug: string; slotCapacity: number }>(
+  gravadas: ExperienciaGravada[],
+  registros: (RegistroDeHorario & { restaurantId: string })[],
+  restaurantes: R[],
+  produtores: { id: string; slug: string }[],
+  agora: Date,
+) {
+  const ocupadas = [...gravadas];
+  return MODELOS.flatMap((m) => {
+    const restaurante = restaurantes.find((r) => r.slug === m.restaurante);
+    const produtor = produtores.find((p) => p.slug === m.produtor);
+    if (!restaurante || !produtor || temOcorrencia(m, ocupadas, agora)) return [];
+    const prevista = ocorrencia(m, agora);
+    for (let semana = 0; semana < SEMANAS_DE_BUSCA; semana++) {
+      const data = somarDias(prevista.data, 7 * semana);
+      const inicio = inicioDoHorario(data, m.inicio);
+      const fim = inicioDoHorario(data, m.fim);
+      if (ocupadas.some((g) => g.catalogSlug === m.slug && g.startsAt.getTime() === inicio.getTime())) break;
+      const simultaneas = ocupadas.filter(
+        (g) => g.status !== "cancelled" && sobrepoe({ inicio: g.startsAt, fim: g.endsAt }, { inicio, fim }),
+      );
+      if (simultaneas.some((g) => g.producerId === produtor.id)) continue;
+      const noRestaurante = simultaneas
+        .filter((g) => g.restaurantId === restaurante.id)
+        .reduce((t, g) => t + g.capacity, 0);
+      const livresNasMesas = horariosDeMesaNaJanela(m).flatMap((hora) => {
+        const quando = inicioDoHorario(data, hora).getTime();
+        const r = registros.find((x) => x.restaurantId === restaurante.id && x.startsAt.getTime() === quando);
+        return r ? [r.capacity - r.baseBooked - r.reservedSeats - r.allocatedSeats] : [];
+      });
+      const vagas = Math.min(m.capacidade, restaurante.slotCapacity - noRestaurante, ...livresNasMesas);
+      if (vagas < Math.max(m.minimo, m.participantesBase)) continue;
+      ocupadas.push({
+        catalogSlug: m.slug,
+        restaurantId: restaurante.id,
+        producerId: produtor.id,
+        startsAt: inicio,
+        endsAt: fim,
+        capacity: vagas,
+        status: prevista.situacao,
+      });
+      return [
+        {
+          modelo: m,
+          restaurante,
+          produtorId: produtor.id,
+          data,
+          inicio,
+          fim,
+          prazo: prazoDeConfirmacao(inicio, PRAZO_PADRAO_EM_HORAS),
+          situacao: prevista.situacao,
+          vagas,
+        },
+      ];
+    }
+    return [];
+  });
 }

@@ -93,8 +93,33 @@ async function prepararMesas(sessao: Sessao, data: string, horas: string[], ocup
   );
 }
 
-const alocadas = async (sessao: Sessao, data: string) =>
-  (await horariosDoDia(banco, sessao, data)).reduce((t, s) => t + s.allocatedSeats, 0);
+const casa = async (slug: string) =>
+  (await banco.select().from(schema.restaurants).where(eq(schema.restaurants.slug, slug)))[0]!;
+
+// Lugares alocados nas mesas de um restaurante; as experiências iniciais alocam nos delas.
+const alocadas = async (sessao: Sessao, data: string, slug = "pitanga") => {
+  const { id } = await casa(slug);
+  return (await horariosDoDia(banco, sessao, data))
+    .filter((s) => s.restaurantId === id)
+    .reduce((t, s) => t + s.allocatedSeats, 0);
+};
+
+// Invariantes do banco para a sessão: cada horário soma as alocações vigentes e não passa da capacidade.
+async function conferirCapacidade(sessao: Sessao) {
+  const horarios = await banco
+    .select()
+    .from(schema.restaurantSlots)
+    .where(eq(schema.restaurantSlots.workspaceId, sessao.workspaceId));
+  const alocacoes = await banco
+    .select()
+    .from(schema.experienceAllocations)
+    .where(eq(schema.experienceAllocations.workspaceId, sessao.workspaceId));
+  for (const h of horarios) {
+    const vigentes = alocacoes.filter((a) => a.slotId === h.id && !a.releasedAt).reduce((t, a) => t + a.seats, 0);
+    expect(h.allocatedSeats).toBe(vigentes);
+    expect(h.baseBooked + h.reservedSeats + h.allocatedSeats).toBeLessThanOrEqual(h.capacity);
+  }
+}
 
 describe("interesse e demanda", () => {
   const interesse = {
@@ -293,17 +318,15 @@ describe("reservas de experiência", () => {
     expect(tarde.ok).toBe(true);
   });
 
-  it("grava a experiência inicial só quando é usada e preserva a data", async () => {
+  it("reserva a experiência inicial na data registrada e recusa outra data", async () => {
     const [s, outra] = [await novaSessao(), await novaSessao()];
     const jazz = MODELOS.find((m) => m.slug === "jazz-a-luz-de-velas")!;
     const data = ocorrencia(jazz, agora).data;
-    expect((await experiencia(s, jazz.slug)).id).toBeNull();
     expect(await reservar(s, jazz.slug, 2, randomUUID(), somarDias(data, 7))).toEqual({ ok: false, erro: "data_mudou" });
     const r = await reservar(s, jazz.slug, 2, randomUUID(), data);
     expect(r.ok).toBe(true);
     const gravada = await experiencia(s, jazz.slug);
-    expect(gravada).toMatchObject({ participantes: 14, livres: 4 });
-    expect(gravada.id).not.toBeNull();
+    expect(gravada).toMatchObject({ participantes: 14, livres: 4, simulados: 0 });
     // Dias depois, a ocorrência reservada conserva a data original.
     const diasDepois = new Date(agora.getTime() + 3 * 86_400_000);
     const lista = await listarExperiencias(banco, s, diasDepois);
@@ -333,5 +356,103 @@ describe("reservas de experiência", () => {
     expect(await mesa(5)).toEqual({ ok: false, erro: "sem_vagas" });
     expect((await mesa(4)).ok).toBe(true);
     expect(await listarReservasDeExperiencia(banco, s)).toHaveLength(0);
+  });
+});
+
+describe("experiências iniciais e capacidade compartilhada", () => {
+  const jazz = MODELOS.find((m) => m.slug === "jazz-a-luz-de-velas")!;
+  const data = ocorrencia(jazz, agora).data;
+  const iniciais = async (s: Sessao) =>
+    (await listarExperiencias(banco, s, agora)).filter((e) => e.origem === "catalog");
+  const mesaNoJatoba = (s: Sessao, pessoas: number, hora = "20:00") =>
+    criarReserva(banco, s, { restaurante: "jatoba", data, hora, pessoas, chave: randomUUID() }, agora);
+
+  // Fixa a ocupação sintética do jantar do Jatobá (36 lugares) antes do primeiro acesso.
+  async function prepararJatoba(s: Sessao, ocupadas: Record<string, number>) {
+    const { id } = await casa("jatoba");
+    await banco.insert(schema.restaurantSlots).values(
+      Object.entries(ocupadas).map(([hora, n]) => ({
+        workspaceId: s.workspaceId,
+        restaurantId: id,
+        startsAt: inicioDoHorario(data, hora),
+        capacity: 36,
+        baseBooked: n,
+      })),
+    );
+  }
+
+  it("registra as oito uma única vez, mesmo com acessos simultâneos, e aloca as mesas", async () => {
+    const s = await novaSessao();
+    await Promise.all([iniciais(s), iniciais(s), iniciais(s)]);
+    const lista = await iniciais(s);
+    expect(lista).toHaveLength(8);
+    expect(new Set(lista.map((e) => e.catalogo)).size).toBe(8);
+    expect(await alocadas(s, data, "jatoba")).toBe(36); // 18 lugares em 20h00 e em 20h30
+    await conferirCapacidade(s);
+  });
+
+  it("não deixa a reserva de mesa usar os lugares da experiência, nem sob concorrência", async () => {
+    const s = await novaSessao();
+    await prepararJatoba(s, { "20:00": 0, "20:30": 0 });
+    const disputa = await Promise.all(Array.from({ length: 4 }, () => mesaNoJatoba(s, 8)));
+    // 36 lugares menos 18 da experiência: cabem duas mesas de 8.
+    expect(disputa.filter((r) => r.ok)).toHaveLength(2);
+    expect(disputa.filter((r) => !r.ok && r.erro === "sem_vagas")).toHaveLength(2);
+    expect((await mesaNoJatoba(s, 2)).ok).toBe(true);
+    expect(await mesaNoJatoba(s, 1)).toEqual({ ok: false, erro: "sem_vagas" });
+    await conferirCapacidade(s);
+  });
+
+  it("reduz a capacidade quando as mesas já ocupam parte do horário", async () => {
+    const s = await novaSessao();
+    await prepararJatoba(s, { "20:00": 22 });
+    const e = await experiencia(s, jazz.slug);
+    expect(dataLocal(e.inicio)).toBe(data);
+    expect(e).toMatchObject({ capacidade: 14, livres: 2 });
+    expect(await mesaNoJatoba(s, 1)).toEqual({ ok: false, erro: "sem_vagas" });
+    await conferirCapacidade(s);
+  });
+
+  it("passa à semana seguinte sem tocar o horário que não comporta o grupo", async () => {
+    const s = await novaSessao();
+    await prepararJatoba(s, { "20:00": 30 });
+    const e = await experiencia(s, jazz.slug);
+    expect(dataLocal(e.inicio)).toBe(somarDias(data, 7));
+    expect(await alocadas(s, data, "jatoba")).toBe(0);
+    expect(await alocadas(s, somarDias(data, 7), "jatoba")).toBe(36);
+    expect((await mesaNoJatoba(s, 6)).ok).toBe(true);
+    await conferirCapacidade(s);
+  });
+
+  it("recusa publicar com o produtor ocupado pela experiência inicial", async () => {
+    const s = await novaSessao();
+    const base = publicacao();
+    const r = await publicarExperiencia(
+      banco,
+      s,
+      publicacao({
+        produtor: "trio-sopro",
+        atividade: "Jazz",
+        data,
+        janela: "20:00",
+        entrada: { ...base.entrada, capacidade: 6, participantes: 6, cacheCents: 10000, materiaisCents: 0 },
+        minimo: 4,
+      }),
+      agora,
+    );
+    expect(r).toMatchObject({ ok: false, erro: "condicoes" });
+    expect((r as { verificacoes: { codigo: string; ok: boolean }[] }).verificacoes.find((v) => v.codigo === "agenda")!.ok).toBe(false);
+    expect(await alocadas(s, data)).toBe(0);
+  });
+
+  it("devolve as mesas no cancelamento e não recria a data cancelada", async () => {
+    const s = await novaSessao();
+    const e = await experiencia(s, jazz.slug);
+    await gerirExperiencia(banco, s, { ref: e.id, data, acao: "cancelar" }, agora);
+    const depois = (await iniciais(s)).filter((x) => x.catalogo === jazz.slug);
+    expect(depois).toHaveLength(1);
+    expect(depois[0]!.situacao).toBe("cancelled");
+    expect(await alocadas(s, data, "jatoba")).toBe(0);
+    await conferirCapacidade(s);
   });
 });

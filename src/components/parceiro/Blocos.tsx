@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { diaDaData, hora, reais } from "@/domain/formatos";
 import { ehOciosa, JANELAS, ocupacaoHabitual } from "@/domain/janelas";
-import type { Oportunidade, Viabilidade } from "@/domain/propostas";
+import type { EmCartaz, Oportunidade, Viabilidade } from "@/domain/propostas";
 import { gerarPropostaPorModelo } from "@/domain/propostas";
 import { DIAS_DA_SEMANA, PERIODOS } from "@/domain/vocabulario";
 
@@ -83,8 +83,14 @@ const viabilidades: Record<Viabilidade, [string, string]> = {
   apertada: ["Margem apertada", "bg-atencao-fundo text-atencao"],
   inviavel: ["Inviável nos valores sugeridos", "bg-rosa text-destaque-escuro"],
   sem_produtor: ["Sem produtor compatível", "bg-rosa text-destaque-escuro"],
+  produtor_ocupado: ["Produtor compatível ocupado nas próximas semanas", "bg-rosa text-destaque-escuro"],
   sem_espaco: ["Sem vagas na data sugerida", "bg-rosa text-destaque-escuro"],
+  em_cartaz: ["Já em cartaz", "bg-[#e5eefb] text-[#1d4f91]"],
 };
+
+const quandoEmCartaz = (c: EmCartaz) => `${diaDaData(c.data)}, ${hora(c.janela.inicio)}`;
+const quemOferta = (c: EmCartaz) =>
+  c.origem === "partner" ? "Publicada por esta casa" : "Experiência inicial do catálogo";
 
 export const parametrosDaOportunidade = (casa: string, o: Oportunidade) =>
   new URLSearchParams({ casa, atividade: o.demanda.atividade, data: o.sugestao.data, janela: o.sugestao.janela.inicio });
@@ -102,6 +108,29 @@ export function CartaoDeOportunidade({
   const compativeis = o.produtores.filter((p) => p.situacao !== "rejeitado").length;
   const comProduto = new URLSearchParams(base);
   if (o.escolhido) comProduto.set("produtor", o.escolhido.produtor.slug);
+  const atual = o.emCartaz[0];
+  if (o.viabilidade === "em_cartaz" && atual)
+    return (
+      <article className={`${cartao} flex flex-col gap-3`}>
+        <div>
+          <h3 className="text-lg font-extrabold">{atual.titulo}</h3>
+          <p className="text-sm text-secundario">
+            {quemOferta(atual)} · {quandoEmCartaz(atual)}
+          </p>
+        </div>
+        <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${cor}`}>{rotulo}</span>
+        <p className="text-sm">
+          Os {o.demanda.interesses} interesses em {o.demanda.atividade} continuam no radar. Nenhum outro horário ocioso
+          tem interesse ainda sem oferta.
+        </p>
+        <Link
+          href={`/parceiro/experiencias/${atual.ref}?casa=${casa.slug}`}
+          className={`${botaoCompactoSecundario} mt-auto w-fit`}
+        >
+          Abrir experiência
+        </Link>
+      </article>
+    );
   return (
     <article className={`${cartao} flex flex-col gap-3`}>
       <div>
@@ -115,13 +144,20 @@ export function CartaoDeOportunidade({
         {rotulo}
         {o.minimo !== null && o.viabilidade !== "inviavel" ? ` · mínimo ${o.minimo}` : ""}
       </span>
+      {atual && (
+        <p className="rounded-xl bg-[#e5eefb] p-3 text-xs font-semibold text-[#1d4f91]">
+          Outro horário: “{atual.titulo}” já está em cartaz ({quandoEmCartaz(atual)}). Esta sugestão considera os{" "}
+          {o.semOferta} interesses de horários ainda sem oferta.
+        </p>
+      )}
       <ul className="flex flex-col gap-1 text-sm">
         <li>
           <strong>{o.sugestao.ocupacao}%</strong> de ocupação habitual na janela
         </li>
         <li>
-          {o.sugestao.interessesNaJanela} de {o.demanda.interesses} interesses cabem na janela
-          {o.demanda.novos > 0 && ` (${o.demanda.novos} desta sessão)`}
+          {o.sugestao.interessesNaJanela} de {atual ? o.semOferta : o.demanda.interesses} interesses
+          {atual ? " sem oferta" : ""} cabem na janela
+          {o.demanda.novos > 0 && ` (${o.demanda.novos} ${o.demanda.novos === 1 ? "registrado" : "registrados"} nesta sessão na atividade)`}
         </li>
         <li>{o.disponibilidade.livres} vagas livres na data durante toda a duração</li>
         <li>

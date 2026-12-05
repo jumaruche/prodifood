@@ -120,3 +120,14 @@ A candidata aprovou direção visual, telas e jornadas e encerrou a prototipaç�
 | Ordem de cortes sob risco de prazo (recomendação pós-visita, 6 experiências, só UberX, estorno, gráficos, almoço sem página, cozinha em lista), apresentando impacto antes | Cortar direto | Preservar jornadas integradas | Aprovada | Nenhum corte aplicado no Incremento 2 |
 | Imagens: acervo atual e espaço neutro | Bloquear à espera das fotos | Prazo | Aprovada | Fotos entram depois sem mudar dados |
 
+## Aprovação do Incremento 2 — 05/12/2026 (Prompt 13)
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Reservas de experiência em tabela própria | `reservations.experience_id` | Regras de negócio diferentes e migration aditiva | Aprovada pela candidata | Encerra o "a validar" do Prompt 12 |
+| Minhas reservas continua unificada para mesas e experiências | Telas separadas | Uma só visão para o consumidor | Aprovada | Já implementado |
+| Experiências iniciais disputam a mesma capacidade das mesas, com alocação transacional | Manter fora da conta | Sem overbooking | Exigida; implementada | Consultar passa a gravar no primeiro acesso (docs/18) |
+| Oferta já publicada não reaparece como nova; a demanda é preservada | Remover a demanda atendida | Outros horários continuam possíveis | Exigida; implementada | docs/18 |
+| Reserva simulada não conta como adesão | Somar tudo | Honestidade dos indicadores | Exigida; implementada | Painel e experiências |
+| Merge e deploy do Incremento 2 após correções e validação do preview | — | Publicar o que foi verificado | Autorizada | Produção |
+| Orçamento total de até US$ 5 para a IA, com bloqueio no próprio sistema; chave só em variável de ambiente | Só alertas de gasto | Impedir consumo excessivo | Autorizada; integração aguarda aprovação do refinamento | Incremento 3 |

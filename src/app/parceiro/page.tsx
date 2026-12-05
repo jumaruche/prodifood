@@ -18,17 +18,29 @@ export default async function Painel({ searchParams }: { searchParams: Promise<P
   const ativas = p.reservas.filter((x) => x.status === "active");
   const lugares = (origem: "consumer" | "simulation") =>
     ativas.filter((x) => x.origem === origem).reduce((t, x) => t + x.pessoas, 0);
-  const confirmadas = publicadas.filter((e) => e.situacao === "confirmed").length;
+  const confirmadas = publicadas.filter((e) => e.situacao === "confirmed");
+  const soComSimulacao = confirmadas.filter((e) => e.participantes - e.simulados < e.minimo).length;
+  const iniciais = p.experiencias.filter((e) => e.origem === "catalog" && e.situacao !== "cancelled" && e.inicio > agora);
+  const emCartaz = p.oportunidades.filter((o) => o.emCartaz.length > 0).length;
   const viaveis = p.oportunidades.filter((o) => o.viabilidade === "viavel" || o.viabilidade === "apertada").length;
   const alertas = p.experiencias.filter((e) => e.alerta || (e.origem === "partner" && e.motivoDoCancelamento === "prazo"));
   const maior = demanda.atividades[0]?.interesses ?? 1;
 
+  const origemDosInteresses = `${demanda.totais.base} sintéticos iniciais · ${demanda.totais.novos} ${demanda.totais.novos === 1 ? "registrado" : "registrados"} nesta sessão`;
   const funil = [
-    ["Interesses na região", demanda.totais.interesses],
-    ["Oportunidades viáveis", viaveis],
-    ["Experiências publicadas ativas", publicadas.length],
-    ["Lugares reservados nesta sessão", lugares("consumer") + lugares("simulation")],
-    ["Grupos confirmados", confirmadas],
+    ["Interesses na região", demanda.totais.interesses, origemDosInteresses],
+    ["Novas oportunidades viáveis", viaveis, `${emCartaz} ${emCartaz === 1 ? "atividade já está" : "atividades já estão"} em cartaz`],
+    [
+      "Experiências publicadas a partir da demanda",
+      publicadas.length,
+      iniciais.length > 0 ? `À parte: ${iniciais.length} do catálogo inicial` : "Sem experiências iniciais nesta casa",
+    ],
+    ["Lugares reservados pelo consumidor", lugares("consumer"), `À parte: ${lugares("simulation")} simulados, que não são adesão`],
+    [
+      "Grupos confirmados nas publicações",
+      confirmadas.length,
+      soComSimulacao > 0 ? `${soComSimulacao} só ${soComSimulacao === 1 ? "fechou" : "fecharam"} com reservas simuladas` : "Sem depender de simulação",
+    ],
   ] as const;
 
   return (
@@ -68,14 +80,14 @@ export default async function Painel({ searchParams }: { searchParams: Promise<P
         <Indicador
           nome="Interesses na região"
           valor={demanda.totais.interesses}
-          nota={`${demanda.totais.base} da base sintética · ${demanda.totais.novos} desta sessão`}
+          nota={origemDosInteresses}
         />
         <Indicador nome="Consumidores únicos" valor={demanda.totais.consumidores} nota="Quem registrou interesse na região" />
         <Indicador nome="Participantes potenciais" valor={demanda.totais.potencial} nota="Soma dos grupos; interesse não é venda" />
         <Indicador
-          nome="Lugares reservados"
-          valor={lugares("consumer") + lugares("simulation")}
-          nota={`${lugares("consumer")} do consumidor · ${lugares("simulation")} simulados`}
+          nome="Lugares reservados pelo consumidor"
+          valor={lugares("consumer")}
+          nota={`À parte: ${lugares("simulation")} simulados para demonstração, que não são adesão`}
         />
       </div>
 
@@ -87,9 +99,12 @@ export default async function Painel({ searchParams }: { searchParams: Promise<P
         <section className={`${cartao} lg:col-span-2`}>
           <h2 className="mb-3 text-lg font-extrabold">Do interesse à reserva</h2>
           <ol className="flex flex-col gap-2">
-            {funil.map(([nome, n], i) => (
+            {funil.map(([nome, n, detalhe], i) => (
               <li key={nome} className="flex items-center justify-between gap-3 rounded-xl bg-fundo px-4 py-3" style={{ marginInline: `${i * 0.5}rem` }}>
-                <span className="text-sm">{nome}</span>
+                <span className="text-sm">
+                  {nome}
+                  <span className="block text-xs text-secundario">{detalhe}</span>
+                </span>
                 <strong className="text-xl">{n}</strong>
               </li>
             ))}

@@ -24,7 +24,7 @@ export default async function InicioDoConsumidor() {
   const agora = new Date();
   const data = janelaDeDatas(agora)[0]!;
   const { catalogo, experiencias } = await comSessao(async (banco, sessao) => ({
-    catalogo: await catalogoDoDia(banco, sessao, data),
+    catalogo: await catalogoDoDia(banco, sessao, data, agora),
     experiencias: (await listarExperiencias(banco, sessao, agora)).filter((e) => noCatalogo(e, agora)),
   }));
   // As publicadas nesta sessão aparecem primeiro; depois, as mais próximas.

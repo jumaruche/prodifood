@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { restaurantes } from "../scripts/dados/catalogo.mjs";
 import { produtores, sinais as base } from "../scripts/dados/crescer.mjs";
-import { MODELOS, ocorrencia } from "@/domain/catalogoExperiencias";
+import { MODELOS, ocorrencia, planejarCatalogo, temOcorrencia, type ExperienciaGravada } from "@/domain/catalogoExperiencias";
 import { agregarDemanda, type Sinal } from "@/domain/demanda";
 import { avaliarEvento, impedimentoDeReserva, prazoPermitePublicar, type Evento } from "@/domain/eventos";
 import { filtrarExperiencias, lerFiltrosDeExperiencia } from "@/domain/filtrosDeExperiencia";
-import { dataLocal, diaDaSemana, ehData, inicioDoHorario, proximaData } from "@/domain/horarios";
+import { dataLocal, diaDaSemana, ehData, inicioDoHorario, proximaData, somarDias } from "@/domain/horarios";
 import { experienciaCompativel, interesseVencido, validarInteresse } from "@/domain/interesses";
 import {
   disponibilidadeNaJanela,
@@ -16,7 +16,7 @@ import {
   ocupacaoHabitual,
 } from "@/domain/janelas";
 import { combinarProdutores, type PedidoDeProdutor } from "@/domain/produtores";
-import { gerarPropostaPorModelo, montarOportunidade, sugerirJanela } from "@/domain/propostas";
+import { emCartazDa, gerarPropostaPorModelo, jaOfertado, montarOportunidade, sugerirJanela } from "@/domain/propostas";
 import { minimoAceito, simular, type EntradaSimulacao } from "@/domain/simulador";
 import { verificarPublicacao, type PropostaParaPublicar } from "@/domain/validacaoDePublicacao";
 import { experienciasDaViagem, INTERESSES_CULTURAIS, lerFiltrosDeViagem, restaurantesDaViagem, TEMAS_DE_VIAGEM } from "@/domain/viagem";
@@ -284,7 +284,50 @@ describe("oportunidades e proposta por modelo", () => {
     const op = montarOportunidade(pitanga, demanda[0]!, sinais, produtores, vagas, agora, () => new Set([barro.id]))!;
     expect(op.escolhido!.produtor.slug).toBe("ceramista-terra");
     const ninguem = montarOportunidade(pitanga, demanda[0]!, sinais, produtores, vagas, agora, () => new Set(produtores.map((p) => p.id)))!;
-    expect(ninguem).toMatchObject({ escolhido: null, viabilidade: "sem_produtor" });
+    expect(ninguem).toMatchObject({ escolhido: null, viabilidade: "produtor_ocupado" });
+    const semCadastro = montarOportunidade(pitanga, demanda[0]!, sinais, [], vagas, agora)!;
+    expect(semCadastro.viabilidade).toBe("sem_produtor");
+  });
+
+  it("passa à semana seguinte quando os produtores compatíveis estão ocupados na data", () => {
+    const todos = new Set(produtores.map((p) => p.id));
+    const op = montarOportunidade(pitanga, demanda[0]!, sinais, produtores, vagas, agora, (data) =>
+      data === "2026-12-15" ? todos : new Set(),
+    )!;
+    expect(op).toMatchObject({ viabilidade: "viavel", sugestao: { data: "2026-12-22" } });
+  });
+
+  const publicada = {
+    ref: "x",
+    titulo: "Café & Cerâmica",
+    origem: "partner" as const,
+    atividade: "Cerâmica",
+    inicio: inicioDoHorario("2026-12-15", "15:00"),
+    situacao: "pending",
+  };
+
+  it("não repete como nova a oportunidade já publicada e usa os interesses ainda sem oferta", () => {
+    const emCartaz = emCartazDa([publicada], "Cerâmica", agora);
+    expect(emCartaz).toMatchObject([{ diaSemana: 2, data: "2026-12-15", janela: { inicio: "15:00", periodo: "tarde" } }]);
+    const antes = montarOportunidade(pitanga, demanda[0]!, sinais, produtores, vagas, agora)!;
+    const op = montarOportunidade(pitanga, demanda[0]!, sinais, produtores, vagas, agora, undefined, emCartaz)!;
+    expect(op.demanda.interesses).toBe(antes.demanda.interesses);
+    expect(op.semOferta).toBe(antes.demanda.interesses - antes.sugestao.interessesNaJanela);
+    expect(op.viabilidade).not.toBe("em_cartaz");
+    expect(jaOfertado(emCartaz, op.sugestao.diaSemana, op.sugestao.janela.periodo)).toBe(false);
+    expect(op.sugestao.interessesNaJanela).toBeGreaterThan(0);
+  });
+
+  it("marca como em cartaz quando nenhum outro horário tem interesse sem oferta", () => {
+    const soDaTarde = sinais.filter((s) => s.atividade !== "Cerâmica" || (s.diaSemana === 2 && s.periodo === "tarde"));
+    const op = montarOportunidade(pitanga, demanda[0]!, soDaTarde, produtores, vagas, agora, undefined, emCartazDa([publicada], "Cerâmica", agora))!;
+    expect(op).toMatchObject({ viabilidade: "em_cartaz", escolhido: null, semOferta: 0, minimo: null });
+  });
+
+  it("reabre a oportunidade quando a publicação é cancelada ou já começou", () => {
+    expect(emCartazDa([{ ...publicada, situacao: "cancelled" }], "Cerâmica", agora)).toEqual([]);
+    expect(emCartazDa([publicada], "Cerâmica", inicioDoHorario("2026-12-16", "10:00"))).toEqual([]);
+    expect(emCartazDa([publicada], "Jazz", agora)).toEqual([]);
   });
 });
 
@@ -388,6 +431,65 @@ describe("experiências iniciais", () => {
         }
       }
     }
+  });
+});
+
+describe("registro das experiências iniciais na capacidade compartilhada", () => {
+  const casas = restaurantes.map((r) => ({ id: r.slug, slug: r.slug, slotCapacity: r.slotCapacity }));
+  const quem = produtores.map((p) => ({ id: p.slug, slug: p.slug }));
+  const jazz = MODELOS.find((m) => m.slug === "jazz-a-luz-de-velas")!;
+  const { data } = ocorrencia(jazz, agora);
+  const mesa = (hora: string, ocupadas: number) => ({
+    restaurantId: "jatoba",
+    startsAt: inicioDoHorario(data, hora),
+    capacity: 36,
+    baseBooked: ocupadas,
+    reservedSeats: 0,
+    allocatedSeats: 0,
+  });
+  const planoDoJazz = (gravadas: ExperienciaGravada[], registros: ReturnType<typeof mesa>[]) =>
+    planejarCatalogo(gravadas, registros, casas, quem, agora).find((p) => p.modelo.slug === jazz.slug);
+  const gravada = (extra: Partial<ExperienciaGravada>): ExperienciaGravada => ({
+    catalogSlug: null,
+    restaurantId: "pitanga",
+    producerId: "trio-sopro",
+    startsAt: inicioDoHorario(data, "20:00"),
+    endsAt: inicioDoHorario(data, "22:00"),
+    capacity: 10,
+    status: "pending",
+    ...extra,
+  });
+
+  it("planeja as oito na data prevista quando não há conflito, e nenhuma depois de gravadas", () => {
+    const planos = planejarCatalogo([], [], casas, quem, agora);
+    expect(planos).toHaveLength(8);
+    expect(planos.every((p) => p.data === ocorrencia(p.modelo, agora).data && p.vagas === p.modelo.capacidade)).toBe(true);
+    const gravadas = planos.map((p) =>
+      gravada({ catalogSlug: p.modelo.slug, restaurantId: p.restaurante.id, producerId: p.produtorId, startsAt: p.inicio, endsAt: p.fim, capacity: p.vagas }),
+    );
+    expect(planejarCatalogo(gravadas, [], casas, quem, agora)).toHaveLength(0);
+  });
+
+  it("reduz a capacidade ao que as mesas deixam livre e muda de semana abaixo do necessário", () => {
+    expect(planoDoJazz([], [mesa("20:00", 22)])).toMatchObject({ data, vagas: 14 });
+    expect(planoDoJazz([], [mesa("20:00", 22), mesa("20:30", 24)])).toMatchObject({ data, vagas: 12 });
+    expect(planoDoJazz([], [mesa("20:30", 25)])).toMatchObject({ data: somarDias(data, 7), vagas: 18 });
+  });
+
+  it("não usa produtor que já tem evento no horário", () => {
+    expect(planoDoJazz([gravada({})], [])).toMatchObject({ data: somarDias(data, 7) });
+    expect(planoDoJazz([gravada({ status: "cancelled" })], [])).toMatchObject({ data });
+  });
+
+  it("soma experiências simultâneas do mesmo restaurante", () => {
+    const outra = gravada({ restaurantId: "jatoba", producerId: "outro", capacity: 30 });
+    expect(planoDoJazz([outra], [])).toMatchObject({ data: somarDias(data, 7) });
+  });
+
+  it("não recria nem substitui uma data já usada, mesmo cancelada", () => {
+    const cancelada = gravada({ catalogSlug: jazz.slug, restaurantId: "jatoba", status: "cancelled" });
+    expect(temOcorrencia(jazz, [cancelada], agora)).toBe(true);
+    expect(planoDoJazz([cancelada], [])).toBeUndefined();
   });
 });
 

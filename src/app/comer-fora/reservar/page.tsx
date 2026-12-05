@@ -25,7 +25,7 @@ export default async function RevisarReserva({ searchParams }: { searchParams: P
   // Data e quantidade precisam ser exatamente as pedidas; não se confirma um valor substituído.
   if (filtros.data !== parametros.data || String(filtros.pessoas) !== parametros.pessoas)
     redirect("/comer-fora/explorar");
-  const detalhe = await comSessao((banco, sessao) => detalheDoRestaurante(banco, sessao, slug, filtros.data));
+  const detalhe = await comSessao((banco, sessao) => detalheDoRestaurante(banco, sessao, slug, filtros.data, agora));
   const horario = detalhe?.horarios.find((h) => h.hora === parametros.hora);
   if (!detalhe || !horario) redirect("/comer-fora/explorar");
   const r = detalhe.restaurante;

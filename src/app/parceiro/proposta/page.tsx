@@ -10,7 +10,13 @@ import { dataLocal, diaDaSemana, ehData, somarDias } from "@/domain/horarios";
 import { ehOciosa, janelaPorInicio, JANELAS, ocupacaoHabitual } from "@/domain/janelas";
 import { carregarPainel } from "@/domain/painel";
 import { atendeAgenda, avaliarProdutor, combinarProdutores } from "@/domain/produtores";
-import { alimentacaoSugerida, entradaSugerida, gerarPropostaPorModelo, TAXA_HIPOTETICA_BPS } from "@/domain/propostas";
+import {
+  alimentacaoSugerida,
+  entradaSugerida,
+  gerarPropostaPorModelo,
+  jaOfertado,
+  TAXA_HIPOTETICA_BPS,
+} from "@/domain/propostas";
 import { comSessao } from "@/server/sessao";
 
 export default async function Proposta({ searchParams }: { searchParams: Promise<Parametros> }) {
@@ -60,6 +66,8 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
     ).map((j) => ({ valor: `${d}|${j.inicio}`, texto: `${diaDaData(d)} · ${hora(j.inicio)} às ${hora(j.fim)}` })),
   );
   const atual = `${data}|${janela.inicio}`;
+  const emCartaz = p.emCartaz(demanda.atividade);
+  const repetida = jaOfertado(emCartaz, pedido.diaSemana, janela.periodo) ? emCartaz.find((c) => c.diaSemana === pedido.diaSemana && c.janela.periodo === janela.periodo) : undefined;
   if (!opcoes.some((o) => o.valor === atual))
     opcoes.unshift({ valor: atual, texto: `${diaDaData(data)} · ${hora(janela.inicio)} às ${hora(janela.fim)}` });
 
@@ -87,6 +95,16 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
           Atualizar proposta
         </button>
       </form>
+
+      {repetida && (
+        <p role="status" className="rounded-xl bg-atencao-fundo p-4 text-sm font-semibold text-atencao">
+          Já há “{repetida.titulo}” desta atividade em {diaDaData(repetida.data)}, no mesmo dia da semana e período.
+          Publicar outra aqui disputa os mesmos interesses.{" "}
+          <Link href={`/parceiro/experiencias/${repetida.ref}?casa=${r.slug}`} className="underline">
+            Abrir experiência
+          </Link>
+        </p>
+      )}
 
       <section className={`${cartao} flex flex-col gap-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">

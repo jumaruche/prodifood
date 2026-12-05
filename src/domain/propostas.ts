@@ -1,16 +1,18 @@
 // Oportunidades e propostas geradas por regras e modelo de texto. NÃO é IA generativa:
 // o Incremento 3 poderá produzir o mesmo formato de Proposta, com origem "ia".
 import type { DemandaDaAtividade, Sinal } from "./demanda";
-import { proximaData } from "./horarios";
+import { dataLocal, diaDaSemana, inicioDoHorario, proximaData, somarDias } from "./horarios";
 import { ehOciosa, JANELAS, ocupacaoHabitual, type Disponibilidade, type Janela } from "./janelas";
 import { combinarProdutores, type AvaliacaoDoProdutor, type Produtor } from "./produtores";
 import { simular, type EntradaSimulacao } from "./simulador";
-import { DIAS_DA_SEMANA, PERIODOS } from "./vocabulario";
+import { DIAS_DA_SEMANA, PERIODOS, type Periodo } from "./vocabulario";
 
 export const TAXA_HIPOTETICA_BPS = 1200;
 export const CAPACIDADE_SUGERIDA = 20;
 // Antecedência mínima da data sugerida, para haver tempo de formar o grupo.
 export const DIAS_ATE_A_SUGESTAO = 7;
+// Semanas examinadas até achar uma data com vagas e produtor livre.
+export const SEMANAS_PARA_SUGERIR = 4;
 
 const ALIMENTACAO_CENTS: Record<string, number> = {
   "Arte e artesanato": 3500,
@@ -32,12 +34,43 @@ export interface SugestaoDeJanela {
   interessesNaJanela: number;
 }
 
+// Experiência futura e ativa do próprio restaurante com a mesma atividade.
+export interface EmCartaz {
+  ref: string;
+  titulo: string;
+  origem: "catalog" | "partner";
+  data: string;
+  diaSemana: number;
+  janela: Janela;
+}
+
+export function emCartazDa(
+  experiencias: { ref: string; titulo: string; origem: "catalog" | "partner"; atividade: string; inicio: Date; situacao: string }[],
+  atividade: string,
+  agora: Date,
+): EmCartaz[] {
+  return experiencias
+    .filter((e) => e.atividade === atividade && e.situacao !== "cancelled" && e.inicio > agora)
+    .flatMap((e) => {
+      const data = dataLocal(e.inicio);
+      const janela = JANELAS.find((j) => inicioDoHorario(data, j.inicio).getTime() === e.inicio.getTime());
+      return janela
+        ? [{ ref: e.ref, titulo: e.titulo, origem: e.origem, data, diaSemana: diaDaSemana(data), janela }]
+        : [];
+    });
+}
+
+// O mesmo dia da semana e período já têm oferta: não é uma oportunidade nova.
+export const jaOfertado = (emCartaz: EmCartaz[], diaSemana: number, periodo: Periodo) =>
+  emCartaz.some((c) => c.diaSemana === diaSemana && c.janela.periodo === periodo);
+
 // Entre as janelas ociosas, escolhe a que mais coincide com o que foi pedido.
 export function sugerirJanela(
   slug: string,
   categoria: string,
   sinais: Pick<Sinal, "diaSemana" | "periodo">[],
   agora: Date,
+  excluir: (diaSemana: number, periodo: Periodo) => boolean = () => false,
 ): SugestaoDeJanela | null {
   const candidatas = [0, 1, 2, 3, 4, 5, 6].flatMap((diaSemana) =>
     JANELAS.map((janela) => ({
@@ -51,7 +84,7 @@ export function sugerirJanela(
     })),
   );
   const melhor = candidatas
-    .filter((c) => ehOciosa(c.ocupacao))
+    .filter((c) => ehOciosa(c.ocupacao) && !excluir(c.diaSemana, c.janela.periodo))
     .sort(
       (a, b) =>
         b.interessesNaJanela - a.interessesNaJanela ||
@@ -89,7 +122,14 @@ export function entradaSugerida(
   };
 }
 
-export type Viabilidade = "viavel" | "apertada" | "inviavel" | "sem_produtor" | "sem_espaco";
+export type Viabilidade =
+  | "viavel"
+  | "apertada"
+  | "inviavel"
+  | "sem_produtor"
+  | "produtor_ocupado"
+  | "sem_espaco"
+  | "em_cartaz";
 
 export interface Oportunidade {
   demanda: DemandaDaAtividade;
@@ -99,6 +139,9 @@ export interface Oportunidade {
   escolhido: AvaliacaoDoProdutor | null;
   viabilidade: Viabilidade;
   minimo: number | null;
+  // Ofertas ativas da mesma atividade e interesses cujo horário ainda não tem oferta.
+  emCartaz: EmCartaz[];
+  semOferta: number;
 }
 
 export function montarOportunidade(
@@ -110,11 +153,34 @@ export function montarOportunidade(
   agora: Date,
   // Produtores que já têm evento no horário: continuam na comparação, mas não são escolhidos.
   ocupados: (data: string, janela: Janela) => ReadonlySet<string> = () => new Set(),
+  emCartaz: EmCartaz[] = [],
 ): Oportunidade | null {
   const doTema = sinais.filter((s) => s.regiao === restaurante.neighborhood && s.atividade === demanda.atividade);
-  const sugestao = sugerirJanela(restaurante.slug, demanda.categoria, doTema, agora);
+  const excluir = (diaSemana: number, periodo: Periodo) => jaOfertado(emCartaz, diaSemana, periodo);
+  const restantes = doTema.filter((s) => !excluir(s.diaSemana, s.periodo));
+  const sugestao = sugerirJanela(restaurante.slug, demanda.categoria, restantes, agora, excluir);
+  const atual = emCartaz[0];
+  // Com a atividade em cartaz, só há nova oportunidade se alguém pede outro horário ocioso.
+  if (atual && (!sugestao || sugestao.interessesNaJanela === 0))
+    return {
+      demanda,
+      sugestao: {
+        diaSemana: atual.diaSemana,
+        data: atual.data,
+        janela: atual.janela,
+        ocupacao: ocupacaoHabitual(restaurante.slug, atual.diaSemana, atual.janela.inicio),
+        interessesNaJanela: doTema.filter((s) => s.diaSemana === atual.diaSemana && s.periodo === atual.janela.periodo)
+          .length,
+      },
+      disponibilidade: disponibilidade(atual.data, atual.janela),
+      produtores: [],
+      escolhido: null,
+      viabilidade: "em_cartaz",
+      minimo: null,
+      emCartaz,
+      semOferta: restantes.length,
+    };
   if (!sugestao) return null;
-  const vagas = disponibilidade(sugestao.data, sugestao.janela);
   const avaliacoes = combinarProdutores(produtores, {
     atividade: demanda.atividade,
     regiao: restaurante.neighborhood,
@@ -124,9 +190,19 @@ export function montarOportunidade(
     alimentacaoCents: alimentacaoSugerida(demanda.categoria),
     taxaBps: TAXA_HIPOTETICA_BPS,
   });
-  const noHorario = ocupados(sugestao.data, sugestao.janela);
-  const escolhido = avaliacoes.find((a) => a.situacao !== "rejeitado" && !noHorario.has(a.produtor.id)) ?? null;
-  let viabilidade: Viabilidade = "sem_produtor";
+  const compativeis = avaliacoes.filter((a) => a.situacao !== "rejeitado");
+  const naData = (data: string) => {
+    const noHorario = ocupados(data, sugestao.janela);
+    return {
+      data,
+      vagas: disponibilidade(data, sugestao.janela),
+      escolhido: compativeis.find((a) => !noHorario.has(a.produtor.id)) ?? null,
+    };
+  };
+  // Primeira semana com vagas e produtor livre; sem nenhuma, mostra a data original e o motivo.
+  const datas = Array.from({ length: SEMANAS_PARA_SUGERIR }, (_, i) => naData(somarDias(sugestao.data, 7 * i)));
+  const { data, vagas, escolhido } = datas.find((d) => d.escolhido && d.vagas.livres > 0) ?? datas[0]!;
+  let viabilidade: Viabilidade = compativeis.length > 0 ? "produtor_ocupado" : "sem_produtor";
   let minimo: number | null = null;
   if (escolhido) {
     const entrada = entradaSugerida(demanda, escolhido.produtor, vagas.livres);
@@ -136,7 +212,17 @@ export function montarOportunidade(
     else if (s.motivoInviavel) viabilidade = "inviavel";
     else viabilidade = minimo! > entrada.participantes ? "apertada" : "viavel";
   }
-  return { demanda, sugestao, disponibilidade: vagas, produtores: avaliacoes, escolhido, viabilidade, minimo };
+  return {
+    demanda,
+    sugestao: { ...sugestao, data },
+    disponibilidade: vagas,
+    produtores: avaliacoes,
+    escolhido,
+    viabilidade,
+    minimo,
+    emCartaz,
+    semOferta: restantes.length,
+  };
 }
 
 export interface Proposta {

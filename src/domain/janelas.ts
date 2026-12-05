@@ -75,8 +75,6 @@ export interface Alocacao {
   inicio: Date;
   fim: Date;
   capacidade: number;
-  // false: experiência do catálogo, que não retirou vagas dos horários de mesa gravados.
-  alocadaNasMesas?: boolean;
 }
 
 export interface Disponibilidade {
@@ -86,8 +84,8 @@ export interface Disponibilidade {
 }
 
 // Vagas utilizáveis na data durante toda a janela: a mais restritiva entre o histórico habitual
-// (descontadas as experiências sobrepostas) e cada horário de mesa coberto (que já descontam
-// reservas e alocações da própria data).
+// (descontadas as experiências sobrepostas) e cada horário de mesa coberto (cujos registros já
+// descontam reservas e alocações da própria data).
 export function disponibilidadeNaJanela(
   restaurante: { slug: string; slotCapacity: number },
   data: string,
@@ -98,14 +96,11 @@ export function disponibilidadeNaJanela(
   const limites = limitesDaJanela(data, janela);
   const ocupacao = ocupacaoHabitual(restaurante.slug, diaDaSemana(data), janela.inicio);
   const habituais = Math.round((restaurante.slotCapacity * (100 - ocupacao)) / 100);
-  const sobrepostas = experiencias.filter((e) => sobrepoe(e, limites));
-  const somar = (lista: Alocacao[]) => lista.reduce((total, e) => total + e.capacidade, 0);
-  const alocadas = somar(sobrepostas);
-  const foraDasMesas = somar(sobrepostas.filter((e) => e.alocadaNasMesas === false));
+  const alocadas = experiencias.filter((e) => sobrepoe(e, limites)).reduce((t, e) => t + e.capacidade, 0);
   const cobertos = horariosDeMesaNaJanela(janela);
   const mesas = montarHorarios(restaurante, data, registros)
     .filter((h) => cobertos.includes(h.hora))
-    .map((h) => ({ hora: h.hora, livres: Math.max(0, h.livres - foraDasMesas) }));
+    .map((h) => ({ hora: h.hora, livres: h.livres }));
   const livres = Math.max(0, Math.min(habituais - alocadas, ...mesas.map((m) => m.livres)));
   return { livres, habituais, mesas };
 }

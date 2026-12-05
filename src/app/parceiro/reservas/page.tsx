@@ -46,6 +46,8 @@ export default async function ReservasRecebidas() {
   });
   const ativas = mesas.filter((r) => r.status === "confirmed");
   const lugares = ativas.reduce((t, r) => t + r.pessoas, 0);
+  const emExperiencias = (origem: "consumer" | "simulation") =>
+    experiencias.filter((r) => r.origem === origem && r.status === "active").reduce((t, r) => t + r.pessoas, 0);
 
   return (
     <>
@@ -71,6 +73,9 @@ export default async function ReservasRecebidas() {
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-extrabold">Experiências</h2>
+        <p className="text-sm text-secundario">
+          Lugares ativos: {emExperiencias("consumer")} do consumidor e, à parte, {emExperiencias("simulation")} simulados.
+        </p>
         {experiencias.length === 0 ? (
           <p className={`${cartao} text-sm`}>Nenhuma reserva de experiência nesta sessão.</p>
         ) : (
