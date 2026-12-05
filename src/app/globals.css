@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-destaque: #ea1d2c;
+  --color-destaque-escuro: #b3141f;
+  --color-fundo: #f7f7f7;
+  --color-texto: #202020;
+  --color-secundario: #595959;
+  --color-sucesso: #167343;
+  --color-atencao: #946200;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-texto);
+  outline-offset: 2px;
+}
