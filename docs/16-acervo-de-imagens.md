@@ -40,3 +40,11 @@ A imagem é escolhida na exibição (`src/domain/imagens.ts`). O banco não foi 
 - As imagens são pequenas: restaurantes com 177 a 313 px de largura e banners com 400 a 457 px. Em celulares de alta densidade, banners, cards e capas perdem nitidez. Pratos (380 px) e miniaturas ficam bons.
 - 14 nomes de prato sem imagem; os cardápios de cafeteria e vegetariano ficam inteiros com espaço neutro.
 - Teste em aparelho físico pendente.
+
+## Produção (05/12, após o merge `309086f`)
+Conferência leve em https://prodifood.vercel.app, em 390 px, sem varredura, para não acionar a proteção da Vercel: Início, restaurante Aroeira e filtro "De viagem" com 13, 8 e 7 imagens, nenhuma quebrada, sem rolagem horizontal, aviso de conteúdo gerado por IA no rodapé e nenhuma resposta de erro nas páginas. O caminho do manifesto responde 404. O fluxo de reserva e a verificação completa de exposição não foram repetidos em produção após este merge.
+
+## Revisão da Início do consumidor (branch `home-referencia`, aprovada em 05/12)
+Pedido com captura de referência: "quero que a home inicial se pareça mais com isso". Cabeçalho branco com marca e busca claras, um destaque grande com faixa vermelha, dois cards quadrados, bloco "Está viajando?" e ocasiões abaixo. Substitui o carrossel de três banners.
+
+Diferenças deliberadas em relação à referência: o nome mantém "iFood"; os dois cards mostram restaurantes, porque experiências ainda não existem; a busca usa lupa, sem o símbolo associado a IA, ainda não integrada; sem botões de compartilhar ou rolar. As fotografias da referência não estão no acervo; foram usadas "Amigos em um jantar" e "Vista urbana de São Paulo", ambas pequenas para esse tamanho.

@@ -14,6 +14,7 @@ A documentação inicial foi redigida com auxílio do ChatGPT e registrada via c
 - [Prompt 05 — conclusão do Incremento 0 e início do 1](05-conclusao-incremento-0.md)
 - [Prompt 06 — aprovação do merge do Incremento 1](06-merge-incremento-1.md)
 - [Prompt 07 — acervo de imagens ilustrativas](07-acervo-de-imagens.md)
+- [Prompt 08 — Início por referência](08-home-por-referencia.md)
 
 ## Para próximas interações
 Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.
