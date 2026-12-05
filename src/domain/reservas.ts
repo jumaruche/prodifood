@@ -182,7 +182,7 @@ export function listarReservas(banco: Banco, sessao: Sessao, id?: string) {
     .orderBy(desc(reservations.createdAt));
 }
 
-export function horariosDoDia(banco: Banco, sessao: Sessao, data: string) {
+export function horariosDoDia(banco: Pick<Banco, "select">, sessao: Sessao, data: string) {
   const inicio = inicioDoHorario(data, "00:00");
   return banco
     .select()
