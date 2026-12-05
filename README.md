@@ -2,7 +2,12 @@
 
 Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual independente de evolução do Comer Fora, sem integração oficial com iFood.
 
-**Status (04/12/2026):** discovery preliminar encerrado para construção; PRD 1.1; fundação planejada. Nenhum MVP implementado ou hipótese comercial validada.
+**Link:** https://prodifood.vercel.app
+
+**Status (05/12/2026):** Incremento 0 publicado e verificado: tela de entrada com o visual aprovado, conexão com o banco, não indexação e proteção dos arquivos internos. Os ambientes de consumidor e restaurante ainda estão em construção; nenhum requisito Descobrir, Planejar ou Crescer foi entregue e nenhuma hipótese comercial foi validada.
+
+## Como executar
+Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon, `npm run db:migrate`, `npm run dev`. Verificações: `npm run check` e `npm run verificar:exposicao`.
 
 Hipótese central: conectar interesses de consumidores à capacidade ociosa de restaurantes por meio de experiências gastronômicas, eventualmente com produtores externos, e reduzir a espera em refeições com reserva e pré-pedido.
 
