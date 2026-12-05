@@ -11,7 +11,7 @@ Produtor: dificuldade de acessar espaços e público. Hipótese ainda não valid
 Viagem: explorar gastronomia local; rotina: encontrar programa diferente; ocasião: celebrar; orçamento: prever gastos; grupo: conciliar preferências; hobby: aprender/socializar; tempo limitado: planejar refeição rápida. Não são personas validadas.
 
 ## Proposta de valor candidata
-iFood Conecta: descobrir experiências pelo que se deseja viver, conectando demanda declarada a restaurantes e produtores compatíveis. Segmento inicial: consumidores adultos buscando experiências em São Paulo e restaurantes com horários ociosos; viajantes são um contexto de uso, não um segmento separado no MVP.
+iFood Comer Fora: descobrir experiências pelo que se deseja viver, conectando demanda declarada a restaurantes e produtores compatíveis. Segmento inicial: consumidores adultos buscando experiências em São Paulo e restaurantes com horários ociosos; viajantes são um contexto de uso, não um segmento separado no MVP.
 
 ## Recorte P0 proposto
 1. Consumidor demo informa intenção, região, orçamento por pessoa, horário e interesses; pesquisa retorna experiências existentes compatíveis ou registra interesse não atendido.
