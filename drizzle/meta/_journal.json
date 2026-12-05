@@ -8,6 +8,13 @@
       "when": 1796437382024,
       "tag": "0000_tidy_black_bird",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796480700436,
+      "tag": "0001_red_pretty_boy",
+      "breakpoints": true
     }
   ]
 }
