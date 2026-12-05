@@ -6,5 +6,9 @@ A candidata solicitou pesquisa sobre objetivos do Comer Fora, chuva de ideias, e
 
 A documentação inicial foi redigida com auxílio do ChatGPT e registrada via conector GitHub a pedido da candidata. Não houve construção ou testes de software nesta etapa.
 
+## Interações com Claude Code
+- [Prompt 01 — contextualização e revisão crítica](01-contextualizacao-claude.md)
+- [Prompt 02 — refinamento e aprovação técnica](02-refinamento.md)
+
 ## Para próximas interações
 Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.

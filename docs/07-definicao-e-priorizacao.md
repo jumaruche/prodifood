@@ -1,6 +1,8 @@
 # Definição e priorização — 04/12/2026
 
-Status: proposta para revisão da candidata; pesquisa primária ainda não realizada. A candidata acrescentou explicitamente o contexto de viagem e descoberta de gastronomia em regiões desconhecidas.
+Registro histórico. Priorização, métricas e duração da demonstração foram revistas; vale docs/09-prd.md (1.1) e docs/03-decisoes.md.
+
+Status original: proposta para revisão da candidata; pesquisa primária ainda não realizada. A candidata acrescentou explicitamente o contexto de viagem e descoberta de gastronomia em regiões desconhecidas.
 
 ## Problemas candidatos
 B2C: dificuldade de descobrir, escolher e planejar experiências gastronômicas conforme intenção, interesses, orçamento, localização e disponibilidade, incluindo viagens, ocasiões e saída da rotina.

@@ -1,0 +1,63 @@
+# Incremento 0 — fundação e primeiro deploy
+04/12/2026. Plano para aprovação. Nenhum código de aplicação escrito, nenhum banco provisionado.
+
+## Estado verificado do ambiente
+- Local: Windows 11, Node 24.18.0, npm 11.16.0, Git 2.54.0. Docker instalado e parado; psql ausente.
+- GitHub: conta pessoal ativa no CLI; repositório privado com permissão de administração.
+- Vercel: conta pessoal autenticada em diretório de configuração separado (`%USERPROFILE%\.vercel-jumaruche`). A sessão padrão da máquina pertence a terceiro e não foi alterada; todo comando deste projeto usa `--global-config`.
+- Projeto Vercel `prodifood`: plano Hobby, ligado ao GitHub com produção na `main`, preset "Other", Node 26.x, região de funções iad1, sem variáveis de ambiente.
+- Banco: nenhum provisionamento identificado.
+
+## Riscos encontrados
+1. Todo push na `main` gera deploy de produção. Aprovar um push é aprovar um deploy.
+2. Em 04/12, arquivos de `docs/` e `prompts/` respondiam HTTP 200 no domínio público de produção, apesar do repositório privado. Correção preparada em `.vercelignore`; só terá efeito após commit e push. Ainda não verificada. Depois, conferir também se as URLs de deploys antigos exigem autenticação.
+
+## Entrega
+Um link público que mostra a entrada demo (consumidor e parceiro), o aviso de proposta independente e a confirmação de leitura do banco.
+
+## Passos
+| # | Passo | Precisa de aprovação |
+|---|---|---|
+| 0.1 | Commit da documentação e do `.vercelignore`; push; verificar que os documentos deixam de responder | Sim (publica) |
+| 0.2 | Passar a trabalhar em branch; merge na `main` apenas com aprovação. Push em branch gera deploy de preview | Sim |
+| 0.3 | Gerar o projeto Next.js em pasta temporária e copiar para a raiz sem sobrescrever README e documentos; unir `.gitignore` | Alteração de arquivos |
+| 0.4 | Fixar versões: next 16.5.0, react 19.3.1, typescript 6.0.3 (a 7.0.2 não foi verificada com o Next), tailwindcss 4.3.5, drizzle-orm 0.45.4, drizzle-kit 0.31.11, @neondatabase/serverless 1.2.2, zod 4.6.7, vitest 5.1.2; `engines.node` 24.x | Não |
+| 0.5 | `vercel.json`: framework Next.js e região gru1 | Incluído no deploy |
+| 0.6 | Provisionar Neon pelo Marketplace, na conta pessoal, somente plano gratuito, região São Paulo se disponível; parar se exigir pagamento | Sim (cria recurso) |
+| 0.7 | Schema mínimo (`workspaces`), primeira migration, driver com Pool via WebSocket | Migration no banco: sim |
+| 0.8 | Entrada demo, aviso permanente, noindex por metadado e cabeçalho, rota de saúde sem expor segredos | Não |
+| 0.9 | `.env.example` sem valores; `.env.local` ignorado | Não |
+| 0.10 | Verificação: typecheck, lint, build, um teste unitário, leitura do banco local | Não |
+| 0.11 | Merge, deploy e teste em janela anônima | Sim |
+
+## Critérios de aceite
+- Link abre em janela anônima, sem login, e lê o banco.
+- Aviso visível; resposta com noindex; nenhum segredo no cliente ou no repositório.
+- `docs/` e `prompts/` não acessíveis pelo site.
+- Resultados reais de cada verificação registrados aqui.
+
+## Fora deste incremento
+Catálogo, seed, reservas, regras de negócio, IA e Go.
+
+## Cronograma proposto (estimativas, não medições)
+| Quando | Trabalho |
+|---|---|
+| Sáb. 05/12 | Incremento 0 (3h), 1 (6h), início do 2 |
+| Dom. 06/12 manhã | Fim do 2; ponto de controle ao meio-dia |
+| Dom. 06/12 tarde | 3 (4h) e 4 (6,5h com conclusão e avaliação) |
+| Dom. 06/12 20h | Congelamento de funcionalidades |
+| Seg. 07/12 | Testes, correções, slide e ensaio (5h) |
+
+O total, perto de 31h, deixa pouca margem. Horário limite de segunda: não informado.
+
+## Registro de execução desta etapa (04/12/2026)
+| Comando | Resultado |
+|---|---|
+| `gh auth status` | Duas contas; a ativa não era a proprietária |
+| `gh auth switch --user jumaruche` | Sucesso. Reversível com o mesmo comando e a outra conta; afeta os demais repositórios desta máquina |
+| `gh auth setup-git` | Sucesso |
+| `gh repo view` | Falhou antes da troca; depois: privado, ADMIN |
+| `git fetch` e `git pull --ff-only` | Um commit novo do remoto incorporado |
+| `vercel login --global-config` | Autenticado na conta pessoal; usado no lugar de `vercel logout` para não encerrar sessão de terceiro |
+| `vercel project inspect`, `vercel ls`, `vercel api` (GET) | Estado do projeto acima |
+| Requisições HTTP ao domínio de produção | Raiz 404; documentos testados em `docs/` e `prompts/` 200 |

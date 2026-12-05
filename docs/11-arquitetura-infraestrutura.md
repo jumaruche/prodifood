@@ -4,6 +4,8 @@
 ## Stack proposta
 Next.js App Router + TypeScript + Tailwind CSS; Route Handlers no servidor; PostgreSQL gerenciado via Neon; Drizzle ORM e migrations (proposta); Vercel para deploy; GitHub jumaruche/prodifood para versionamento; Claude Code para desenvolvimento. Provedor de LLM ainda não definido.
 
+Atualização 04/12/2026 (Prompt 02): a stack acima está definida pela candidata, incluindo Neon e Drizzle. Provedor de LLM: Anthropic; modelo pendente (docs/14). Estado verificado das contas, do projeto Vercel e riscos de publicação em docs/13-incremento-0.md.
+
 ## Justificativa
 Dados relacionais, integridade referencial e transações para reservas, pedidos e capacidade; integração de infraestrutura e deploy reduz esforço no prazo do case. Vercel não é o motor do banco: o fornecedor integrado é responsável pelo PostgreSQL. Não usar filesystem de funções ou localStorage como banco principal. Consultar limites e preços antes de provisionar.
 

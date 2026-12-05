@@ -16,3 +16,26 @@ A candidata decidiu manter o nome Comer Fora, preservando a identidade da vertic
 
 ## Infraestrutura — 04/12/2026
 Candidata escolheu Vercel para hospedagem e banco integrado. Recomendação: PostgreSQL via Neon Marketplace, substituindo a sugestão anterior de Supabase. Provisionamento pendente; detalhes em docs/11-arquitetura-infraestrutura.md.
+
+## Refinamento — 04/12/2026 (Prompt 02)
+Origem: revisão crítica do Claude Code (proposta de IA), comentários de apoio e Prompt 02 enviado pela candidata ao Claude Code. Evidência disponível para todas as linhas: documentação e análise; não há pesquisa primária nem teste de produto. Confirmação final por revisão deste diff antes do commit.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| PRD 09 é a referência do MVP | Manter documentos como propostas paralelas | Uma fonte de verdade | Aprovada | PRD 1.1 |
+| Consumidor primário; restaurante viabilizador com valor direto | Restaurante primário | Briefing exige usuário claro | Aprovada | Narrativa e telas |
+| North Star: consumidores únicos com visita concluída no mês | Só reservas originadas de interesses | A alternativa excluiria Go e reservas convencionais | Aprovada como proposta | Exige registrar conclusão |
+| Go permanece P0, com transporte simulado | P2 (docs/07); pendente (docs/08); reduzir ou cortar (revisão crítica) | Conveniência pode contribuir para frequência e retenção (hipótese) | Aprovada | Maior pressão de prazo |
+| Conclusão de visita e avaliação simples; recomendação relacionada condicional | Passaporte completo; sem retorno | Jornada do briefing inclui retorno | Aprovada | GO-07 e GO-08 |
+| Restrições alimentares fora do escopo | Filtro por dados cadastrados | Risco e dados insuficientes | Aprovada | DIS revisado |
+| Regras de mínimo, custos, demanda, capacidade, cozinha, preparo, pré-pedido e cancelamento | Texto ambíguo do PRD 1.0 | Fechar ambiguidades antes do schema | Aprovada | PRD e modelo de dados |
+| Sem compartilhamento entre dispositivos | Link de workspace | Conter escopo | Aprovada | Aviso na interface |
+| Ciclo determinístico antes da IA; incrementos | IA junto com Growth | Reduzir risco | Aprovada | Plano de entrega |
+| Anthropic como provedor; priorizar modelo econômico após comparação | Fixar modelo sem medição | Escolha por evidência | Provedor aprovado; modelo pendente | docs/14 |
+| Stack: Next.js, TypeScript, Tailwind, Neon, Drizzle, Vercel, GitHub | Supabase (sugestão anterior) | Definida pela candidata no Prompt 01 | Aprovada | docs/11 |
+| Aviso permanente de proposta independente e não indexação | Sem aviso | Evitar aparência de produto oficial | Aprovada | Fundação |
+| Discovery preliminar encerrado para construção do MVP | Continuar discovery | Prazo | Aprovada; hipóteses comerciais seguem sem validação primária | docs/02 |
+| Demonstração de cerca de 5 minutos dentro dos 8 | Demo de 8 minutos | Os 8 minutos incluem apresentação | Aprovada | Roteiro |
+| Usar somente contas pessoais no projeto | Contas já autenticadas na máquina | Não usar recursos de terceiros | Aprovada | docs/11 |
+
+Estados do pedido: prevalece o PRD (aguardando, preparando, pronto, entregue, cancelado); "liberado", citado em docs/08, não será implementado.

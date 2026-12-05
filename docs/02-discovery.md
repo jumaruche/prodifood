@@ -1,4 +1,5 @@
-# Discovery — em andamento
+# Discovery — preliminar encerrado para construção do MVP
+Atualização de 04/12/2026: encerrado apenas para permitir a construção. H1–H5 continuam sem validação primária. Evidências disponíveis: observação individual (docs/05, n=1) e pesquisa secundária (docs/06). Escopo e métrica vigentes em docs/09-prd.md. O texto abaixo é o registro original.
 ## Questão estratégica
 Como aumentar o consumo presencial por meio do iFood, gerando valor sustentável para consumidores e restaurantes?
 

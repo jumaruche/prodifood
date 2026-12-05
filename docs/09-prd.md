@@ -1,44 +1,73 @@
-# PRD — iFood Comer Fora — MVP 1.0
-Data: 04/12/2026. Escopo de referência após a candidata pedir inclusão de Go e autorizar avançar. Proposta independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
+# PRD — iFood Comer Fora — MVP 1.1
+Versão 1.0: 04/12/2026. Versão 1.1: 04/12/2026, após revisão crítica e decisões do Prompt 02 (ver docs/03-decisoes.md). Referência principal do MVP. Proposta conceitual independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
 
 ## Objetivo
-Criar, capturar e otimizar demanda presencial. Dois ambientes (consumidor e restaurante), dados compartilhados; produtores pré-cadastrados, sem portal próprio. São Paulo como recorte. Requisitos de referência: briefing pp. 6–8; entrega pública funcional até 07/12, construção individual, dados persistidos, IA com propósito, slide de prompts/APIs/riscos, demo de 8 minutos. Não usar dados pessoais reais ou internos.
+Criar, capturar e otimizar demanda presencial. O consumidor é o usuário primário. O restaurante é o viabilizador da oferta e também recebe valor direto. Dois ambientes (consumidor e restaurante), dados compartilhados; produtores pré-cadastrados, sem portal próprio. São Paulo como recorte. Requisitos de referência: briefing pp. 6–8; entrega pública funcional até 07/12, construção individual, dados persistidos, IA com propósito, slide de prompts/APIs/riscos. A entrevista reserva 8 minutos para apresentação do case e demonstração somadas; a demonstração é planejada para cerca de 5 minutos. Não usar dados pessoais reais ou internos.
+
+## Identificação e acesso
+- Aviso discreto e permanente de proposta conceitual independente, sem vínculo oficial com o iFood. Sem indexação em mecanismos de busca.
+- Consumidor e parceiro compartilham dados somente dentro da mesma sessão demonstrativa (mesmo navegador). A interface informa isso. Sem compartilhamento entre dispositivos nesta versão.
 
 ## Discover
 - DIS-01 P0: intenção em linguagem natural; LLM extrai ocasião, interesses e termos de busca em JSON validado. Campos explícitos prevalecem; usuário confirma ambiguidades.
 - DIS-02 P0: região, orçamento por pessoa, data/horário, quantidade de pessoas; filtros obrigatórios determinísticos.
 - DIS-03/04 P0: recomendações por intenção e contexto de viagem usando tags cadastradas; sem GPS ou itinerário.
 - DIS-05/06 P0: catálogo de restaurantes e experiências publicadas, preço, disponibilidade, detalhes; explicação fundamentada.
-- DIS-07 P0: interesse não atendido persistido apenas mediante confirmação, deduplicado por perfil demo e critérios; demanda agregada não equivale a venda.
+- DIS-07 P0: interesse não atendido persistido apenas mediante confirmação, deduplicado por perfil demo e campos estruturados (região, data, faixa horária, pessoas, orçamento e tags de vocabulário controlado), nunca por texto gerado pela IA. Demanda agregada não equivale a venda.
 - DIS-08/09 P1: surpresa e passaporte; só após P0.
-Aceite: busca dentro do orçamento e região retorna apenas registros compatíveis; sem resultados, permite registrar interesse; após recarregar, registro permanece e aparece na agregação. Restrições alimentares declaradas são filtros de dados cadastrados, não garantia de segurança alimentar.
+
+Aceite: busca dentro do orçamento e região retorna apenas registros compatíveis; sem resultados, permite registrar interesse; após recarregar, registro permanece e aparece na agregação. Restrições alimentares estão fora do escopo inicial.
 
 ## Growth
-- GRO-01 P0: painel de ocupação sintética por faixa horária; capacidade e reservas existentes; sem previsão externa.
-- GRO-02 P0: demanda agregada por região, interesse, orçamento e horário, com contagens calculadas por código.
+- GRO-01 P0: painel de ocupação sintética por faixa horária; capacidade alocada a experiências exibida separadamente das vagas efetivamente reservadas; sem previsão externa.
+- GRO-02 P0: demanda agregada por região, interesse, orçamento e horário, com contagem de interesses e de consumidores únicos calculada por código; interesses vencidos excluídos. Horário ocioso é definido por percentual explícito de vagas livres (valor pendente).
 - GRO-03 P0: matching de produtor por atividade, região, disponibilidade, capacidade e responsabilidade por materiais; dados simulados.
-- GRO-04 P0: IA gera proposta estruturada apenas com candidatos e dados validados; mostra justificativa, limitações e alternativa inviável.
-- GRO-05 P0: simulador determinístico; receita = preço * participantes; contribuição estimada = receita - custos variáveis - cachê fixo - taxa hipotética - outros custos incrementais informados. Mínimo = teto(custos fixos / contribuição unitária positiva); inviável quando contribuição unitária <=0 ou mínimo > capacidade. Não chamar de lucro líquido. Produtor fornece materiais; custos não duplicados.
+- GRO-04 P0: IA gera proposta estruturada apenas com candidatos e dados validados; mostra justificativa, limitações e ao menos um candidato rejeitado com a regra violada, quando houver.
+- GRO-05 P0: simulador determinístico em centavos. Custos separados: alimentação por participante, materiais por participante (zero quando incluídos no cachê; sem duplicar), cachê fixo do produtor, outros custos fixos incrementais e taxa hipotética sobre a receita. Receita = preço × participantes. Contribuição unitária = preço − alimentação − materiais − taxa por participante. Contribuição estimada = contribuição unitária × participantes − cachê − outros fixos. Mínimo econômico = máximo(1, teto((cachê + outros fixos) / contribuição unitária)). Inviável quando contribuição unitária ≤ 0 ou mínimo > capacidade. O parceiro pode elevar o mínimo, nunca reduzi-lo abaixo do econômico. Não chamar de lucro líquido; a estimativa não considera canibalização nem a margem de vagas que seriam vendidas de qualquer forma.
 - GRO-06 P0: parceiro revisa e publica; valida capacidade, conflito de horários, produtor, preço, mínimo e disponibilidade; catálogo atualizado; reserva pendente até mínimo, confirmado ao atingir mínimo; prazo de confirmação e cancelamento de evento explícitos, sem pagamentos reais. Não reduzir status automaticamente após cancelamento sem regra: reavaliar mínimo antes do prazo, depois sinalizar parceiro.
+
 Aceite: interesse registrado muda contagem; proposta válida pode ser publicada e encontrada; inviável não publica; estoque de vagas protegido atomicamente.
 
 ## Go
-- GO-01 P0: reserva comum ou de experiência, data, hora, pessoas; experiências com menu fixo não exigem pré-pedido. Reserva comum usa capacidade sintética por slot.
-- GO-02 P0: cardápio sintético com preço, disponibilidade e minutos de preparo; pré-pedido opcional persistido, quantidade positiva, preço snapshot no servidor.
-- GO-03 P0: planejamento de transporte simulado com duração e custo explicitamente fictícios; saída sugerida = horário reservado - duração; chegada prevista = horário reservado + atraso. Não pedir endereço pessoal.
-- GO-04 P0: início sugerido = chegada prevista - duração de preparo; MVP assume pratos em paralelo e capacidade validada pelo parceiro; não garante comida pronta.
-- GO-05 P0: painel cozinha com aguardando, preparando, pronto, entregue/cancelado; início exige confirmação do parceiro, não automático; atraso antes do início recalcula, após início gera alerta. Alteração/cancelamento antes do início; após início requer tratamento pelo parceiro. Reserva cancelada devolve capacidade uma única vez.
+- GO-01 P0: reserva comum ou de experiência, data, hora, pessoas. Pré-pedido somente em reservas convencionais. Reserva comum usa capacidade sintética por slot.
+- GO-02 P0: cardápio sintético com preço, disponibilidade e minutos de preparo; pré-pedido opcional persistido, quantidade positiva, preço snapshot no servidor. Capacidade da cozinha medida em pratos por faixa horária.
+- GO-03 P0: planejamento de transporte simulado com duração e custo explicitamente fictícios; saída sugerida = horário reservado − duração; chegada prevista = horário reservado + atraso. O atraso pertence à reserva e funciona mesmo sem transporte. Não pedir endereço pessoal.
+- GO-04 P0: início sugerido = chegada prevista − maior tempo de preparo entre os pratos. Limitação exibida: o cálculo assume pratos em paralelo e não considera quantidade nem fila; não garante comida pronta.
+- GO-05 P0: painel cozinha com aguardando, preparando, pronto, entregue e cancelado; início exige confirmação do parceiro; atraso antes do início recalcula, após início gera alerta. Alteração/cancelamento antes do início; após início, sujeito à avaliação do parceiro. Reserva cancelada devolve capacidade uma única vez.
 - GO-06 P1: link Uber opcional, destino demo, sem corrida real; P2 agendamento/rastreamento real, pagamentos e integração de cozinha.
-Aceite: reservar, selecionar itens, persistir, recalcular atraso, atualizar estados no parceiro e visualizar no consumidor. Impedir overbooking e pedidos indisponíveis. Preços/capacidade validados no servidor.
+- GO-07 P0: registro de chegada, conclusão da visita e avaliação simples (nota, sem texto livre). Quem registra chegada e conclusão está pendente de decisão.
+- GO-08 condicional: após a conclusão, uma recomendação relacionada por regras sobre tags; incluir somente se não comprometer o fluxo principal.
+
+Aceite: reservar, selecionar itens, persistir, recalcular atraso, atualizar estados no parceiro e visualizar no consumidor; concluir visita e avaliar. Impedir overbooking e pedidos indisponíveis. Preços/capacidade validados no servidor.
+
+## IA
+Provedor: Anthropic. Modelo escolhido após comparação medida (docs/14-avaliacao-modelos.md). Nenhuma chamada paga sem chave configurada e orçamento autorizado. O ciclo determinístico é construído antes da integração. IA não decide preço, capacidade, viabilidade ou estados.
 
 ## Dados e segurança
-Entidades: sessões demo, restaurantes, slots, histórico ocupação, produtores, interesses, experiências, reservas, cardápio, pedidos/itens, eventos de telemetria e execuções IA. IDs sintéticos; isolamento por sessão ou workspace demo compartilhado explicitamente entre papéis, sem acesso cruzado indevido. Transações para capacidade/cancelamento; chaves somente servidor; limites de chamadas e validação de entrada/saída. Não enviar dados pessoais à IA. Fallback explícito de filtros e templates quando IA falhar; não simular sucesso de API. Log de versão do prompt, latência, status e violações sem segredos.
+Entidades: sessões demo, restaurantes, slots, histórico ocupação, produtores, interesses, experiências, reservas, cardápio, pedidos/itens, avaliações, eventos de telemetria e execuções IA. IDs sintéticos; isolamento por sessão demo. Transações para capacidade/cancelamento; chaves somente servidor; limites de chamadas e validação de entrada/saída. Não solicitar dados pessoais; avisar no campo livre, limitar tamanho e não persistir o texto bruto (não há garantia de que o usuário não digite dados pessoais). Fallback explícito de filtros e templates quando IA falhar; não simular sucesso de API. Log de versão do prompt, latência, status e violações sem segredos.
 
 ## Métricas
-North Star futura: consumidores únicos com experiência presencial concluída no mês (proxy própria). MVP mede reservas e entregas/check-in apenas se registrados; não equivale a impacto real. Funil busca→interesse→publicação→reserva; ocupação e contribuição estimadas; tempo chegada→serviço se timestamps registrados; guardrails cancelamentos, desperdício, violações, esforço operacional. Piloto futuro com comparação e controle de canibalização.
+| Nível | Métrica |
+|---|---|
+| Objetivo estratégico | Crescimento de usuários ativos do Comer Fora |
+| North Star proposta | Consumidores únicos com visitas presenciais concluídas no mês |
+| Discover | Conversão de descoberta em reserva |
+| Growth | Reservas originadas de experiências criadas a partir de interesses registrados |
+| Go | Tempo entre chegada e serviço da refeição |
+| Retenção | Percentual de consumidores que realizam nova visita |
+
+A North Star é proxy própria; a definição oficial de usuário ativo não foi fornecida. No MVP, os indicadores refletem ações registradas no ambiente demonstrativo, não impacto comercial. Com um consumidor por sessão, a retenção é apenas definição, sem leitura estatística. Guardrails: cancelamentos, desperdício, violações de regras, esforço operacional. Piloto futuro com comparação e controle de canibalização.
 
 ## Definition of done
-Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação→reserva e Go→cozinha→atraso funcionam; testes de filtros, preço, margem, capacidade concorrente, cancelamento, falha IA e segurança; dados simulados identificados; slide prompts/APIs/riscos e demo em 8 minutos.
+Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação→reserva e Go→cozinha→atraso→conclusão→avaliação funcionam; testes de filtros, preço, margem, capacidade concorrente, cancelamento, falha IA e segurança; dados simulados identificados; aviso de proposta independente e não indexação; slide prompts/APIs/riscos e apresentação com demonstração dentro de 8 minutos.
 
 ## Plano de entrega e cortes
-Incremento 1: dados, catálogo, reserva. Incremento 2: intenção, demanda, Growth, publicação. Incremento 3: pré-pedido, ETA simulado, cozinha. Incremento 4: testes, publicação e documentação. P1 somente após P0. Se prazo ameaçado, cortar gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; manter ciclo principal e Go mínimo. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora. Nenhum teste executado ou código entregue nesta etapa.
+Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo, reserva. 2: ciclo determinístico interesse→demanda→proposta por template→simulação→publicação. 3: IA e avaliação. 4: Go e conclusão da visita. 5: testes, ajustes, documentação e apresentação. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
+
+## Pendências de decisão
+1. Quem registra chegada e conclusão, e se a demonstração permite concluir antes do horário reservado.
+2. Percentual de vagas livres que define horário ocioso.
+3. Cancelamento automático de evento abaixo do mínimo após o prazo e forma de sinalizar o parceiro (docs/12).
+4. Orçamento de chamadas de IA.
+
+Nenhum teste executado ou código de aplicação entregue nesta etapa.

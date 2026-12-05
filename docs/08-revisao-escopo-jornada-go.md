@@ -1,4 +1,6 @@
 # Revisão de escopo — jornada Go — 04/12/2026
+Registro histórico. A decisão pendente foi resolvida: Go é P0 com transporte simulado (docs/03-decisoes.md e docs/09-prd.md).
+
 A candidata reiterou a importância de reserva + escolha antecipada de cardápio + Uber. Este registro propõe revisar a priorização de docs/07, sem apagar a decisão anterior.
 
 ## Proposta

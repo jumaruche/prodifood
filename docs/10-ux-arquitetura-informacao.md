@@ -1,5 +1,12 @@
 # UX e arquitetura da informação — iFood Comer Fora
-Data: 04/12/2026. Proposta de UX para revisão; não é reprodução oficial do aplicativo nem resultado de teste de usabilidade. Nome definido pela candidata: Comer Fora. PRD em docs/09-prd.md prevalece quanto a regras de negócio.
+Data: 04/12/2026. Proposta de UX para revisão; não é reprodução oficial do aplicativo nem resultado de teste de usabilidade. Nome definido pela candidata: iFood Comer Fora. PRD em docs/09-prd.md prevalece quanto a regras de negócio.
+
+## Ajustes 1.1 — 04/12/2026
+- Aviso discreto e permanente de proposta conceitual independente em todas as telas; páginas sem indexação.
+- Entrada demo informa que consumidor e parceiro compartilham dados apenas na mesma sessão do navegador.
+- /reservas ganha conclusão da visita e avaliação simples; recomendação relacionada é condicional.
+- Pré-pedido aparece somente em reservas convencionais. Painel do parceiro separa vagas alocadas de reservadas.
+- Demonstração planejada para cerca de 5 minutos.
 
 ## Princípios
 Familiaridade com a vertical, mobile first no consumidor, desktop first no parceiro, descoberta por intenção, navegação convencional sem IA obrigatória, transparência de preços e dados simulados, acessibilidade e aprovação humana. Home do iFood com maior destaque para Comer Fora é hipótese de distribuição futura; não reconstruir delivery.

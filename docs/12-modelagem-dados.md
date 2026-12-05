@@ -1,6 +1,15 @@
 # Modelagem de dados — Comer Fora
 04/12/2026. Proposta de schema PostgreSQL/Neon, ainda não implementada. Candidata confirmou preparação inicial da Vercel/GitHub; provisionamento e deploy não verificados. PRD 09 e UX 10 orientam a modelagem.
 
+## Revisão 1.1 — 04/12/2026 (prevalece sobre o texto abaixo)
+- experiences: substituir fixed_cost_cents e variable_cost_cents por food_cost_cents_per_person, material_cost_cents_per_person, producer_fee_cents, other_fixed_cost_cents e fee_bps; taxa por participante arredondada para cima em centavos (decisão técnica, conservadora). Registrar a origem em demanda (grupo de interesses) para a métrica de Growth.
+- interests: dedupe_key formada só por campos estruturados e tags de vocabulário controlado.
+- restaurant_slots: kitchen_limit em pratos por faixa horária; vagas alocadas a experiências distintas das reservadas.
+- reservations: delay_minutes (movido de journeys), arrived_at e completed_at. orders: prep_minutes_snapshot é o maior tempo entre os itens; estado `scheduled` corresponde a "aguardando" na interface.
+- reviews (nova): reservation_id unique, rating, created_at; sem texto livre.
+- orders apenas para reservas sem experience_id.
+- Pendente: cancelamento automático após o prazo e campo de sinalização ao parceiro.
+
 ## Convenções
 UUID, timestamps timestamptz, timezone de exibição America/Sao_Paulo, dinheiro em centavos inteiros BRL, quantidades inteiras positivas. Workspace demo identificado por token opaco em cookie HttpOnly, validado no servidor; ambos os papéis compartilham apenas seu workspace. FKs compostas com workspace_id quando dados mutáveis; catálogo base sintético pode ser somente leitura e compartilhado. Nenhum nome, endereço, contato ou GPS pessoal real.
 
