@@ -9,7 +9,7 @@
 - reviews (nova): reservation_id unique, rating, created_at; sem texto livre.
 - orders apenas para reservas sem experience_id.
 - experiences: cancelamento no prazo abaixo do mínimo aprovado; acrescentar partner_alert para sinalizar o parceiro.
-- Implementado até agora: apenas workspaces (migration drizzle/0000), aplicada no Neon em 05/12.
+- Implementado até agora: apenas workspaces (migration drizzle/0000), aplicada no Neon em 05/12. A migration 0001 (Incremento 1) acrescentou consumers, restaurants, menu_items, restaurant_slots (com base_booked para a ocupação sintética e reserved_seats) e reservations; detalhes em docs/15.
 
 ## Convenções
 UUID, timestamps timestamptz, timezone de exibição America/Sao_Paulo, dinheiro em centavos inteiros BRL, quantidades inteiras positivas. Workspace demo identificado por token opaco em cookie HttpOnly, validado no servidor; ambos os papéis compartilham apenas seu workspace. FKs compostas com workspace_id quando dados mutáveis; catálogo base sintético pode ser somente leitura e compartilhado. Nenhum nome, endereço, contato ou GPS pessoal real.

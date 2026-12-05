@@ -28,6 +28,7 @@ Referência vigente: [PRD](docs/09-prd.md) e [registro de decisões](docs/03-dec
 - [12 Modelagem de dados](docs/12-modelagem-dados.md)
 - [13 Incremento 0](docs/13-incremento-0.md)
 - [14 Avaliação de modelos](docs/14-avaliacao-modelos.md)
+- [15 Incremento 1](docs/15-incremento-1.md)
 - [Histórico de uso de IA](prompts/historico.md)
 
 Entrega: 07/12/2026. Usar somente dados sintéticos ou públicos permitidos, sem dados pessoais reais, dados internos ou segredos. Resultados simulados não constituem validação de negócio.
