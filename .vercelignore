@@ -1,0 +1,11 @@
+# Lista de permissão: nada é enviado à Vercel sem estar liberado aqui.
+# Documentação, prompts, testes e scripts nunca fazem parte do site publicado.
+/*
+!/src
+!/public
+!/package.json
+!/package-lock.json
+!/next.config.ts
+!/postcss.config.mjs
+!/tsconfig.json
+!/vercel.json
