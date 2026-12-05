@@ -2,9 +2,11 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   foreignKey,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -132,6 +134,200 @@ export const reservations = pgTable(
     }).onDelete("cascade"),
     foreignKey({
       name: "reservations_consumidor_da_sessao",
+      columns: [t.workspaceId, t.consumerId],
+      foreignColumns: [consumers.workspaceId, consumers.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+// --- Incremento 2: Descobrir e Crescer. Somente tabelas novas; nada acima é alterado. ---
+
+// Produtores e demanda de base: sintéticos, somente leitura e compartilhados entre sessões.
+export const producers = pgTable("producers", {
+  id: uuid("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  activities: text("activities").array().notNull(),
+  regions: text("regions").array().notNull(),
+  weekdays: integer("weekdays").array().notNull(),
+  periods: text("periods").array().notNull(),
+  capacityMax: integer("capacity_max").notNull(),
+  suppliesMaterials: boolean("supplies_materials").notNull(),
+  materialCostCents: integer("material_cost_cents").notNull(),
+  feeCents: integer("fee_cents").notNull(),
+  photo: text("photo"),
+  synthetic: boolean("synthetic").notNull().default(true),
+});
+
+// Interesses fictícios de outras pessoas. Não entram em consumers.
+export const demandSignals = pgTable(
+  "demand_signals",
+  {
+    id: uuid("id").primaryKey(),
+    region: text("region").notNull(),
+    activity: text("activity").notNull(),
+    profileKey: text("profile_key").notNull(),
+    people: integer("people").notNull(),
+    budgetCents: integer("budget_cents").notNull(),
+    weekday: integer("weekday").notNull(),
+    period: text("period").notNull(),
+    synthetic: boolean("synthetic").notNull().default(true),
+  },
+  (t) => [index("demand_signals_region").on(t.region)],
+);
+
+export const interests = pgTable(
+  "interests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    consumerId: uuid("consumer_id").notNull(),
+    activity: text("activity").notNull(),
+    region: text("region").notNull(),
+    budgetCents: integer("budget_cents").notNull(),
+    desiredDate: date("desired_date", { mode: "string" }).notNull(),
+    period: text("period").notNull(),
+    people: integer("people").notNull(),
+    createdAt: instante("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("interests_sem_duplicata").on(
+      t.workspaceId,
+      t.consumerId,
+      t.activity,
+      t.region,
+      t.desiredDate,
+      t.period,
+      t.people,
+      t.budgetCents,
+    ),
+    check("interests_pessoas", sql`${t.people} between 1 and 8`),
+    foreignKey({
+      name: "interests_consumidor_da_sessao",
+      columns: [t.workspaceId, t.consumerId],
+      foreignColumns: [consumers.workspaceId, consumers.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const experienceStatus = pgEnum("experience_status", ["pending", "confirmed", "cancelled"]);
+export const experienceOrigin = pgEnum("experience_origin", ["catalog", "partner"]);
+
+// Experiências da sessão: publicadas pelo restaurante ou ocorrências do catálogo já utilizadas.
+export const experiences = pgTable(
+  "experiences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    restaurantId: uuid("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id),
+    producerId: uuid("producer_id")
+      .notNull()
+      .references(() => producers.id),
+    origin: experienceOrigin("origin").notNull(),
+    catalogSlug: text("catalog_slug"),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    included: text("included").notNull(),
+    activity: text("activity").notNull(),
+    startsAt: instante("starts_at").notNull(),
+    endsAt: instante("ends_at").notNull(),
+    priceCents: integer("price_cents").notNull(),
+    capacity: integer("capacity").notNull(),
+    minParticipants: integer("min_participants").notNull(),
+    baseParticipants: integer("base_participants").notNull().default(0),
+    bookedSeats: integer("booked_seats").notNull().default(0),
+    deadlineAt: instante("deadline_at").notNull(),
+    deadlineSimulatedAt: instante("deadline_simulated_at"),
+    status: experienceStatus("status").notNull(),
+    cancelledAt: instante("cancelled_at"),
+    cancelReason: text("cancel_reason"),
+    photo: text("photo"),
+    // Premissas aprovadas no simulador, para conferência posterior.
+    simulation: jsonb("simulation"),
+    idempotencyKey: uuid("idempotency_key"),
+    createdAt: instante("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("experiences_workspace_id").on(t.workspaceId, t.id),
+    unique("experiences_ocorrencia").on(t.workspaceId, t.catalogSlug, t.startsAt),
+    unique("experiences_idempotencia").on(t.workspaceId, t.idempotencyKey),
+    check(
+      "experiences_vagas",
+      sql`${t.capacity} between 1 and 200 and ${t.baseParticipants} >= 0 and ${t.bookedSeats} >= 0 and ${t.baseParticipants} + ${t.bookedSeats} <= ${t.capacity}`,
+    ),
+    check("experiences_minimo", sql`${t.minParticipants} between 1 and ${t.capacity}`),
+    check("experiences_periodo", sql`${t.endsAt} > ${t.startsAt} and ${t.priceCents} > 0`),
+  ],
+);
+
+// Vagas retiradas dos horários de mesa cobertos pela experiência.
+export const experienceAllocations = pgTable(
+  "experience_allocations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    experienceId: uuid("experience_id").notNull(),
+    slotId: uuid("slot_id").notNull(),
+    seats: integer("seats").notNull(),
+    releasedAt: instante("released_at"),
+  },
+  (t) => [
+    unique("allocations_unica").on(t.experienceId, t.slotId),
+    check("allocations_vagas", sql`${t.seats} > 0`),
+    foreignKey({
+      name: "allocations_experiencia_da_sessao",
+      columns: [t.workspaceId, t.experienceId],
+      foreignColumns: [experiences.workspaceId, experiences.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "allocations_slot_da_sessao",
+      columns: [t.workspaceId, t.slotId],
+      foreignColumns: [restaurantSlots.workspaceId, restaurantSlots.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const bookingOrigin = pgEnum("booking_origin", ["consumer", "simulation"]);
+export const bookingStatus = pgEnum("booking_status", ["active", "cancelled"]);
+
+// Reservas de experiência ficam separadas das reservas de mesa: capacidade e cancelamento
+// seguem regras próprias, e a versão publicada anterior não as enxerga.
+export const experienceBookings = pgTable(
+  "experience_bookings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    experienceId: uuid("experience_id").notNull(),
+    // Nulo somente nas reservas simuladas pelo restaurante.
+    consumerId: uuid("consumer_id"),
+    origin: bookingOrigin("origin").notNull(),
+    label: text("label").notNull(),
+    partySize: integer("party_size").notNull(),
+    status: bookingStatus("status").notNull().default("active"),
+    priceSnapshotCents: integer("price_snapshot_cents").notNull(),
+    idempotencyKey: uuid("idempotency_key").notNull(),
+    createdAt: instante("created_at").notNull().defaultNow(),
+    cancelledAt: instante("cancelled_at"),
+    cancelReason: text("cancel_reason"),
+  },
+  (t) => [
+    unique("bookings_idempotencia").on(t.workspaceId, t.idempotencyKey),
+    index("bookings_experiencia").on(t.workspaceId, t.experienceId),
+    check("bookings_pessoas", sql`${t.partySize} between 1 and 8`),
+    check("bookings_origem", sql`(${t.origin} = 'consumer') = (${t.consumerId} is not null)`),
+    foreignKey({
+      name: "bookings_experiencia_da_sessao",
+      columns: [t.workspaceId, t.experienceId],
+      foreignColumns: [experiences.workspaceId, experiences.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "bookings_consumidor_da_sessao",
       columns: [t.workspaceId, t.consumerId],
       foreignColumns: [consumers.workspaceId, consumers.id],
     }).onDelete("cascade"),

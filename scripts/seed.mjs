@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { Pool } from "@neondatabase/serverless";
 import { pratos, restaurantes } from "./dados/catalogo.mjs";
+import { produtores, sinais } from "./dados/crescer.mjs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const connectionString = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
@@ -37,6 +38,33 @@ const colunasPrato = {
   photo: "photo",
 };
 
+const colunasProdutor = {
+  id: "id",
+  slug: "slug",
+  name: "name",
+  activities: "activities",
+  regions: "regions",
+  weekdays: "weekdays",
+  periods: "periods",
+  capacityMax: "capacity_max",
+  suppliesMaterials: "supplies_materials",
+  materialCostCents: "material_cost_cents",
+  feeCents: "fee_cents",
+  photo: "photo",
+  synthetic: "synthetic",
+};
+const colunasSinal = {
+  id: "id",
+  region: "region",
+  activity: "activity",
+  profileKey: "profile_key",
+  people: "people",
+  budgetCents: "budget_cents",
+  weekday: "weekday",
+  period: "period",
+  synthetic: "synthetic",
+};
+
 async function gravar(cliente, tabela, colunas, linhas) {
   const nomes = Object.values(colunas);
   const lista = nomes.map((n) => `"${n}"`).join(", ");
@@ -59,9 +87,12 @@ try {
   await cliente.query("begin");
   await gravar(cliente, "restaurants", colunasRestaurante, restaurantes);
   await gravar(cliente, "menu_items", colunasPrato, pratos);
+  await gravar(cliente, "producers", colunasProdutor, produtores);
+  await gravar(cliente, "demand_signals", colunasSinal, sinais);
   await cliente.query("commit");
   const { rows } = await cliente.query(
-    "select (select count(*) from restaurants)::int as restaurantes, (select count(*) from menu_items)::int as pratos",
+    `select (select count(*) from restaurants)::int as restaurantes, (select count(*) from menu_items)::int as pratos,
+     (select count(*) from producers)::int as produtores, (select count(*) from demand_signals)::int as sinais`,
   );
   console.log("Catálogo carregado:", rows[0]);
 } catch (erro) {
