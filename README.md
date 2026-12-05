@@ -4,7 +4,7 @@ Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual
 
 **Link:** https://prodifood.vercel.app
 
-**Status (05/12/2026):** Incremento 0 publicado e verificado: tela de entrada com o visual aprovado, conexão com o banco, não indexação e proteção dos arquivos internos. Os ambientes de consumidor e restaurante ainda estão em construção; nenhum requisito Descobrir, Planejar ou Crescer foi entregue e nenhuma hipótese comercial foi validada.
+**Status (05/12/2026):** Incrementos 0 e 1 publicados. O consumidor filtra restaurantes fictícios, consulta cardápio e horários, reserva e cancela; o restaurante consulta as reservas da própria sessão. Experiências, demanda, IA, pré-pedido, transporte e cozinha ainda não foram construídos, e nenhuma hipótese comercial foi validada. Detalhes e limitações em [docs/15](docs/15-incremento-1.md).
 
 ## Como executar
 Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon, `npm run db:migrate`, `npm run dev`. Verificações: `npm run check` e `npm run verificar:exposicao`.

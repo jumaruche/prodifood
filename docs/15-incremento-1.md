@@ -1,5 +1,5 @@
 # Incremento 1 — sessões, catálogo e reservas
-05/12/2026. Branch `incremento-1`, aguardando aprovação para merge. Autorização: prompts/05-conclusao-incremento-0.md.
+05/12/2026. Desenvolvido na branch `incremento-1`; merge em `main` (`7d4ed90`) aprovado e publicado no mesmo dia. Autorizações: prompts/05-conclusao-incremento-0.md e prompts/06-merge-incremento-1.md.
 
 ## Entregue
 - Schema e migration `drizzle/0001`: consumers, restaurants, menu_items, restaurant_slots, reservations.
@@ -26,6 +26,17 @@
 | `npm run test:integracao` (Neon real) | 7 de 7: 8 pedidos simultâneos para 6 lugares resultaram em 3 reservas; envio repetido gerou 1; 4 cancelamentos simultâneos devolveram as vagas 1 vez; isolamento entre sessões |
 | Navegador, build local com o banco real | Filtrar, reservar, recarregar, ver no restaurante, cancelar: vagas 16, 14 e 16; outra sessão recebe 404 e lista vazia; horário adulterado é recusado |
 | Larguras 360, 768 e 1280 px em sete rotas | Sem rolagem horizontal, imagem quebrada ou erro no console |
+
+## Produção (05/12, após o merge)
+| Verificação | Resultado |
+|---|---|
+| Navegador automatizado em https://prodifood.vercel.app, celular 390 px | Sem sessão redireciona; cookie HttpOnly, Secure e Lax; filtro com 4 restaurantes; reserva confirmada e mantida após recarregar; vagas 16, 14 e 16; restaurante vê 1 reserva; outra sessão recebe 404 e lista vazia; cancelamento; horário adulterado recusado |
+| Larguras 360, 768 e 1280 px em sete rotas | Sem rolagem horizontal ou imagem quebrada; um 403 no console, da proteção descrita abaixo |
+| `npm run verificar:exposicao`, 86 caminhos | Nenhum exposto; 53 responderam 404 e 33 responderam 403 da proteção, portanto inconclusivos |
+| Senha e host do banco nos 22 arquivos de cliente do build local | Não encontrados |
+
+### Bloqueio automático da Vercel
+A varredura de exposição foi executada ao mesmo tempo que o teste de navegador. Em seguida a Vercel passou a responder `403` com `X-Vercel-Mitigated: challenge` a clientes sem navegador, inclusive em consulta feita de fora desta máquina. Um navegador real passa pela verificação e abre o site, com "Banco de dados conectado". A varredura é a causa provável, não confirmada. Em consulta posterior, às 11:49, `/api/saude` voltou a responder 200 com `{"banco":"conectado"}` e os cabeçalhos de não indexação, `DENY`, `nosniff` e referrer. Nenhuma proteção foi desativada. Evitar repetir a varredura completa perto de demonstrações.
 
 ## Limitações
 - Produção, preview e desenvolvimento usam o mesmo banco; os testes criam sessões próprias, e as de navegador permanecem até expirar.
