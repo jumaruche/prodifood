@@ -1,12 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { botaoPrincipal, botaoSecundario, campo, rotulo } from "@/components/estilos";
+import { Foto } from "@/components/Foto";
 import { Icone } from "@/components/Icone";
 import { detalheDoRestaurante } from "@/domain/catalogo";
 import { lerFiltros, type Parametros } from "@/domain/filtros";
 import { diaDaData, hora, pessoas, reais } from "@/domain/formatos";
 import { aceitaReserva, janelaDeDatas, MAX_PESSOAS } from "@/domain/horarios";
+import { fotoDoPrato, fotoDoRestaurante } from "@/domain/imagens";
 import { comSessao } from "@/server/sessao";
 
 export default async function Restaurante({
@@ -28,8 +29,14 @@ export default async function Restaurante({
 
   return (
     <main>
-      <div className="relative h-56 bg-[#3b2214]">
-        <Image src={`/fotos/${r.photo}.webp`} alt="" fill priority sizes="(min-width: 1024px) 672px, 100vw" className="object-cover" />
+      <div className="relative h-56 overflow-hidden bg-[#3b2214]">
+        {/* As capas são pequenas: ao fundo vai desfocada; à frente, em tamanho moderado. */}
+        <div aria-hidden="true" className="absolute inset-0 scale-110 opacity-60 blur-xl">
+          <Foto src={fotoDoRestaurante(r)} sizes="100px" />
+        </div>
+        <div className="absolute left-1/2 top-3 h-[11.25rem] w-60 -translate-x-1/2 overflow-hidden rounded-2xl shadow-lg ring-1 ring-white/30">
+          <Foto src={fotoDoRestaurante(r)} sizes="240px" prioridade />
+        </div>
         <Link
           href={`/comer-fora/explorar?data=${filtros.data}&pessoas=${filtros.pessoas}`}
           aria-label="Voltar"
@@ -115,11 +122,9 @@ export default async function Restaurante({
           <ul className="mt-2">
             {cardapio.map((p) => (
               <li key={p.id} className="flex items-center gap-3 border-b border-linha py-3">
-                {p.photo && (
-                  <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg">
-                    <Image src={`/fotos/${p.photo}.webp`} alt="" fill sizes="80px" className="object-cover" />
-                  </span>
-                )}
+                <span className="relative aspect-[3/2] w-28 shrink-0 overflow-hidden rounded-lg">
+                  <Foto src={fotoDoPrato(p)} sizes="112px" />
+                </span>
                 <span className="flex-1">
                   <span className="block text-sm font-bold">{p.name}</span>
                   <span className="block text-xs text-secundario">

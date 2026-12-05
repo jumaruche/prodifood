@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal } from "@/components/estilos";
+import { Foto } from "@/components/Foto";
 import { Situacao } from "@/components/Situacao";
 import { diaCurto, horaCurta, pessoas } from "@/domain/formatos";
+import { fotoDoRestaurante } from "@/domain/imagens";
 import { listarReservas } from "@/domain/reservas";
 import { comSessao } from "@/server/sessao";
 
@@ -27,7 +28,7 @@ export default async function Reservas() {
               <li key={r.id}>
                 <Link href={`/comer-fora/reservas/${r.id}`} className="flex gap-3 rounded-2xl border border-linha p-3">
                   <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                    <Image src={`/fotos/${r.foto}.webp`} alt="" fill sizes="80px" className="object-cover" />
+                    <Foto src={fotoDoRestaurante({ slug: r.slug, photo: r.foto })} sizes="80px" />
                   </span>
                   <span className="flex flex-col items-start gap-1">
                     <span className="font-bold leading-tight">{r.restaurante}</span>
