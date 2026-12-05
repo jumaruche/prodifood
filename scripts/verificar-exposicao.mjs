@@ -19,6 +19,7 @@ const caminhos = [...new Set([...versionados, ...sempre])].sort();
 
 let expostos = 0;
 let erros = 0;
+let inconclusivos = 0;
 for (const base of bases) {
   const contagem = {};
   for (const caminho of caminhos) {
@@ -26,6 +27,8 @@ for (const base of bases) {
     try {
       const resposta = await fetch(url, { redirect: "manual" });
       contagem[resposta.status] = (contagem[resposta.status] ?? 0) + 1;
+      // Resposta do firewall não prova nada sobre o arquivo.
+      if (resposta.headers.has("x-vercel-mitigated")) inconclusivos++;
       if (resposta.status >= 200 && resposta.status < 300) {
         expostos++;
         console.log(`EXPOSTO ${resposta.status} ${url}`);
@@ -38,5 +41,5 @@ for (const base of bases) {
   console.log(`${base} -> ${caminhos.length} caminhos, por status: ${JSON.stringify(contagem)}`);
 }
 
-console.log(`Total exposto: ${expostos}. Erros de rede: ${erros}.`);
-process.exit(expostos > 0 || erros > 0 ? 1 : 0);
+console.log(`Total exposto: ${expostos}. Inconclusivos (firewall): ${inconclusivos}. Erros de rede: ${erros}.`);
+process.exit(expostos > 0 || erros > 0 || inconclusivos > 0 ? 1 : 0);

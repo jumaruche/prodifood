@@ -1,5 +1,5 @@
 # Incremento 2 — Descobrir e Crescer
-05/12/2026. Branch `incremento-2`. Autorização em [prompts/12](../prompts/12-aprovacao-artifact-incremento-2.md). **Sem merge em `main` e sem deploy em produção**: aguarda aprovação.
+05/12/2026. Autorização em [prompts/12](../prompts/12-aprovacao-artifact-incremento-2.md). Aprovado com correções em [prompts/13](../prompts/13-aprovacao-incremento-2-refinamento-ia.md), integrado à `main` (`83a31d2`) e publicado em https://prodifood.vercel.app.
 
 ## Entregue
 - Consumidor: Início com atalhos e experiências; catálogo de experiências com filtros; detalhe, reserva, estado do grupo e cancelamento; registro de interesse e Meus interesses, com indicação de experiência compatível; modo viagem; Minhas reservas com experiências e mesas.
@@ -77,6 +77,19 @@ Os testes de integração cobrem ainda concorrência por vagas, envio repetido, 
 | Navegador, build de produção local | Roteiro completo aprovado; após publicar cerâmica, a nova sugestão é outro dia, para os 5 interesses sem oferta; cancelada a publicação, a oportunidade original reabre |
 
 Resta 1 sessão de teste anterior com experiência inicial gravada sem alocação; afeta somente ela e expira sozinha. Nada foi apagado.
+
+## Publicação (05/12)
+| Etapa | Resultado |
+|---|---|
+| Preview protegido do commit `d60992b` | Acesso direto redireciona para login; jornada completa e 16 rotas em 3 larguras aprovadas por um proxy local com o token temporário do projeto, depois apagado. Os 404 de arquivos estáticos vistos ali vinham do proxy: o redirecionamento interno não levava o token |
+| Merge e deploy | `main` em `83a31d2`; deploy de produção pronto |
+| Produção, sessão anônima | Interesse → oportunidade → produtores → simulador → publicação → catálogo → reserva → confirmação com 3 simulações → cancelamento → fim de prazo; reserva de mesa criada e cancelada; 16 rotas em 360, 768 e 1280 px; outra sessão recebe 404. Únicas respostas de erro: os 404 esperados; nenhum erro de página |
+| Tempo observado | Primeiro acesso da sessão 0,7 s; recarga 0,3 s |
+| Integridade do banco depois dos testes | Nenhum horário acima da capacidade nem divergente; restaurantes e pratos idênticos aos semeados; 3 migrations |
+| Arquivos internos | 142 caminhos pedidos de dentro de um navegador: 142 respostas 404 |
+| Credenciais | 14 arquivos JavaScript e 6 páginas sem string de conexão, chave ou token; no repositório, só o exemplo fictício de um teste; `/api/saude` informa apenas o estado do banco |
+
+Depois das rodadas automatizadas, o firewall da Vercel passou a responder 403 com desafio ao IP usado nos testes. Um navegador resolve o desafio sozinho e abre o app; clientes sem navegador ficam bloqueados. Nenhuma configuração do firewall foi alterada. O script `verificar:exposicao` passa a tratar essas respostas como inconclusivas, em vez de contá-las como não expostas.
 
 ## Limitações
 - O primeiro acesso de cada sessão grava as experiências iniciais e fica mais lento que os seguintes.
