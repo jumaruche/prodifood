@@ -1,9 +1,9 @@
 # Incremento 2 — refinamento e protótipo
 
-05/12/2026. Branch `incremento-2-refinamento`. **Nada deste documento está implementado.** O protótipo aguarda aprovação antes de qualquer desenvolvimento. Autorizações em [prompts/09](../prompts/09-aprovacao-incremento-1-refinamento-2.md) e [prompts/10](../prompts/10-incremento-2-refinamento-aprovado.md); decisões em [docs/03](03-decisoes.md).
+05/12/2026. Branch `incremento-2-refinamento`. **Nada deste documento está implementado.** O protótipo passou por uma última rodada de ajustes e aguarda aprovação final antes de qualquer desenvolvimento. Autorizações em [prompts/09](../prompts/09-aprovacao-incremento-1-refinamento-2.md), [prompts/10](../prompts/10-incremento-2-refinamento-aprovado.md) e [prompts/11](../prompts/11-revisao-final-artifact.md); decisões em [docs/03](03-decisoes.md).
 
 ## Processo em etapas
-1 refinamento (concluída) · 2 decisões (concluída) · 3 Artifact navegável (entregue) · **4 aprovação das telas e jornadas (aguardando)** · 5 implementação · 6 testes · 7 aprovação, merge e deploy.
+1 refinamento (concluída) · 2 decisões (concluída) · 3 Artifact navegável (entregue e ajustado) · **4 aprovação final das telas (aguardando)** · 5 implementação · 6 testes · 7 aprovação, merge e deploy.
 
 ## Direção aprovada
 Três pilares integrados, em um único produto: **Descobrir** (experiências, ocasiões, interesses, gastronomia local), **Planejar** (reserva, pedido antecipado, pagamento e transporte) e **Crescer** (demanda, ociosidade, produtores e viabilidade). A reserva convencional passa a ter protagonismo: reservar só a mesa continua possível, e pedido, pagamento e transporte são opcionais. O Go continua no incremento previsto; entrou no protótipo para aprovar a jornada integrada.
@@ -17,26 +17,61 @@ Três pilares integrados, em um único produto: **Descobrir** (experiências, oc
 ## Protótipo
 Canvas editável (privado), página "Incremento 2 — protótipo": https://claude.ai/artifact/3r7fqdVNrQtZZT7Zdbo2Rj. As 10 telas anteriores seguem na página "Como está no ar". Dados ilustrativos, sem persistência.
 
-| Grupo | Telas |
+| Grupo | Telas (44, contando "Comece aqui") |
 |---|---|
 | Descoberta | C1 Início, C2 Explorar e filtros, C3 Viagem, C4 Sem resultado, C5 Registrar interesse, C6 Confirmação, C7 Meus interesses |
-| Experiência | C8 Compatível, C9 Catálogo após publicar, C10 Detalhe, C11 Reservar, C12 Pendente, C13 Confirmada, C14 Cancelada, C15 Minhas reservas |
+| Experiência (jornada de demanda) | C8 Compatível, C9 Catálogo após publicar, C10 Detalhe, C11 Reservar, C12 Pendente, C13 Confirmada, C14 Cancelada, C15 Minhas reservas |
+| Catálogo em modelo único | E1 a E8: Jazz, Mão na massa, Brunch & Pintura, Entre taças e sabores, Café & Crochê, Sabores de São Paulo, Mesa de jogos, Do grão à xícara |
 | Reserva inteligente | S1 Mesa, S2 Pratos, pagamento e transporte, S3 Só a mesa, S4 Confirmação, S5 Acompanhamento, S6 Atraso antes do preparo, S7 Atraso após o início, S8 Avaliação |
+| Almoço sem perder tempo | A1 Intervalo e opções, A2 Prato e horários, A3 Almoço organizado |
 | Restaurante | R1 Painel, mapa e radar, R2 Oportunidades, R3 Produtores, R4 Proposta e simulador, R5 Proposta inviável, R6 Experiências e alertas, R7 Participantes e prazo, R8 Reservas e pagamentos, R9 Cozinha |
 
-Há também uma tela "Comece aqui". Várias telas são estados de uma mesma tela (por exemplo, C11 a C14 derivam de C10, e S2 a S8 de S1).
+Várias telas são estados de uma mesma tela: C11 a C14 e E1 a E8 derivam de C10; S2 a S8, A2 e A3 derivam de S1.
+
+### Ajustes da última rodada
+- Início: destaque da reserva inteligente; atalho renomeado para "Almoço sem perder tempo", agora com tela própria.
+- Transporte: bloco "Uber · simulação" com partida e destino demonstrativos, horários, duas opções com valores hipotéticos, chegada estimada, "Simular agendamento" e confirmação. Escolhido o agendamento, a saída só é confirmada depois dele.
+- Cancelamento após o início do preparo: estorno em avaliação, com aprovação ou recusa pelo restaurante.
+- Experiências: um modelo de detalhe para as oito do catálogo e a de cerâmica.
+- Restaurante: resumo de oportunidades e operação no painel; regra das 24h e verificação de disponibilidade na publicação; reservas abertas após o prazo; transporte nas reservas e na cozinha.
+
+### Regras de horário usadas no protótipo
+| Situação | Saída | Chegada prevista |
+|---|---|---|
+| Jantar com transporte agendado | Sugerida: horário reservado − duração; a pessoa pode escolher outra | Saída escolhida + duração + atraso |
+| Jantar por conta própria | Não calculada | Horário reservado + atraso |
+| Almoço | Horário escolhido para sair do trabalho | Saída + trajeto (10 min fictícios) + atraso |
+
+Início sugerido do preparo = chegada prevista − maior tempo de preparo; iniciado o preparo, o horário original é preservado. No almoço, o protótipo estima refeição 5 min após a chegada, 30 min à mesa e o mesmo trajeto na volta. **A linha do almoço e a saída escolhida pela pessoa diferem do GO-03 atual e precisam de aprovação.**
+
+### Relações obrigatórias na aplicação real
+Interesse atualiza a demanda; proposta publicada usa os valores aprovados no simulador; experiência publicada aparece no catálogo; reserva reduz a disponibilidade; atingir o mínimo atualiza evento e reservas; pré-pedido aparece na cozinha; pagamento simulado visível nos dois ambientes; escolha de transporte persistida e usada na chegada prevista; atraso altera a programação ou gera alerta; dados permanecem após recarregar. O protótipo não demonstra nenhuma dessas relações entre telas.
 
 ### Verificação do protótipo
-Feita com um interpretador local escrito para o formato do canvas, **não no ambiente real do canvas**: as 33 telas abriram sem campo sem valor, imagem quebrada, link sem destino, erro de página ou rolagem horizontal além da barra do navegador. Foram exercitados por cliques os dois roteiros (interesse até evento confirmado; mesa até avaliação), a proposta inviável, o mínimo e o prazo, o cancelamento e a cozinha. Depois dos testes houve ajustes de texto e layout; as telas voltaram a ser abertas, e os links da tela do evento foram retestados. Nenhum teste de usabilidade foi feito.
+Feita com um interpretador local escrito para o formato do canvas, **não no ambiente real do canvas**: as 44 telas abriram sem campo sem valor, imagem quebrada, link sem destino, erro de página ou rolagem horizontal além da barra do navegador. Foram exercitados por cliques o almoço, a reserva com agendamento, atraso e estorno, a reserva só de mesa, experiências confirmadas e pendentes, os links do catálogo, o painel, a cozinha, a publicação e o evento após o prazo. Depois de dois retoques finais, as telas foram reabertas e o cancelamento, o interesse, a avaliação e a proposta inviável foram testados. Nenhum teste de usabilidade foi feito.
 
 ### Limitações do protótipo
-- Cada tela guarda o próprio estado: valores alterados em uma não aparecem em outra.
-- Só Café & Cerâmica tem detalhe completo; os demais cards apenas expandem.
-- Os horários exibidos nos cards de restaurante levam sempre à Cantina Demo Jatobá.
-- O atalho "Almoço sem espera" abre a mesma jornada, com o exemplo de sábado às 19h30.
-- Não há foto correspondente para Café & Crochê, Mesa de jogos e Do grão à xícara; há poucos retratos de produtores. Usam espaço neutro. As imagens têm baixa resolução.
-- Não há link externo para a Uber.
+- Cada tela guarda o próprio estado: valores alterados em uma não aparecem em outra. As telas do consumidor mostram o cenário base de Café & Cerâmica.
+- A visão do restaurante sobre eventos está demonstrada só em Café & Cerâmica.
+- No almoço, só a Cantina Demo Jatobá abre a reserva, sempre com saída às 12h00.
+- No jantar, todos os horários dos cards de restaurante levam à Cantina Demo Jatobá.
 - A margem do exemplo é 6,75%; o protótipo exibe 6,8%.
+
+### Imagens que faltam
+Há espaço neutro no lugar; nenhuma foto de outro assunto foi usada. As imagens atuais têm baixa resolução; o ideal são arquivos com pelo menos 1200 px de largura.
+
+| Falta | Arquivo sugerido em public/fotos/acervo |
+|---|---|
+| Experiências Café & Crochê, Mesa de jogos, Do grão à xícara | experiencias/cafe-croche.webp, experiencias/mesa-de-jogos.webp, experiencias/do-grao-a-xicara.webp |
+| Produtores que conduzem experiências: Ateliê Demo Aquarela, Coletivo Demo Adega, Ateliê Demo Ponto, Coletivo Demo Memória, Clube Demo Tabuleiro, Torra Demo Aurora | produtores/ |
+| Produtores comparados em cerâmica: Ceramista Demo Terra, Oficina Demo Torno Livre, Coletivo Demo Argila, Estúdio Demo Forma | produtores/ |
+| Restaurantes Jequitibá, Embaúba, Cedro e Buriti | restaurantes/ |
+
+## Correção proposta para a análise AS IS (aguarda aprovação)
+- Onde: [docs/05](05-analise-as-is.md), item 5, "Recomendações por ocasião não identificadas."
+- Evidência: captura da própria candidata, de 04/12/2026, da tela inicial do Comer Fora (arquivo pessoal, não versionado). Mostra a seção "Seleção especial", com o texto "Explore a curadoria de quem entende!!!" e os cartões "Aniversário" e "Premiados".
+- Texto proposto, acrescentado sem apagar o original: "Correção de 05/12/2026: capturas da candidata mostram a seção 'Seleção especial', com os cartões 'Aniversário' e 'Premiados'. Há, portanto, ao menos uma curadoria por ocasião. O item 5 registra o que não foi percebido na exploração, não a ausência do recurso. Não foi verificado se há outras ocasiões, se a seleção é personalizada ou o que cada cartão abre."
+- Efeito proposto na interpretação: a oportunidade deixa de ser "criar busca por ocasião" e passa a ser ligar a ocasião a interesses, orçamento, disponibilidade e experiências. Continua sendo hipótese.
 
 ## Ocupação habitual ilustrativa (Casa Demo Pitanga)
 Percentual ocupado, fornecido no Prompt 10. Dados fictícios.
@@ -64,18 +99,23 @@ Percentual ocupado, fornecido no Prompt 10. Dados fictícios.
 | Propostas | Geradas por regras e modelo de texto, identificadas como tal | GRO-04 (IA) só é atendido no Incremento 3 |
 
 ## Estimativa e corte
-Horas de sessão, **baixa confiança**: Incremento 2 ampliado 10 a 13; IA (Incremento 3) 2 a 3; Go com pagamento simulado (Incremento 4) 5 a 7; testes finais e publicação cerca de 2. Total de 19 a 25, apertado para o prazo interno de domingo à noite. Ordem de corte sugerida, se necessário: recomendação pós-visita; link externo; refinamentos do mapa e do radar; filtros extras do modo viagem; reduzir de 8 para 6 experiências. Corte em item P0 exige aprovação.
+Ordem vigente: Incremento 2 (Descobrir e Crescer determinísticos), 3 (IA essencial), 4 (reserva inteligente e cozinha), 5 (comparação de IA e testes finais), 6 (apresentação e entrega). Horas de sessão, **baixa confiança**: a estimativa anterior, de 19 a 25, passa a 20 a 27 com o almoço e a persistência do transporte. **Risco considerável** para o prazo interno de domingo à noite.
+
+Alternativas de simplificação, a apresentar para decisão antes de retirar qualquer item P0:
+
+| Alternativa | O que se mantém | O que se perde |
+|---|---|---|
+| Almoço como filtro de horários mais linha do tempo na própria reserva, sem tela dedicada | Cenário de almoço coerente | Comparação entre restaurantes |
+| Uma única opção de transporte | Agendamento simulado e chegada prevista | Escolha entre categorias |
+| Estorno apenas "em avaliação", sem aprovar ou recusar | Regra aprovada | Desfecho do estorno |
+| Seis experiências no lugar de oito | Modelo único e catálogo | Variedade |
+| Cozinha em lista com estados; painel sem refinamento visual de mapa e radar | Operação e inteligência de demanda | Acabamento |
+| Sem recomendação pós-visita (GO-08, condicional) | Fluxo principal | Recorrência demonstrada |
 
 ## Pendente de aprovação
-1. Telas e jornadas do protótipo.
-2. Pagamento antecipado só com pedido antecipado; experiências sem pagamento antecipado.
-3. Cancelamento após o início do preparo: "estorno em avaliação", decidido pelo restaurante.
-4. Link externo da Uber fora do MVP, porque os restaurantes são fictícios e não têm endereço.
-5. Manter o nome "Almoço sem espera", com o texto "Reserve e peça antes", sem prometer prato pronto.
-6. Publicação valida a disponibilidade da data real, além do mapa habitual.
-7. Antecedência mínima: publicar só se o prazo de confirmação ficar pelo menos 24h no futuro.
-8. Evento já confirmado aceita reservas depois do prazo enquanto houver vagas.
-9. Ordem IA (Incremento 3) antes do Go (Incremento 4), com tempo limitado para a IA, e ativação de chave e orçamento.
-10. Correção proposta para a análise AS IS ([docs/05](05-analise-as-is.md)), ainda sem decisão.
-
-Itens 2 a 8 são propostas incorporadas ou assumidas no protótipo; não são decisões aprovadas.
+1. Aprovação final das telas.
+2. Autorização para implementar o Incremento 2, incluindo migration em banco compartilhado com produção.
+3. Regras de horário: chegada derivada da saída escolhida e linha do tempo do almoço.
+4. Estados do estorno depois da avaliação: aprovado (simulado) ou recusado com pagamento mantido.
+5. Correção da análise AS IS.
+6. Chave e limite de gasto da IA antes do Incremento 3.

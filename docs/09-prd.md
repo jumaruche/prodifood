@@ -1,5 +1,15 @@
-# PRD — iFood Comer Fora — MVP 1.2
+# PRD — iFood Comer Fora — MVP 1.3
 Versão 1.0: 04/12/2026. Versão 1.1: 04/12/2026, após revisão crítica e decisões do Prompt 02 (ver docs/03-decisoes.md). Referência principal do MVP. Proposta conceitual independente, dados sintéticos, sem integração oficial. Pesquisa primária e validação comercial pendentes. Nome oficial da proposta: iFood Comer Fora.
+
+## Revisão 1.3 — 05/12/2026 (revisão final do Artifact; prevalece sobre a 1.2 e o texto abaixo)
+Direção aprovada com ajustes; implementação ainda não autorizada.
+- Reserva inteligente em destaque na Início: restaurante, mesa, pré-pedido opcional, pagamento antecipado simulado ou no restaurante, transporte opcional, "Confirmar a saída", acompanhamento do preparo e da chegada. Reserva só de mesa permanece.
+- Pagamento antecipado simulado apenas com pratos pedidos antes. Experiências: pagamento no local. Cancelamento após o início do preparo: "estorno em avaliação", decidido pelo restaurante.
+- GO-03: transporte com origem demonstrativa preenchida, destino demonstrativo, saída sugerida, duração e custo hipotéticos, agendamento ou ida por conta própria, e confirmação identificada como simulada. A escolha é persistida e a chegada prevista orienta o preparo.
+- GO-06: link externo da Uber retirado. Sem localização pessoal, corrida real ou chamada à API da Uber.
+- "Almoço sem perder tempo": filtros e horários de almoço sobre o mesmo catálogo, reserva e pré-pedido; tempos estimados, sem garantia.
+- GRO-06: validar a disponibilidade na data e em toda a duração; prazo de confirmação pelo menos 24h no futuro (configurável; padrão 48h antes); evento confirmado aceita reservas até o início enquanto houver vagas.
+- DIS-06: detalhe de experiência em modelo único para qualquer experiência cadastrada.
 
 ## Revisão 1.2 — 05/12/2026 (refinamento do Incremento 2; prevalece sobre o texto abaixo)
 Aprovada para prototipação; a implementação depende da aprovação do Artifact (docs/17).
@@ -73,7 +83,7 @@ A North Star é proxy própria; a definição oficial de usuário ativo não foi
 Link em janela anônima; dados persistem; fluxo Discover→Growth→publicação→reserva e Go→cozinha→atraso→conclusão→avaliação funcionam; testes de filtros, preço, margem, capacidade concorrente, cancelamento, falha IA e segurança; dados simulados identificados; aviso de proposta independente e não indexação; slide prompts/APIs/riscos e apresentação com demonstração dentro de 8 minutos.
 
 ## Plano de entrega e cortes
-Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo, reserva. 2: ciclo determinístico interesse→demanda→proposta por template→simulação→publicação. 3: IA e avaliação. 4: Go e conclusão da visita. 5: testes, ajustes, documentação e apresentação. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
+Ordem vigente desde 05/12 (Prompt 11). Incremento 0: fundação e primeiro deploy (docs/13-incremento-0.md). 1: dados, catálogo e reservas. 2: Descobrir e Crescer determinísticos (interesse→demanda→proposta por template→simulação→publicação). 3: IA essencial integrada. 4: reserva inteligente e cozinha. 5: avaliação comparativa de IA e testes finais. 6: apresentação e entrega. Reservar tempo para teste e correção. Se o prazo estiver ameaçado, cortar nesta ordem: GO-08, gamificação, link externo, gráficos sofisticados, notificações e automações de fundo; qualquer corte em item P0 exige aprovação. Match coletivo, fidelidade delivery, portal produtor, laboratório completo e APIs reais de transporte ficam fora.
 
 ## Pendências
-Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado em 05/12: Incrementos 0 e 1 publicados (docs/13 e docs/15), com acervo de imagens e nova Início (docs/16). Do Discover e do Go há filtros determinísticos, catálogo, cardápio e reserva de mesa; experiências, interesses, Growth, IA, pré-pedido, transporte e cozinha não estão implementados. Incremento 2 em aprovação de protótipo (docs/17). Aprovações pendentes listadas em docs/17.
+Ativação do orçamento de IA e escolha do modelo (Incremento 3). Estado em 05/12: Incrementos 0 e 1 publicados (docs/13 e docs/15), com acervo de imagens e nova Início (docs/16). Do Discover e do Go há filtros determinísticos, catálogo, cardápio e reserva de mesa; experiências, interesses, Growth, IA, pré-pedido, transporte e cozinha não estão implementados. Incremento 2 com protótipo ajustado, aguardando aprovação final das telas (docs/17). Aprovações pendentes listadas em docs/17.

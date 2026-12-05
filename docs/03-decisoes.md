@@ -83,3 +83,24 @@ Incremento 1 aprovado. A partir do Incremento 2 há etapas obrigatórias de apro
 | 14. Nova página no canvas editável existente | Artifact separado | Preserva identidade e edições | Aprovada | 10 telas anteriores mantidas |
 | 15. Reserva inteligente: mesa, pedido antecipado, pagamento simulado e transporte opcionais, em até três etapas; reserva simples sempre possível | Go apresentado só como integração de transporte | A reserva convencional atende quase todo consumidor | Aprovada para protótipo | Amplia o PRD; ver impacto em docs/17 |
 | 16. Nome permanece iFood Comer Fora, um único produto com três pilares | Três produtos | Experiência integrada | Aprovada | Navegação única |
+
+## Revisão final do Artifact — 05/12/2026 (Prompt 11)
+A candidata aprovou a direção geral do produto e a estrutura de telas e jornadas, **condicionada aos ajustes abaixo**. A aprovação final das telas e a autorização de implementação continuam pendentes. Atualiza as decisões 12 a 15 da seção anterior sem substituí-la.
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Pagamento antecipado simulado só em reservas convencionais com pratos pedidos antes; experiências pagas no local | Permitir também em experiências | Menos estados e regras de estorno | Aprovada | Reserva de experiência sem estado de pagamento |
+| Cancelamento após o início do preparo, com pagamento simulado, fica "estorno em avaliação", sujeito à decisão do restaurante | Estorno automático; bloquear o cancelamento | O custo do preparo já ocorreu | Aprovada | Estado novo e ação do restaurante |
+| Retirar o link externo da Uber, mantendo o planejamento e o agendamento simulados de transporte | Manter o link; retirar o transporte | Restaurantes fictícios não têm endereço; o valor da jornada permanece | Aprovada | GO-06 deixa de ter link; sem API da Uber, localização pessoal ou corrida real |
+| Renomear "Almoço sem espera" para "Almoço sem perder tempo" | Manter o nome | Não prometer ausência de espera | Aprovada | Textos e atalho |
+| Almoço com cenário próprio, reaproveitando catálogo, filtros, reserva e pré-pedido | Sistema ou algoritmo separado; atalho para o jantar | Intervalo limitado pede horários coerentes | Aprovada | Filtro e linha do tempo; sem garantia de duração |
+| Publicação valida a disponibilidade na data e durante toda a duração real, além do histórico sintético | Só o mapa habitual | O histórico não representa a data | Aprovada | Validação na transação de publicação |
+| Prazo de confirmação com pelo menos 24h no futuro para publicar, como parâmetro inicial configurável; padrão de 48h antes do evento | Sem antecedência mínima | Evitar evento que nasce vencido | Aprovada | Regra de publicação |
+| Evento confirmado aceita reservas depois do prazo, enquanto houver vagas e antes do início | Encerrar no prazo | Não desperdiçar vagas | Aprovada | Regra de reserva de experiência |
+| Reserva inteligente é o diferencial, com destaque na Início, em poucos cliques e com a reserva só de mesa preservada | Tratar como função secundária | Atende quem já decidiu sair | Aprovada | Destaque na Início; reuso da reserva atual |
+| Detalhe de experiência em um modelo único, alimentado pelo registro | Uma tela desenhada por experiência | Menos manutenção | Aprovada | Uma página para qualquer experiência cadastrada |
+| IA essencial integrada antes do Go; reserva inteligente garantida; comparação ampla de modelos depois dos dois fluxos, sem eliminar testes essenciais de qualidade e segurança | Go antes da IA; comparar modelos antes de integrar | Requisito de IA com prazo curto | Aprovada | Nova ordem de incrementos (docs/09) |
+| Prazo oficial 07/12 sem horário informado; domingo à noite é o prazo interno para o produto funcional | Usar o dia 07 inteiro | Margem de correção e preparação | Registrada | Planejamento |
+| Se o prazo for ameaçado, apresentar alternativas de simplificação antes de retirar item P0 | Cortar direto | Preservar o escopo aprovado | Aprovada | Processo |
+| Correção da análise AS IS só depois de apresentada com evidência | Corrigir direto | Conclusões de pesquisa não mudam sem revisão | Aguardando | docs/05 inalterado |
+| Autorizar o push da branch `incremento-2-refinamento`, preservando as proteções de publicação, sem merge na main | Manter só local | Registro versionado | Aprovada | Pode gerar preview na Vercel; produção inalterada |

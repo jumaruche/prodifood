@@ -45,3 +45,11 @@ Vermelho #EA1D2C como destaque, fundo #FFFFFF/#F7F7F7, texto #202020, texto secu
 
 ## Estratégia de entrega
 Wireframes de baixa fidelidade suficientes; não gastar horas no Canva. Reutilizar catálogo, cards, formulário de reserva e componentes de status. P1 (passaporte, surpresa, link externo) somente depois de P0. Critério: avaliador percorre os dois fluxos sem auxílio e identifica o que é simulado. Revisar IDs do PRD antes de implementar; inconsistências de numeração em apresentações anteriores não criam novos requisitos. Nenhum teste de UX realizado.
+
+## Ajustes 1.3 — 05/12/2026 (Prompt 11)
+- Início: bloco de destaque da reserva inteligente logo após os quatro atalhos.
+- Nova rota proposta de almoço: intervalo disponível, horário de saída, opções compatíveis e linha do tempo; a reserva continua no fluxo de reserva inteligente.
+- Detalhe de experiência: um modelo único para todos os registros.
+- Transporte dentro da própria etapa de pratos e pagamento, sem tela extra; confirmação do agendamento antes de confirmar a saída.
+- Painel do restaurante: resumo de novas oportunidades e de operação acima dos indicadores.
+- Cozinha: transporte agendado no cartão do pedido e decisão de estorno quando houver cancelamento após o início.

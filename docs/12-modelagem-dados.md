@@ -44,3 +44,8 @@ Pré-pedido: validar restaurante, disponibilidade, quantidades, capacidade de co
 
 ## Próximos passos
 Implementar migrations e seed versionados após configurar projeto Next.js e Neon. Validar transações e isolamento. Provedor LLM pendente. Nenhum código, banco ou teste executado neste registro. Se prazo apertar, reduzir volume de seed e consolidar telas, não remover integridade.
+
+## Revisão 1.3 — 05/12/2026 (proposta, sem migration)
+- Reserva (Incremento 4): modo de transporte, saída escolhida, opção, duração e custo hipotéticos, indicação de agendamento simulado e chegada prevista. Sem endereço ou localização pessoal.
+- Pagamento simulado: não se aplica, pago, estornado, estorno em avaliação e, se aprovados os estados do protótipo, estorno aprovado ou recusado.
+- Experiências iniciais (Incremento 2): participantes sintéticos de base, separados das reservas da sessão, como `baseBooked` nas mesas; datas e prazos relativos à criação da sessão, para não vencerem durante a avaliação.
