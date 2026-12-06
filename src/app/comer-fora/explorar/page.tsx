@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal, campo, rotulo } from "@/components/estilos";
+import { BuscaInteligente } from "@/components/BuscaInteligente";
 import { AbasDeExplorar } from "@/components/Experiencia";
 import { Foto } from "@/components/Foto";
 import { catalogoDoDia } from "@/domain/catalogo";
-import { aplicarFiltros, BAIRROS, lerFiltros, OCASIOES, ORCAMENTOS, type Parametros } from "@/domain/filtros";
+import { aplicarFiltros, BAIRROS, lerFiltros, OCASIOES, opcoesDeOrcamento, type Parametros } from "@/domain/filtros";
 import { diaDaData, hora, pessoas, reais } from "@/domain/formatos";
 import { janelaDeDatas, MAX_PESSOAS } from "@/domain/horarios";
 import { doAcervo, fotoDoRestaurante } from "@/domain/imagens";
@@ -12,7 +13,15 @@ import { comSessao } from "@/server/sessao";
 
 export default async function Explorar({ searchParams }: { searchParams: Promise<Parametros> }) {
   const agora = new Date();
-  const filtros = lerFiltros(await searchParams, agora);
+  const parametros = await searchParams;
+  const filtros = lerFiltros(parametros, agora);
+  // Só o que veio da URL foi escolhido pelo consumidor; o padrão da tela não conta como filtro explícito.
+  const explicitos = {
+    ...(filtros.bairro ? { bairro: filtros.bairro } : {}),
+    ...(filtros.orcamento ? { orcamento: filtros.orcamento } : {}),
+    ...(typeof parametros.pessoas === "string" ? { pessoas: filtros.pessoas } : {}),
+    ...(typeof parametros.data === "string" && parametros.data === filtros.data ? { data: filtros.data } : {}),
+  };
   const catalogo = await comSessao((banco, sessao) => catalogoDoDia(banco, sessao, filtros.data, agora));
   const resultado = aplicarFiltros(catalogo, filtros, agora);
 
@@ -21,6 +30,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
       <Cabecalho titulo="Explorar" voltar="/comer-fora" />
       <main className="flex flex-col gap-5 px-5 py-5">
         <AbasDeExplorar atual="restaurantes" />
+        <BuscaInteligente explicitos={explicitos} />
         {filtros.ocasiao === "de-viagem" && (
           <div className="relative mx-auto aspect-[8/3] w-full max-w-[25rem] overflow-hidden rounded-2xl bg-[#3b2214]">
             <Foto src={doAcervo("sao-paulo").src} sizes="(min-width: 440px) 400px, 90vw" prioridade />
@@ -43,7 +53,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
             Orçamento por pessoa
             <select name="orcamento" defaultValue={filtros.orcamento ?? ""} className={campo}>
               <option value="">Sem limite</option>
-              {ORCAMENTOS.map((v) => (
+              {opcoesDeOrcamento(filtros.orcamento).map((v) => (
                 <option key={v} value={v}>
                   Até R$ {v}
                 </option>

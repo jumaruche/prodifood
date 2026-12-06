@@ -3,7 +3,7 @@ import { and, desc, eq, gte } from "drizzle-orm";
 import type { Banco } from "@/db/cliente";
 import { demandSignals, interests } from "@/db/schema";
 import type { Sinal } from "./demanda";
-import { BAIRROS, ORCAMENTOS } from "./filtros";
+import { BAIRROS, ehOrcamento } from "./filtros";
 import { dataLocal, diaDaSemana, ehData, MAX_PESSOAS, somarDias } from "./horarios";
 import type { Sessao } from "./sessoes";
 import { ATIVIDADES, ehPeriodo, type Periodo } from "./vocabulario";
@@ -31,7 +31,7 @@ export function validarInteresse(
   if (
     !ATIVIDADES.includes(p.atividade) ||
     !BAIRROS.includes(p.regiao) ||
-    !ORCAMENTOS.includes(p.orcamento) ||
+    !ehOrcamento(p.orcamento) ||
     !ehPeriodo(p.periodo) ||
     !Number.isInteger(p.pessoas) ||
     p.pessoas < 1 ||

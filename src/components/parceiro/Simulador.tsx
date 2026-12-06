@@ -27,6 +27,8 @@ interface Props {
   orcamentos: number[];
   chave: string;
   agora: number;
+  // Proposta de IA que originou os textos, quando houver.
+  apoioIa?: string;
 }
 
 const decimal = (cents: number) => String(cents / 100).replace(".", ",");
@@ -146,6 +148,7 @@ export function Simulador(p: Props) {
     minimo,
     prazoHoras,
     chave: p.chave,
+    ...(p.apoioIa ? { apoioIa: p.apoioIa } : {}),
   };
 
   if (revisando && resultado.ok && s)

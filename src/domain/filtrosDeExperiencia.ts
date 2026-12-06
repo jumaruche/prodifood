@@ -1,5 +1,5 @@
 // Busca de experiências: filtros obrigatórios e determinísticos sobre o catálogo (DIS-02/05).
-import { BAIRROS, ORCAMENTOS, type Parametros } from "./filtros";
+import { BAIRROS, ehOrcamento, type Parametros } from "./filtros";
 import { dataLocal, ehData, horaLocal, MAX_PESSOAS } from "./horarios";
 import { ATIVIDADES, CATEGORIAS, ehPeriodo, type Periodo } from "./vocabulario";
 
@@ -27,7 +27,7 @@ export function lerFiltrosDeExperiencia(p: Parametros): FiltrosDeExperiencia {
   return {
     tema: ATIVIDADES.includes(tema) || Object.hasOwn(CATEGORIAS, tema) ? tema : undefined,
     bairro: BAIRROS.includes(bairro) ? bairro : undefined,
-    orcamento: ORCAMENTOS.includes(orcamento) ? orcamento : undefined,
+    orcamento: ehOrcamento(orcamento) ? orcamento : undefined,
     data: ehData(data) ? data : undefined,
     periodo: ehPeriodo(periodo) ? periodo : undefined,
     pessoas: Number.isInteger(pessoas) && pessoas >= 1 && pessoas <= MAX_PESSOAS ? pessoas : 2,

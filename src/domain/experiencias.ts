@@ -1,7 +1,7 @@
 // Experiências da sessão: consulta, reservas, gestão pelo restaurante e publicação.
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Banco } from "@/db/cliente";
-import { experienceBookings, experiences, producers, restaurants } from "@/db/schema";
+import { aiProposals, experienceBookings, experiences, producers, restaurants } from "@/db/schema";
 import {
   alocarNasMesas,
   bloquear,
@@ -70,6 +70,14 @@ export interface Experiencia {
   alerta: boolean;
   motivoDoCancelamento: string | null;
   imagem: string | null;
+  // Texto elaborado com apoio de IA e aprovado pelo restaurante; nulo quando foi escrito sem IA.
+  apoioIa: { modelo: string; versao: string } | null;
+}
+
+// O registro da publicação guarda, junto da simulação, de qual versão da IA veio o texto (quando veio).
+function apoioIaDe(simulacao: unknown): { modelo: string; versao: string } | null {
+  const a = (simulacao as { apoioIa?: { modelo?: unknown; versao?: unknown } } | null)?.apoioIa;
+  return a && typeof a.modelo === "string" && typeof a.versao === "string" ? { modelo: a.modelo, versao: a.versao } : null;
 }
 
 function daLinha(e: Registro, r: Restaurante, p: Produtor, simulados: number, agora: Date): Experiencia {
@@ -106,6 +114,7 @@ function daLinha(e: Registro, r: Restaurante, p: Produtor, simulados: number, ag
     alerta: avaliarEvento(evento, agora).alerta,
     motivoDoCancelamento: e.cancelReason,
     imagem: e.photo,
+    apoioIa: apoioIaDe(e.simulation),
   };
 }
 
@@ -407,6 +416,8 @@ export interface PedidoDePublicacao extends Omit<PropostaParaPublicar, "janela">
   produtor: string;
   janela: string;
   chave: string;
+  // Identificador da proposta de IA usada como base; o servidor confere que pertence à sessão.
+  apoioIa?: string;
 }
 
 export type ResultadoDePublicacao =
@@ -459,6 +470,14 @@ export async function publicarExperiencia(
 
       const { inicio, fim } = limitesDaJanela(pedido.data, janela);
       const entrada: EntradaSimulacao = pedido.entrada;
+      let apoioIa: { modelo: string; versao: string } | null = null;
+      if (pedido.apoioIa && ehUuid(pedido.apoioIa)) {
+        const [guardada] = await tx
+          .select({ model: aiProposals.model, promptVersion: aiProposals.promptVersion })
+          .from(aiProposals)
+          .where(and(eq(aiProposals.id, pedido.apoioIa), eq(aiProposals.workspaceId, sessao.workspaceId)));
+        if (guardada) apoioIa = { modelo: guardada.model, versao: guardada.promptVersion };
+      }
       const [nova] = await tx
         .insert(experiences)
         .values({
@@ -478,7 +497,7 @@ export async function publicarExperiencia(
           deadlineAt: prazoDeConfirmacao(inicio, pedido.prazoHoras),
           status: "pending",
           photo: IMAGEM_DA_ATIVIDADE[pedido.atividade] ?? null,
-          simulation: entrada,
+          simulation: apoioIa ? { ...entrada, apoioIa } : entrada,
           idempotencyKey: pedido.chave,
         })
         .returning({ id: experiences.id });

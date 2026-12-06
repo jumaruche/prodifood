@@ -17,7 +17,28 @@ import {
   jaOfertado,
   TAXA_HIPOTETICA_BPS,
 } from "@/domain/propostas";
+import { BotaoEnvio } from "@/components/BotaoEnvio";
+import { lerConfiguracao } from "@/ia/config";
+import { prepararProposta } from "@/ia/contextoDaProposta";
+import { carregarPropostaDaIA } from "@/ia/proposta";
+import { gerarPropostaIA } from "@/server/acoes-ia";
 import { comSessao } from "@/server/sessao";
+
+// Mensagens do resultado da última tentativa de geração (parâmetro "ia" da URL).
+const AVISOS_DA_IA: Record<string, { tom: "ok" | "aviso"; texto: string }> = {
+  gerada: { tom: "ok", texto: "Proposta gerada por IA. Revise os textos antes de publicar." },
+  desabilitada: { tom: "aviso", texto: "A IA está indisponível agora. Mostramos a proposta por regras e modelo de texto." },
+  tempo_esgotado: { tom: "aviso", texto: "A IA demorou demais e a chamada foi cancelada. Mostramos a proposta por regras. Tente novamente." },
+  falha_api: { tom: "aviso", texto: "A IA falhou. Mostramos a proposta por regras. Tente novamente em instantes." },
+  recusada: { tom: "aviso", texto: "A IA recusou o pedido. Mostramos a proposta por regras." },
+  truncada: { tom: "aviso", texto: "A resposta da IA veio incompleta e foi descartada. Mostramos a proposta por regras." },
+  invalida: { tom: "aviso", texto: "A resposta da IA não seguiu o formato esperado e foi descartada. Mostramos a proposta por regras." },
+  validacao: { tom: "aviso", texto: "A resposta da IA foi descartada porque citava dados que o sistema não forneceu. Mostramos a proposta por regras." },
+  limite_sessao: { tom: "aviso", texto: "Você atingiu o limite de propostas por IA desta sessão. Mostramos a proposta por regras." },
+  limite_diario: { tom: "aviso", texto: "O limite diário de uso da IA foi atingido. Mostramos a proposta por regras." },
+  limite_global: { tom: "aviso", texto: "O orçamento de IA da demonstração foi atingido. Mostramos a proposta por regras." },
+  dados_invalidos: { tom: "aviso", texto: "Não foi possível montar os dados da proposta. Atualize a proposta e tente de novo." },
+};
 
 export default async function Proposta({ searchParams }: { searchParams: Promise<Parametros> }) {
   const q = await searchParams;
@@ -55,7 +76,14 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
     },
     produtores: combinarProdutores(p.produtores, pedido),
   };
-  const proposta = gerarPropostaPorModelo(r, oportunidade, produtor);
+  const porModelo = gerarPropostaPorModelo(r, oportunidade, produtor);
+  const preparada = prepararProposta(p, { atividade: demanda.atividade, produtor: produtor.slug, data, inicio: janela.inicio });
+  const guardada = preparada
+    ? await comSessao((banco, sessao) => carregarPropostaDaIA(banco, sessao.workspaceId, preparada.chave))
+    : null;
+  const proposta = guardada?.proposta ?? porModelo;
+  const iaAtiva = lerConfiguracao(process.env).habilitada;
+  const aviso = AVISOS_DA_IA[um("ia")];
   const entrada = entradaSugerida(demanda, produtor, disponibilidade.livres);
 
   // Outras janelas ociosas em que este produtor atende, nas próximas três semanas.
@@ -109,10 +137,41 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
       <section className={`${cartao} flex flex-col gap-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold">Proposta sugerida</h2>
-          <span className="rounded-full bg-[#e5eefb] px-3 py-1 text-xs font-bold text-[#1d4f91]">
-            Gerada por regras e modelo de texto, não é IA
-          </span>
+          {guardada ? (
+            <span className="rounded-full bg-[#efe5fb] px-3 py-1 text-xs font-bold text-[#5b2a91]">
+              ✨ Gerada por IA · {guardada.modelo} · revisão do restaurante
+            </span>
+          ) : (
+            <span className="rounded-full bg-[#e5eefb] px-3 py-1 text-xs font-bold text-[#1d4f91]">
+              Gerada por regras e modelo de texto, não é IA
+            </span>
+          )}
         </div>
+        {aviso && (
+          <p
+            role="status"
+            className={`rounded-xl p-3 text-sm font-semibold ${aviso.tom === "ok" ? "bg-sucesso-fundo" : "bg-atencao-fundo text-atencao"}`}
+          >
+            {aviso.texto}
+          </p>
+        )}
+        {preparada && iaAtiva && (
+          <form action={gerarPropostaIA} className="flex flex-wrap items-center gap-3">
+            <input type="hidden" name="casa" value={r.slug} />
+            <input type="hidden" name="atividade" value={demanda.atividade} />
+            <input type="hidden" name="produtor" value={produtor.slug} />
+            <input type="hidden" name="quando" value={atual} />
+            <BotaoEnvio className={`${botaoCompactoSecundario} cursor-pointer`} enviando="Gerando com IA…">
+              {guardada ? "Gerar outra versão com IA" : "Gerar proposta com IA"}
+            </BotaoEnvio>
+            <span className="text-xs text-secundario">
+              A IA só escreve o texto com os dados desta página; cálculos, produtor, vagas e publicação continuam por regras.
+            </span>
+          </form>
+        )}
+        {preparada && !iaAtiva && (
+          <p className="text-xs text-secundario">IA indisponível nesta configuração: a proposta por regras segue disponível.</p>
+        )}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="rounded-xl bg-sucesso-fundo p-3 text-sm">
             <strong className="block">Por que agora</strong>
@@ -150,7 +209,7 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
         </p>
       ) : (
         <Simulador
-          key={`${atual}|${produtor.slug}`}
+          key={`${atual}|${produtor.slug}|${guardada?.id ?? "regras"}`}
           casa={r.slug}
           regiao={r.neighborhood}
           atividade={demanda.atividade}
@@ -160,6 +219,7 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
           produtorOcupado={false}
           livres={disponibilidade.livres}
           textos={{ titulo: proposta.titulo, descricao: proposta.descricao, incluso: proposta.incluso }}
+          apoioIa={guardada?.id}
           entrada={entrada}
           orcamentos={sinais.map((s) => s.orcamentoCents)}
           chave={randomUUID()}

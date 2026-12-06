@@ -3,7 +3,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal, botaoSecundario, campo, rotulo } from "@/components/estilos";
 import { AbasDeExplorar, CartaoDeExperiencia, OpcoesDeTema } from "@/components/Experiencia";
 import { listarExperiencias, noCatalogo } from "@/domain/experiencias";
-import { BAIRROS, ORCAMENTOS, type Parametros } from "@/domain/filtros";
+import { BAIRROS, opcoesDeOrcamento, type Parametros } from "@/domain/filtros";
 import { filtrarExperiencias, lerFiltrosDeExperiencia } from "@/domain/filtrosDeExperiencia";
 import { pessoas } from "@/domain/formatos";
 import { dataLocal, MAX_PESSOAS, somarDias } from "@/domain/horarios";
@@ -73,7 +73,7 @@ export default async function Experiencias({ searchParams }: { searchParams: Pro
             Orçamento por pessoa
             <select name="orcamento" defaultValue={filtros.orcamento ?? ""} className={campo}>
               <option value="">Sem limite</option>
-              {ORCAMENTOS.map((v) => (
+              {opcoesDeOrcamento(filtros.orcamento).map((v) => (
                 <option key={v} value={v}>
                   Até R$ {v}
                 </option>

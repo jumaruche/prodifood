@@ -63,7 +63,7 @@ export default async function GerenciarExperiencia({
 
   return (
     <>
-      <Titulo texto={e.titulo} apoio={`${e.restaurante} · ${quando(e)} · ${e.produtor}`} />
+      <Titulo texto={e.titulo} apoio={`${e.restaurante} · ${quando(e)} · ${e.produtor}${e.apoioIa ? " · texto com apoio de IA (modelo " + e.apoioIa.modelo + ")" : ""}`} />
       {typeof aviso === "string" && avisos[aviso] && (
         <p role="status" className="rounded-xl bg-rosa p-3 text-sm font-semibold">
           {avisos[aviso]}

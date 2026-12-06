@@ -4,7 +4,7 @@ Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual
 
 **Link:** https://prodifood.vercel.app
 
-**Status (05/12/2026):** em produção estão os Incrementos 0, 1 e 2: filtros, cardápio, reserva de mesa e cancelamento; interesse não atendido, demanda e ociosidade, produtores, simulador, publicação, experiências com mínimo de participantes e modo viagem ([docs/18](docs/18-incremento-2.md)). IA (em refinamento, ainda sem integração), pré-pedido, pagamento, transporte e cozinha não foram construídos. Dados sintéticos; nenhuma hipótese comercial foi validada.
+**Status (05/12/2026):** em produção estão os Incrementos 0, 1 e 2: filtros, cardápio, reserva de mesa e cancelamento; interesse não atendido, demanda e ociosidade, produtores, simulador, publicação, experiências com mínimo de participantes e modo viagem ([docs/18](docs/18-incremento-2.md)). IA (implementada na branch `incremento-3`, ainda sem medição com o modelo real: [docs/20](docs/20-incremento-3.md)), pré-pedido, pagamento, transporte e cozinha não foram construídos. Dados sintéticos; nenhuma hipótese comercial foi validada.
 
 ## Como executar
 Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon, `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Verificações: `npm run check`, `npm run test:integracao` e `npm run verificar:exposicao`.
@@ -33,6 +33,7 @@ Referência vigente: [PRD](docs/09-prd.md) e [registro de decisões](docs/03-dec
 - [17 Incremento 2: refinamento e protótipo (histórico)](docs/17-incremento-2-refinamento.md)
 - [18 Incremento 2: implementação](docs/18-incremento-2.md)
 - [19 Incremento 3: refinamento da IA](docs/19-incremento-3-refinamento.md)
+- [20 Incremento 3: IA, implementação e avaliação](docs/20-incremento-3.md)
 - [Histórico de uso de IA](prompts/historico.md)
 
 Entrega: 07/12/2026. Usar somente dados sintéticos ou públicos permitidos, sem dados pessoais reais, dados internos ou segredos. Resultados simulados não constituem validação de negócio.
