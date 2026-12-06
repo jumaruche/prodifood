@@ -20,6 +20,7 @@ A documentação inicial foi redigida com auxílio do ChatGPT e registrada via c
 - [Prompt 11 — última rodada de ajustes do Artifact](11-revisao-final-artifact.md)
 - [Prompt 12 — aprovação final do Artifact e autorização do Incremento 2](12-aprovacao-artifact-incremento-2.md)
 - [Prompt 13 — aprovação do Incremento 2 e refinamento do Incremento 3](13-aprovacao-incremento-2-refinamento-ia.md)
+- [Prompt 14 — aprovação do Incremento 3 e início da implementação da IA](14-aprovacao-incremento-3.md)
 
 ## Para próximas interações
 Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.

@@ -32,6 +32,7 @@ Referência vigente: [PRD](docs/09-prd.md) e [registro de decisões](docs/03-dec
 - [16 Acervo de imagens](docs/16-acervo-de-imagens.md)
 - [17 Incremento 2: refinamento e protótipo (histórico)](docs/17-incremento-2-refinamento.md)
 - [18 Incremento 2: implementação](docs/18-incremento-2.md)
+- [19 Incremento 3: refinamento da IA](docs/19-incremento-3-refinamento.md)
 - [Histórico de uso de IA](prompts/historico.md)
 
 Entrega: 07/12/2026. Usar somente dados sintéticos ou públicos permitidos, sem dados pessoais reais, dados internos ou segredos. Resultados simulados não constituem validação de negócio.
