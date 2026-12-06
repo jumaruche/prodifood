@@ -131,3 +131,20 @@ A candidata aprovou direção visual, telas e jornadas e encerrou a prototipaç�
 | Reserva simulada não conta como adesão | Somar tudo | Honestidade dos indicadores | Exigida; implementada | Painel e experiências |
 | Merge e deploy do Incremento 2 após correções e validação do preview | — | Publicar o que foi verificado | Autorizada | Produção |
 | Orçamento total de até US$ 5 para a IA, com bloqueio no próprio sistema; chave só em variável de ambiente | Só alertas de gasto | Impedir consumo excessivo | Autorizada; integração aguarda aprovação do refinamento | Incremento 3 |
+
+## Incrementos 3 e 4 e release — 06/12/2026 (Prompts 14 a 17)
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Modelo único Claude Haiku 5.5 para as duas IAs; sem testar Sonnet | Sonnet 5.5, rodadas extras | Atendeu aos critérios com custo mínimo e prazo curto | Aprovada (Prompt 16) | docs/21 |
+| `intencao@v1` mantido; `intencao@v2` descartada; `proposta@v2` adotada | Manter v2 de intenção; manter v1 de proposta | v2 de intenção regrediu (20 de 24); v1 de proposta falhava em tamanho | Aprovada | Resultados das duas rodadas, inclusive as sem sucesso, preservados |
+| Orçamento da IA: US$ 5, teto interno de US$ 4,50, bloqueio no próprio sistema, sem recarga automática | Só alertas de gasto | Proteger o crédito dos avaliadores | Aprovada | Consumo total até 06/12: US$ 0,078 |
+| `ANTHROPIC_WORKSPACE_ID` opcional, enviado como cabeçalho | Nova chave por workspace | A chave não estava vinculada a um workspace (erro 400) | Aprovada | docs/20 |
+| Migrations `0004` e `0005` aditivas no banco compartilhado, com impressão digital, ensaio com `ROLLBACK` e reversão não executada | Banco separado | Prazo; compatibilidade com o código anterior | Autorizada | docs/22 |
+| Transporte em estruturas ligadas à reserva (`visit_plans`), pagamento simulado persistido e opcional, sem cartão nem gateway | Colunas em `reservations` | Reserva só de mesa permanece inalterada | Aprovada | docs/22 |
+| Capacidade da cozinha por horário, em pratos; acima dela, oferecer outro horário ou só a mesa | Fila de espera | Simplicidade determinística | Aprovada | docs/22 |
+| Almoço reutiliza filtros e a mesma reserva, sem página própria | Página independente | Corte autorizado | Aprovada | docs/22 |
+| Planejamento do preparo em cinco conceitos: original, atualizado, vigente na confirmação, registro efetivo da ação e previsão de chegada; atrasos depois do início só alertam | Recalcular sempre pelo atraso atual | Corrigiu a inconsistência apontada na revisão (19:25 × 19:05) | Exigida (Prompt 17); implementada | Migration `0005`, docs/22 |
+| Saída exibida como sugestão original, sem reagendar o transporte simulado | Recalcular a saída com o atraso | Evitar a ideia de nova corrida | Exigida; implementada | Telas |
+| Merge do Incremento 3 depois do preview com IA real; merge do 4 depois da correção, da responsividade, da regressão e da integração | — | Publicar o que foi verificado | Autorizada (Prompts 16 e 17); executada | `main` = `c1d0879` |
+| 403 do firewall registrados como inconclusivos; uma única varredura de exposição | Repetir varreduras | Não acionar o firewall antes da avaliação | Exigida; observado que o checkpoint passou a aparecer para o IP do teste | docs/23 |

@@ -1,4 +1,6 @@
 # Modelagem de dados — Comer Fora
+> **Estado final (06/12/2026):** 17 tabelas e 6 migrations aplicadas (`0000` a `0005`). Tabelas acrescentadas depois deste documento: `ai_budget`, `ai_calls`, `ai_proposals` (IA, migration `0003`), `visit_plans` e `order_items` (Go, `0004`), e a coluna `visit_plans.prep_planned_start_at` (`0005`). Detalhes em [docs/20](20-incremento-3.md), [docs/22](22-incremento-4.md) e [docs/23](23-entrega-final.md).
+
 04/12/2026. Proposta de schema PostgreSQL/Neon, ainda não implementada. Candidata confirmou preparação inicial da Vercel/GitHub; provisionamento e deploy não verificados. PRD 09 e UX 10 orientam a modelagem.
 
 ## Revisão 1.2 — 05/12/2026 (proposta, não executada)

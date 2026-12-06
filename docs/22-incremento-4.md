@@ -1,5 +1,5 @@
 # Incremento 4: Go, reserva inteligente
-06/12/2026, branch `incremento-4` (a partir da `incremento-3`). Autorização em [prompts/16](../prompts/16-aprovacao-incremento-3-e-inicio-do-4.md). Telas e regras aprovadas em [docs/17](17-incremento-2-refinamento.md) e [docs/09](09-prd.md). **Estado: implementado, testado e verificado no preview; sem merge (aguarda aprovação).**
+06/12/2026, branch `incremento-4` (a partir da `incremento-3`). Autorização em [prompts/16](../prompts/16-aprovacao-incremento-3-e-inicio-do-4.md). Telas e regras aprovadas em [docs/17](17-incremento-2-refinamento.md) e [docs/09](09-prd.md). **Estado (06/12, atualizado): implementado, verificado em preview e em produção; integrado na `main` (merge `c1d0879`) depois da aprovação do [prompt 17](../prompts/17-aprovacao-incremento-4-qa-e-release.md). Resultado final em [docs/23](23-entrega-final.md).**
 
 ## Entregue
 | Consumidor | Restaurante |

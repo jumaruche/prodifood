@@ -1,5 +1,5 @@
 # Incremento 3: IA, implementação
-06/12/2026, branch `incremento-3`. Aprovação em [prompts/14](../prompts/14-aprovacao-incremento-3.md); desenho em [docs/19](19-incremento-3-refinamento.md). **Estado (06/12, atualizado): implementado e avaliado com chamadas reais ao Haiku 5.5; resultados em [docs/21](21-avaliacao-ia.md).** A seção "Avaliação enxuta" abaixo registra a linha de base e o estado antes da chave.
+06/12/2026, branch `incremento-3`. Aprovação em [prompts/14](../prompts/14-aprovacao-incremento-3.md); desenho em [docs/19](19-incremento-3-refinamento.md). **Estado (06/12, atualizado): implementado, avaliado com chamadas reais ao Haiku 5.5 ([docs/21](21-avaliacao-ia.md)), validado no preview e integrado na `main` (merge `fbf4ca1`).** A seção "Avaliação enxuta" abaixo registra a linha de base e o estado antes da chave.
 
 ## Entregue
 | Item | Onde |
