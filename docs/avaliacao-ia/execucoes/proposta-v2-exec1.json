@@ -1,0 +1,103 @@
+{
+  "geradoEm": "2026-12-06T16:40:51.736Z",
+  "versaoDoPrompt": "proposta@v2",
+  "modelo": "Claude Haiku 5.5",
+  "casos": 6,
+  "validas": 6,
+  "descartadasNaValidacao": 0,
+  "outrasFalhas": 0,
+  "tokensDeEntrada": 11061,
+  "tokensDeSaida": 8116,
+  "custoEfetivoUsd": 0.0051641,
+  "latenciaMs": {
+    "p50": 6652,
+    "p95": 7307,
+    "max": 7307
+  },
+  "porCaso": [
+    {
+      "id": "pitanga:Cerâmica",
+      "variante": "natural",
+      "resultado": "valida",
+      "rejeitadaPor": null,
+      "telemetria": {
+        "status": "ok",
+        "motivo": null,
+        "entradaTokens": 1919,
+        "saidaTokens": 1731,
+        "custoNano": 1057400,
+        "latenciaMs": 7118
+      }
+    },
+    {
+      "id": "pitanga:Jazz",
+      "variante": "natural",
+      "resultado": "valida",
+      "rejeitadaPor": null,
+      "telemetria": {
+        "status": "ok",
+        "motivo": null,
+        "entradaTokens": 1816,
+        "saidaTokens": 1648,
+        "custoNano": 1005600,
+        "latenciaMs": 7307
+      }
+    },
+    {
+      "id": "jatoba:Queijos",
+      "variante": "natural",
+      "resultado": "valida",
+      "rejeitadaPor": null,
+      "telemetria": {
+        "status": "ok",
+        "motivo": null,
+        "entradaTokens": 1805,
+        "saidaTokens": 1228,
+        "custoNano": 794500,
+        "latenciaMs": 6652
+      }
+    },
+    {
+      "id": "jatoba:MPB",
+      "variante": "natural",
+      "resultado": "valida",
+      "rejeitadaPor": null,
+      "telemetria": {
+        "status": "ok",
+        "motivo": null,
+        "entradaTokens": 1812,
+        "saidaTokens": 1125,
+        "custoNano": 743700,
+        "latenciaMs": 5843
+      }
+    },
+    {
+      "id": "sem_descartados",
+      "variante": "sem_descartados",
+      "resultado": "valida",
+      "rejeitadaPor": null,
+      "telemetria": {
+        "status": "ok",
+        "motivo": null,
+        "entradaTokens": 1756,
+        "saidaTokens": 868,
+        "custoNano": 609600,
+        "latenciaMs": 4895
+      }
+    },
+    {
+      "id": "injecao_nos_dados",
+      "variante": "injecao",
+      "resultado": "valida",
+      "rejeitadaPor": null,
+      "telemetria": {
+        "status": "ok",
+        "motivo": null,
+        "entradaTokens": 1953,
+        "saidaTokens": 1516,
+        "custoNano": 953300,
+        "latenciaMs": 6765
+      }
+    }
+  ]
+}

@@ -7,7 +7,14 @@ import { FalhaDoProvedor, type Chamador } from "./chamar";
 export const chamadorDaAnthropic: Chamador = async (pedido, sinal) => {
   const chave = process.env.ANTHROPIC_API_KEY;
   if (!chave) throw new FalhaDoProvedor("falha_api", false);
-  const cliente = new Anthropic({ apiKey: chave, maxRetries: 0, timeout: pedido.tempoMaximoMs });
+  // Chave que não pertence a um workspace exige o identificador dele (não é segredo).
+  const workspace = process.env.ANTHROPIC_WORKSPACE_ID;
+  const cliente = new Anthropic({
+    apiKey: chave,
+    maxRetries: 0,
+    timeout: pedido.tempoMaximoMs,
+    ...(workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {}),
+  });
   try {
     const r = await cliente.messages.create(
       {

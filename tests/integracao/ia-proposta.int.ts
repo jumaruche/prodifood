@@ -89,7 +89,7 @@ describe("IA 2: propostas fundamentadas nos registros do sistema", () => {
 
     // Não há texto bruto na telemetria; só contagens, custo e identificadores.
     const [c] = await banco.select().from(schema.aiCalls).where(eq(schema.aiCalls.workspaceId, s.workspaceId));
-    expect(c).toMatchObject({ task: "proposta", status: "ok", promptVersion: "proposta@v1" });
+    expect(c).toMatchObject({ task: "proposta", status: "ok", promptVersion: "proposta@v2" });
     expect(Object.keys(c!).some((k) => /text|prompt$|content|input$|output$/i.test(k))).toBe(false);
 
     // Outra sessão não enxerga a proposta.
@@ -161,7 +161,7 @@ describe("IA 2: propostas fundamentadas nos registros do sistema", () => {
     });
     const ok = await publicarExperiencia(banco, s, pedido(g.guardada.id), agora);
     if (!ok.ok) throw new Error(JSON.stringify(ok));
-    expect((await buscarExperiencia(banco, s, ok.id, agora))?.apoioIa).toEqual({ modelo: "claude-haiku-5-5", versao: "proposta@v1" });
+    expect((await buscarExperiencia(banco, s, ok.id, agora))?.apoioIa).toEqual({ modelo: "claude-haiku-5-5", versao: "proposta@v2" });
 
     // Identificador de outra sessão é ignorado: a publicação segue, sem a marca.
     const outra = await novaSessao();

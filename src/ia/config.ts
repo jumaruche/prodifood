@@ -7,6 +7,7 @@ export const MODELOS = {
   "claude-sonnet-5-5": { nome: "Claude Sonnet 5.5", entradaNano: 2000, saidaNano: 10_000 },
 } as const;
 export type ModeloId = keyof typeof MODELOS;
+export const nomeDoModelo = (id: string) => (id in MODELOS ? MODELOS[id as ModeloId].nome : id);
 export const MODELO_PADRAO: ModeloId = "claude-haiku-5-5";
 
 export type Tarefa = "intencao" | "proposta";

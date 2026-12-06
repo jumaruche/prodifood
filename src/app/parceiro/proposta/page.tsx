@@ -18,7 +18,7 @@ import {
   TAXA_HIPOTETICA_BPS,
 } from "@/domain/propostas";
 import { BotaoEnvio } from "@/components/BotaoEnvio";
-import { lerConfiguracao } from "@/ia/config";
+import { lerConfiguracao, nomeDoModelo } from "@/ia/config";
 import { prepararProposta } from "@/ia/contextoDaProposta";
 import { carregarPropostaDaIA } from "@/ia/proposta";
 import { gerarPropostaIA } from "@/server/acoes-ia";
@@ -139,7 +139,7 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
           <h2 className="text-lg font-extrabold">Proposta sugerida</h2>
           {guardada ? (
             <span className="rounded-full bg-[#efe5fb] px-3 py-1 text-xs font-bold text-[#5b2a91]">
-              ✨ Gerada por IA · {guardada.modelo} · revisão do restaurante
+              ✨ Gerada por IA · {nomeDoModelo(guardada.modelo)} · revisão do restaurante
             </span>
           ) : (
             <span className="rounded-full bg-[#e5eefb] px-3 py-1 text-xs font-bold text-[#1d4f91]">

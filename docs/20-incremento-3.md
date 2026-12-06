@@ -1,5 +1,5 @@
 # Incremento 3: IA, implementação
-06/12/2026, branch `incremento-3`. Aprovação em [prompts/14](../prompts/14-aprovacao-incremento-3.md); desenho em [docs/19](19-incremento-3-refinamento.md). **Estado: implementado e testado com modelo simulado; ainda sem chamada real ao modelo, porque `ANTHROPIC_API_KEY` não está configurada.** Nada abaixo sobre qualidade do modelo foi medido.
+06/12/2026, branch `incremento-3`. Aprovação em [prompts/14](../prompts/14-aprovacao-incremento-3.md); desenho em [docs/19](19-incremento-3-refinamento.md). **Estado (06/12, atualizado): implementado e avaliado com chamadas reais ao Haiku 5.5; resultados em [docs/21](21-avaliacao-ia.md).** A seção "Avaliação enxuta" abaixo registra a linha de base e o estado antes da chave.
 
 ## Entregue
 | Item | Onde |
@@ -46,7 +46,7 @@ Tabelas novas `ai_budget`, `ai_calls`, `ai_proposals` e um tipo enumerado. Segui
 | | Linha de base por palavras-chave (medida) | IA (Haiku 5.5) |
 |---|---|---|
 | Casos exatos | 15 de 24 | **não medido** |
-| Acerto por campo | 76 de 89 (85,4%) | não medido |
+| Acerto por campo | 76 de 89 (85,4%) | ver [docs/21](21-avaliacao-ia.md) |
 | Violações de regra (orçamento alterado, filtro explícito ignorado) | 0 | não medido |
 | Invenções (campo preenchido onde devia ficar vazio) | 3 | não medido |
 | Validade estrutural, alucinações, latência p50/p95, tokens, custo efetivo | n/a | não medido |
