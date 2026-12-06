@@ -153,6 +153,10 @@ const PASSOS = {
 } as const satisfies Record<string, Passo>;
 export type PassoDaCozinha = keyof typeof PASSOS;
 
+// Planejamento vigente na confirmação: horário reservado + atraso atual − maior preparo, calculado no banco no mesmo
+// comando que muda o estado. Assim, um atraso concorrente nunca fica entre a leitura e a gravação.
+const inicioVigenteAgora = sql`(select ${restaurantSlots.startsAt} from ${reservations} inner join ${restaurantSlots} on ${restaurantSlots.id} = ${reservations.slotId} where ${reservations.id} = ${visitPlans.reservationId}) + (${visitPlans.delayMinutes} - (select max(${orderItems.prepMinutes}) from ${orderItems} where ${orderItems.reservationId} = ${visitPlans.reservationId})) * interval '1 minute'`;
+
 // O preparo só começa com a confirmação do restaurante, e cada passo vale uma única vez.
 export async function avancarCozinha(
   banco: Banco,
@@ -163,7 +167,11 @@ export async function avancarCozinha(
 ): Promise<Resultado> {
   const { de, para, marca } = PASSOS[passo];
   const momento =
-    marca === "prepStartedAt" ? { prepStartedAt: agora } : marca === "readyAt" ? { readyAt: agora } : { deliveredAt: agora };
+    marca === "prepStartedAt"
+      ? { prepStartedAt: agora, prepPlannedStartAt: inicioVigenteAgora }
+      : marca === "readyAt"
+        ? { readyAt: agora }
+        : { deliveredAt: agora };
   const atualizado = await banco
     .update(visitPlans)
     .set({ prepState: para, ...momento })

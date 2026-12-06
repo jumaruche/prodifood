@@ -192,6 +192,38 @@ describe("reserva inteligente no banco real", () => {
     expect((await carregarVisita(banco, a, id))!.plano.delayAfterStart).toBe(false);
   });
 
+  it("atrasos sucessivos: o planejamento vigente na confirmação é gravado e não muda com atrasos posteriores", async () => {
+    const h = await horario(a.workspaceId);
+    const id = await reservar(a, pedido(h, comPratos([[0, 1], [1, 1]])));
+    const slot = await mesa(h, a.workspaceId);
+    const maiorPreparo = Math.max(disponiveis()[0]!.prepMinutes, disponiveis()[1]!.prepMinutes);
+    const inicioCom = (atraso: number) => new Date(slot.startsAt.getTime() + (atraso - maiorPreparo) * 60_000);
+    const lido = async () => (await carregarVisita(banco, a, id))!.plano;
+
+    expect((await lido()).prepPlannedStartAt).toBeNull();
+    expect(await informarAtraso(banco, a, id, 10)).toBe("ok");
+    expect(await informarAtraso(banco, a, id, 20)).toBe("ok"); // vale o último antes da confirmação
+    const confirmacao = new Date(agora.getTime() + 5000);
+    expect(await avancarCozinha(banco, a, id, "iniciar", confirmacao)).toBe("ok");
+
+    let plano = await lido();
+    expect(plano.prepPlannedStartAt?.getTime()).toBe(inicioCom(20).getTime());
+    expect(plano.prepStartedAt?.getTime()).toBe(confirmacao.getTime()); // registro efetivo da ação, distinto do planejado
+    expect(plano.prepStartedAt?.getTime()).not.toBe(plano.prepPlannedStartAt?.getTime());
+
+    expect(await informarAtraso(banco, a, id, 30)).toBe("ok");
+    plano = await lido();
+    expect([plano.delayMinutes, plano.delayAfterStart]).toEqual([30, true]);
+    expect(plano.prepPlannedStartAt?.getTime()).toBe(inicioCom(20).getTime()); // não volta ao original nem acompanha o novo atraso
+
+    expect(await informarAtraso(banco, a, id, 10)).toBe("ok");
+    expect(await informarAtraso(banco, a, id, 0)).toBe("ok");
+    plano = await lido();
+    expect(plano.prepPlannedStartAt?.getTime()).toBe(inicioCom(20).getTime());
+    expect(await avancarCozinha(banco, a, id, "iniciar", new Date(confirmacao.getTime() + 9000))).toBe("nao_permitido");
+    expect((await lido()).prepPlannedStartAt?.getTime()).toBe(inicioCom(20).getTime());
+  });
+
   it("cancelar antes do preparo estorna e devolve mesa e capacidade da cozinha uma única vez", async () => {
     const h = await horario(a.workspaceId);
     const id = await reservar(a, pedido(h, comPratos([[0, 3]], "antecipado", "comfort")));

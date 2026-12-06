@@ -51,8 +51,14 @@ export interface Planejamento {
   chegadaPrevista: Date;
   /** Chegada prevista menos o maior tempo de preparo; nulo sem pedido antecipado. */
   inicioSugerido: Date | null;
-  /** Início que valia antes do atraso, para registrar a diferença. */
+  /** Planejamento original: horário reservado menos o maior preparo. Nunca muda. */
   inicioOriginal: Date | null;
+  /** Planejamento atualizado pelo atraso informado até agora: chegada prevista menos o maior preparo. */
+  inicioAtualizado: Date | null;
+  /** Planejamento que valia quando o restaurante confirmou o início. Depois disso, atrasos não o alteram. */
+  inicioConfirmado: Date | null;
+  /** O que está em vigor: o confirmado, se já houve confirmação; senão, o atualizado. */
+  inicioVigente: Date | null;
 }
 
 const minutos = (n: number) => n * 60_000;
@@ -63,16 +69,24 @@ export function planejar(entrada: {
   atrasoMin: number;
   transporteMin: number | null;
   itens: ItemDePrato[];
+  /** Planejamento vigente gravado na confirmação do início do preparo, quando já ocorreu. */
+  inicioConfirmado?: Date | null;
 }): Planejamento {
   const { horarioReservado, atrasoMin, transporteMin, itens } = entrada;
+  const inicioConfirmado = itens.length > 0 ? (entrada.inicioConfirmado ?? null) : null;
   const chegadaPrevista = new Date(horarioReservado.getTime() + minutos(atrasoMin));
   const maiorPreparo = itens.reduce((maior, i) => Math.max(maior, i.preparoMin), 0);
+  const inicioAtualizado = itens.length > 0 ? new Date(chegadaPrevista.getTime() - minutos(maiorPreparo)) : null;
   return {
     horarioReservado,
+    // A saída é a sugestão original, calculada sobre o horário reservado. O atraso não reagenda o transporte.
     saidaSugerida: transporteMin ? new Date(horarioReservado.getTime() - minutos(transporteMin)) : null,
     chegadaPrevista,
-    inicioSugerido: itens.length > 0 ? new Date(chegadaPrevista.getTime() - minutos(maiorPreparo)) : null,
+    inicioSugerido: inicioAtualizado,
     inicioOriginal: itens.length > 0 ? new Date(horarioReservado.getTime() - minutos(maiorPreparo)) : null,
+    inicioAtualizado,
+    inicioConfirmado,
+    inicioVigente: inicioConfirmado ?? inicioAtualizado,
   };
 }
 

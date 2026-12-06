@@ -41,6 +41,22 @@ describe("planejamento da visita", () => {
     expect(hm(p.inicioOriginal)).toBe("19:08");
   });
 
+  it("distingue original, atualizado e confirmado; depois da confirmação o vigente não muda", () => {
+    const antes = planejar({ horarioReservado: reservado, atrasoMin: 20, transporteMin: 30, itens });
+    expect(hm(antes.inicioOriginal)).toBe("19:08");
+    expect(hm(antes.inicioAtualizado)).toBe("19:28");
+    expect(antes.inicioConfirmado).toBeNull();
+    expect(hm(antes.inicioVigente)).toBe("19:28");
+    // O restaurante confirma com o planejamento de 19:28; um novo atraso de 30 min chega depois.
+    const depois = planejar({ horarioReservado: reservado, atrasoMin: 30, transporteMin: 30, itens, inicioConfirmado: antes.inicioAtualizado });
+    expect(hm(depois.chegadaPrevista)).toBe("20:00");
+    expect(hm(depois.inicioOriginal)).toBe("19:08");
+    expect(hm(depois.inicioAtualizado)).toBe("19:38");
+    expect(hm(depois.inicioConfirmado)).toBe("19:28");
+    expect(hm(depois.inicioVigente)).toBe("19:28");
+    expect(hm(depois.saidaSugerida)).toBe("19:00"); // a saída original não é remarcada
+  });
+
   it("sem pedido não há início de preparo; sem transporte não há saída sugerida", () => {
     const p = planejar({ horarioReservado: reservado, atrasoMin: 10, transporteMin: null, itens: [] });
     expect(p.inicioSugerido).toBeNull();

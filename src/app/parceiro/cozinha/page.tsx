@@ -118,7 +118,12 @@ export default async function Cozinha({ searchParams }: { searchParams: Promise<
               atrasoMin: p.delayMinutes,
               transporteMin: p.transportMode === "scheduled" ? p.transportMinutes : null,
               itens,
+              inicioConfirmado: p.prepPlannedStartAt,
             });
+            const mudou =
+              !!calculo.inicioOriginal &&
+              !!calculo.inicioAtualizado &&
+              calculo.inicioOriginal.getTime() !== calculo.inicioAtualizado.getTime();
             const ativa = v.status === "confirmed";
             const proximo = ativa && v.itens.length > 0 && p.prepState in proximoPasso ? proximoPasso[p.prepState as keyof typeof proximoPasso] : null;
             const entregue = v.itens.length === 0 || p.prepState === "delivered";
@@ -134,7 +139,7 @@ export default async function Cozinha({ searchParams }: { searchParams: Promise<
                       {p.delayMinutes > 0 && ` (+${p.delayMinutes} min; horário reservado ${horaCurta(v.inicio)})`}
                       {" · "}
                       {p.transportMode === "scheduled"
-                        ? `${NOME_DO_TRANSPORTE[p.transportCategory as "uberx" | "comfort"]} simulado, saída sugerida ${horaCurta(calculo.saidaSugerida!)}`
+                        ? `${NOME_DO_TRANSPORTE[p.transportCategory as "uberx" | "comfort"]} simulado, saída sugerida original ${horaCurta(calculo.saidaSugerida!)} (sem novo agendamento)`
                         : "vai por conta própria"}
                     </p>
                   </div>
@@ -157,16 +162,30 @@ export default async function Cozinha({ searchParams }: { searchParams: Promise<
                       {totalDosPratos(itens) > 0 && `Total ${reais(totalDosPratos(itens))} · `}
                       Pagamento: {NOME_DO_PAGAMENTO[p.paymentState]} · pratos neste horário: {v.pratosNaFaixa} de {v.limite}
                     </p>
-                    {calculo.inicioSugerido && p.prepState === "waiting" && ativa && (
-                      <p className="mt-1 text-sm font-bold">Início sugerido do preparo: {horaCurta(calculo.inicioSugerido)}</p>
+                    {calculo.inicioAtualizado && p.prepState === "waiting" && ativa && (
+                      <p className="mt-1 text-sm font-bold">
+                        Início sugerido do preparo: {horaCurta(calculo.inicioAtualizado)}
+                        {mudou && (
+                          <span className="font-normal text-secundario"> (planejamento original {horaCurta(calculo.inicioOriginal!)})</span>
+                        )}
+                      </p>
                     )}
                     <p className="mt-1 text-sm">
                       Situação do preparo:{" "}
                       <strong>
                         {p.prepState === "cancelled" ? "Cancelado" : ETAPAS_DO_PREPARO.find((e) => e.estado === p.prepState)?.nome}
                       </strong>
-                      {p.prepStartedAt && ` · iniciado (início planejado ${calculo.inicioOriginal ? horaCurta(calculo.inicioOriginal) : "registrado"})`}
                     </p>
+                    {p.prepStartedAt && (
+                      <p className="mt-1 text-xs text-secundario">
+                        Preparo confirmado conforme o planejamento vigente das{" "}
+                        {calculo.inicioConfirmado ? horaCurta(calculo.inicioConfirmado) : "(horário não registrado)"}
+                        {mudou && calculo.inicioConfirmado && calculo.inicioConfirmado.getTime() !== calculo.inicioOriginal!.getTime()
+                          ? `, atualizado a partir do original das ${horaCurta(calculo.inicioOriginal!)}`
+                          : ""}
+                        . Ação registrada às {horaCurta(p.prepStartedAt)} (relógio da demonstração).
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <p className="text-sm text-secundario">Sem pedido antecipado; o consumidor escolhe os pratos ao chegar.</p>
@@ -175,7 +194,9 @@ export default async function Cozinha({ searchParams }: { searchParams: Promise<
                 {p.delayAfterStart && ativa && (
                   <p className="rounded-lg bg-atencao-fundo p-2 text-sm font-bold text-atencao">
                     Atraso informado depois do início do preparo: nova chegada prevista às {horaCurta(calculo.chegadaPrevista)}. O
-                    início planejado era {calculo.inicioOriginal ? horaCurta(calculo.inicioOriginal) : "registrado"}.
+                    preparo foi iniciado conforme o planejamento vigente das{" "}
+                    {calculo.inicioConfirmado ? horaCurta(calculo.inicioConfirmado) : "(não registrado)"}, que atrasos posteriores
+                    não alteram. Avalie se mantém o preparo ou ajusta a cozinha.
                   </p>
                 )}
                 {p.paymentState === "refund_review" && (

@@ -422,7 +422,10 @@ export const visitPlans = pgTable(
     delayMinutes: integer("delay_minutes").notNull().default(0),
     delayAfterStart: boolean("delay_after_start").notNull().default(false),
     prepState: prepState("prep_state").notNull().default("waiting"),
+    // Registro efetivo da ação do restaurante (relógio real do clique).
     prepStartedAt: instante("prep_started_at"),
+    // Planejamento vigente no instante da confirmação (ex.: 19:25 após atraso de 20 min). Atrasos posteriores não o alteram.
+    prepPlannedStartAt: instante("prep_planned_start_at"),
     readyAt: instante("ready_at"),
     deliveredAt: instante("delivered_at"),
     arrivedAt: instante("arrived_at"),

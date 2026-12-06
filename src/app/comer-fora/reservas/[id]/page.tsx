@@ -67,6 +67,7 @@ export default async function Reserva({
         atrasoMin: plano.delayMinutes,
         transporteMin: agendado ? plano.transportMinutes : null,
         itens: itens.map((i) => ({ quantidade: i.quantity, precoCents: i.priceCents, preparoMin: i.prepMinutes })),
+        inicioConfirmado: plano.prepPlannedStartAt,
       })
     : null;
   const comida = totalDosPratos(itens.map((i) => ({ quantidade: i.quantity, precoCents: i.priceCents, preparoMin: i.prepMinutes })));
@@ -77,7 +78,7 @@ export default async function Reserva({
     ? [
         ["Região", r.bairro],
         ["Mesa", `${diaCurto(r.inicio)} · ${horaCurta(r.inicio)} · ${pessoas(r.pessoas)}`],
-        ["Saída", calculo?.saidaSugerida ? horaCurta(calculo.saidaSugerida) : "Por sua conta"],
+        [agendado ? "Saída sugerida (original)" : "Saída", calculo?.saidaSugerida ? horaCurta(calculo.saidaSugerida) : "Por sua conta"],
         [
           "Chegada prevista",
           horaCurta(calculo!.chegadaPrevista) + (plano.delayMinutes ? ` (+${plano.delayMinutes} min)` : ""),
@@ -121,12 +122,22 @@ export default async function Reserva({
               : "Está tudo organizado";
 
   const marcos: { hora: string; texto: string }[] = [];
-  if (calculo?.saidaSugerida) marcos.push({ hora: horaCurta(calculo.saidaSugerida), texto: "Saída sugerida · transporte simulado" });
-  if (comPedido && calculo?.inicioSugerido) {
+  if (calculo?.saidaSugerida)
+    marcos.push({
+      hora: horaCurta(calculo.saidaSugerida),
+      texto:
+        plano!.delayMinutes > 0
+          ? "Saída sugerida original (simulada, sem novo agendamento de transporte)"
+          : "Saída sugerida · transporte simulado",
+    });
+  if (comPedido && calculo?.inicioAtualizado) {
     marcos.push(
       plano?.prepStartedAt
-        ? { hora: horaCurta(calculo.inicioOriginal ?? calculo.inicioSugerido), texto: "Preparo iniciado pela cozinha (início planejado)" }
-        : { hora: horaCurta(calculo.inicioSugerido), texto: "Início sugerido do preparo, a confirmar pelo restaurante" },
+        ? {
+            hora: horaCurta(calculo.inicioConfirmado ?? calculo.inicioOriginal ?? calculo.inicioAtualizado),
+            texto: "Preparo confirmado pelo restaurante, conforme este planejamento",
+          }
+        : { hora: horaCurta(calculo.inicioAtualizado), texto: "Início sugerido do preparo, a confirmar pelo restaurante" },
     );
   }
   if (calculo) marcos.push({ hora: horaCurta(calculo.chegadaPrevista), texto: plano!.delayMinutes ? "Nova chegada prevista" : "Chegada prevista" });
@@ -213,14 +224,16 @@ export default async function Reserva({
           <p role="status" className={`rounded-xl p-3 text-sm ${plano.delayAfterStart ? caixa.aviso : caixa.ok}`}>
             {plano.delayAfterStart ? (
               <>
-                <strong>O preparo já começou.</strong> Avisamos o restaurante da nova chegada. O horário de início original
-                fica registrado.
+                <strong>O preparo já começou</strong>
+                {calculo?.inicioConfirmado ? ` conforme o planejamento das ${horaCurta(calculo.inicioConfirmado)}` : ""}. Avisamos
+                o restaurante da nova chegada, às {horaCurta(calculo!.chegadaPrevista)}. O planejamento do início não é alterado
+                depois da confirmação.
               </>
             ) : (
               <>
                 <strong>Programação atualizada.</strong>{" "}
-                {comPedido && calculo?.inicioSugerido && calculo.inicioOriginal
-                  ? `Chegada às ${horaCurta(calculo.chegadaPrevista)}. Início sugerido do preparo passa de ${horaCurta(calculo.inicioOriginal)} para ${horaCurta(calculo.inicioSugerido)}.`
+                {comPedido && calculo?.inicioAtualizado && calculo.inicioOriginal
+                  ? `Chegada às ${horaCurta(calculo.chegadaPrevista)}. Início sugerido do preparo passa de ${horaCurta(calculo.inicioOriginal)} para ${horaCurta(calculo.inicioAtualizado)}.`
                   : `Chegada prevista às ${horaCurta(calculo!.chegadaPrevista)}. O restaurante foi avisado.`}
               </>
             )}
