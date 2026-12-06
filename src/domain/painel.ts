@@ -13,6 +13,15 @@ export const CASA_PADRAO = "pitanga";
 // Restaurantes com histórico habitual descrito no refinamento vêm primeiro no seletor.
 const PRIMEIROS = ["pitanga", "jatoba"];
 
+// Restaurantes do seletor, com os de histórico habitual primeiro, e a casa escolhida (ou a padrão).
+export async function escolherCasa(banco: Banco, casa: string | undefined) {
+  const todos = (await banco.select().from(restaurants).orderBy(asc(restaurants.name))).sort(
+    (a, b) => Number(PRIMEIROS.includes(b.slug)) - Number(PRIMEIROS.includes(a.slug)),
+  );
+  const restaurante = todos.find((r) => r.slug === casa) ?? todos.find((r) => r.slug === CASA_PADRAO)!;
+  return { restaurantes: todos, restaurante };
+}
+
 export async function carregarPainel(banco: Banco, sessao: Sessao, casa: string | undefined, agora: Date) {
   const experienciasDaSessao = await listarExperiencias(banco, sessao, agora);
   const todosRestaurantes = (await banco.select().from(restaurants).orderBy(asc(restaurants.name))).sort(

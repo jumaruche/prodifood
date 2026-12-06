@@ -9,6 +9,7 @@ const itens = [
   { href: "/parceiro/oportunidades", nome: "Oportunidades" },
   { href: "/parceiro/experiencias", nome: "Experiências" },
   { href: "/parceiro/reservas", nome: "Reservas" },
+  { href: "/parceiro/cozinha", nome: "Cozinha" },
 ];
 
 export function NavegacaoDoParceiro() {

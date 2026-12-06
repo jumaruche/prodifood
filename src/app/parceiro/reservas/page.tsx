@@ -53,7 +53,7 @@ export default async function ReservasRecebidas() {
     <>
       <Titulo
         texto="Reservas recebidas nesta sessão"
-        apoio={`${ativas.length === 1 ? "1 reserva de mesa confirmada" : `${ativas.length} reservas de mesa confirmadas`}, ${lugares} ${lugares === 1 ? "lugar" : "lugares"}. Pré-pedido, pagamento, transporte e cozinha ainda não fazem parte desta versão.`}
+        apoio={`${ativas.length === 1 ? "1 reserva de mesa confirmada" : `${ativas.length} reservas de mesa confirmadas`}, ${lugares} ${lugares === 1 ? "lugar" : "lugares"}. Pedidos antecipados, pagamento e transporte simulados ficam em Cozinha.`}
       />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-extrabold">Mesas</h2>

@@ -1,0 +1,1 @@
+ALTER TABLE "visit_plans" ADD COLUMN "prep_planned_start_at" timestamp with time zone;
