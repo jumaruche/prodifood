@@ -1,13 +1,13 @@
 # Incremento 4: Go, reserva inteligente
-06/12/2026, branch `incremento-4` (a partir da `incremento-3`). Autorização em [prompts/16](../prompts/16-aprovacao-incremento-3-e-inicio-do-4.md). Telas e regras aprovadas em [docs/17](17-incremento-2-refinamento.md) e [docs/09](09-prd.md). **Estado: implementado e testado na branch; sem merge, sem preview ainda.**
+06/12/2026, branch `incremento-4` (a partir da `incremento-3`). Autorização em [prompts/16](../prompts/16-aprovacao-incremento-3-e-inicio-do-4.md). Telas e regras aprovadas em [docs/17](17-incremento-2-refinamento.md) e [docs/09](09-prd.md). **Estado: implementado, testado e verificado no preview; sem merge (aguarda aprovação).**
 
 ## Entregue
 | Consumidor | Restaurante |
 |---|---|
-| Restaurante → data, grupo e horário → **Continuar: pratos e transporte** ou **Reservar só a mesa** | Painel **Cozinha e chegadas** (`/parceiro/cozinha`), em lista, com contadores por estado |
+| Restaurante → data, grupo e horário → **Incluir pratos e transporte** ou **Confirmar reserva** (só a mesa, como antes) | Painel **Cozinha e chegadas** (`/parceiro/cozinha`), em lista, com contadores por estado |
 | Pratos com preço e preparo, total, pagamento simulado (antecipado ou no restaurante), transporte (conta própria, UberX ou Comfort simulados) | Pedido com pratos, quantidades, total, estado do pagamento e pratos já pedidos no horário contra o limite da cozinha |
 | Planejamento: saída sugerida, início sugerido do preparo e chegada prevista, com o aviso de que o cálculo assume preparo em paralelo | Confirmar início do preparo, marcar pronto, registrar chegada, marcar entregue, concluir a visita |
-| Reserva confirmada com acompanhamento Aguardando → Preparando → Pronto → Entregue | Alerta quando o atraso é informado **depois** do início do preparo (o início planejado fica registrado) |
+| Botão **Confirmar a saída**; reserva confirmada com acompanhamento Aguardando → Preparando → Pronto → Entregue | Alerta quando o atraso é informado **depois** do início do preparo (o início planejado fica registrado) |
 | Atraso 0, 10, 20 ou 30 min: antes do preparo recalcula a programação; depois, avisa o restaurante | Aprovar ou recusar estorno quando o cancelamento vem depois do início do preparo |
 | Cancelamento: antes do preparo, estorno simulado automático; depois, em avaliação pelo restaurante | |
 | Avaliação de 1 a 5 depois da conclusão | |
@@ -38,7 +38,21 @@ Revisão do SQL (11 comandos: 3 tipos, 2 tabelas, chaves e índices; nada destru
 | Cancelamento depois do início | "Estorno em avaliação" → restaurante aprova → "Estorno simulado de R$ 34,00" nos dois lados |
 | Busca por IA "pouco tempo para almoçar" | Critérios de almoço e link para as mesas do almoço |
 
-Evidências em [docs/evidencias-incremento-4](evidencias-incremento-4).
+### Preview da Vercel (06/12, deployment `prodifood-c4ck7t7gb`, branch `incremento-4`, banco compartilhado)
+Acesso pelo token de desenvolvimento do próprio projeto, via um proxy local que só acrescenta o cabeçalho de autenticação (nenhum dado de produção alterado além das reservas de teste, todas sintéticas e isoladas pela sessão).
+| Passo | Resultado |
+|---|---|
+| `/api/saude` | `{"banco":"conectado"}` |
+| Aroeira, 11/12 19h30, 2 pessoas, 2 Prato do dia + 1 Risoto, pagamento antecipado simulado, UberX | Saída 19:00, início do preparo 19:05, chegada 19:30, total de alimentação R$ 140,00, transporte R$ 34,50; reserva **Confirmada** com o pedido, "Pago · simulação" e "UberX simulado" |
+| +20 min antes do preparo | Chegada 19:50, início sugerido 19:25 (horário reservado preservado) |
+| Painel da cozinha, restaurante Aroeira | Pedido listado; confirmar início do preparo → "Preparando" |
+| +30 min depois do início | Consumidor: chegada 20:00, início planejado 19:05 mantido; painel: "Atraso informado depois do início do preparo: nova chegada prevista às 20:00. O início planejado era 19:05." |
+| Pronto → chegada → entregue → concluir | Todos os estados avançam na ordem; botões somem ao concluir |
+| Avaliação 5 e recarga | "Avaliação registrada. Obrigado!" persiste depois de recarregar |
+| Reserva só da mesa (12/12) | Confirmada com estimativa de R$ 110,00, sem plano nem pedido |
+Não repetido no preview (já cobertos localmente e pelos testes de integração): cozinha cheia, cancelamento com estorno em avaliação, isolamento entre sessões. Um primeiro envio do formulário falhou com erro 500 porque o proxy local não repassava a origem correta da requisição (verificação de origem das ações do Next); corrigido no proxy, sem alteração no código da aplicação.
+
+Evidências em [docs/evidencias-incremento-4](evidencias-incremento-4) (`go-*` do build local, `prev-*` do preview).
 
 ## Limitações
 - Transporte, pagamento, atrasos e estornos são simulações. O horário de saída não acompanha o atraso informado: só a chegada e o início do preparo são recalculados.
