@@ -16,7 +16,7 @@ import { comSessao } from "@/server/sessao";
 const destaques = ["aroeira", "pitanga", "manaca"];
 
 const atalhos = [
-  { href: "/comer-fora/explorar", nome: "Reservar mesa", texto: "Escolha onde e quando.", icone: "agenda" },
+  { href: "/comer-fora/explorar", nome: "Reserva inteligente", texto: "Mesa, pratos e transporte.", icone: "agenda" },
   { href: "/comer-fora/experiencias", nome: "Experiências", texto: "Faça algo diferente.", icone: "balao" },
   { href: "/comer-fora/viagem", nome: "Estou viajando", texto: "Conheça novos sabores.", icone: "mala" },
 ] as const;

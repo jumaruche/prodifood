@@ -393,3 +393,72 @@ export const aiProposals = pgTable(
   },
   (t) => [unique("ai_proposals_chave").on(t.workspaceId, t.key)],
 );
+
+// --- Incremento 4: reserva inteligente. Somente tabelas novas; nada acima é alterado. ---
+
+export const paymentState = pgEnum("payment_state", ["on_site", "paid", "refunded", "refund_review", "refund_denied"]);
+export const prepState = pgEnum("prep_state", ["waiting", "preparing", "ready", "delivered", "cancelled"]);
+export const transportMode = pgEnum("transport_mode", ["own", "scheduled"]);
+
+// Planejamento da visita ligado a uma reserva de mesa. Reservas só de mesa não têm linha aqui.
+// Pagamento e transporte são simulados: guardam apenas estado e estimativas fictícias.
+export const visitPlans = pgTable(
+  "visit_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .unique()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    paymentState: paymentState("payment_state").notNull(),
+    transportMode: transportMode("transport_mode").notNull(),
+    transportCategory: text("transport_category"),
+    transportMinutes: integer("transport_minutes").notNull().default(0),
+    transportCostCents: integer("transport_cost_cents").notNull().default(0),
+    // O horário reservado é a chegada prevista; o atraso só a desloca, sem apagar o original.
+    delayMinutes: integer("delay_minutes").notNull().default(0),
+    delayAfterStart: boolean("delay_after_start").notNull().default(false),
+    prepState: prepState("prep_state").notNull().default("waiting"),
+    prepStartedAt: instante("prep_started_at"),
+    readyAt: instante("ready_at"),
+    deliveredAt: instante("delivered_at"),
+    arrivedAt: instante("arrived_at"),
+    completedAt: instante("completed_at"),
+    rating: integer("rating"),
+    createdAt: instante("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    check("plans_atraso", sql`${t.delayMinutes} between 0 and 60`),
+    check("plans_nota", sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+    check("plans_transporte", sql`(${t.transportMode} = 'scheduled') = (${t.transportCategory} is not null)`),
+  ],
+);
+
+// Preço e tempo de preparo são copiados do cardápio no servidor, no momento da reserva.
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    menuItemId: uuid("menu_item_id")
+      .notNull()
+      .references(() => menuItems.id),
+    name: text("name").notNull(),
+    quantity: integer("quantity").notNull(),
+    priceCents: integer("price_cents").notNull(),
+    prepMinutes: integer("prep_minutes").notNull(),
+  },
+  (t) => [
+    unique("order_items_prato_unico").on(t.reservationId, t.menuItemId),
+    index("order_items_reserva").on(t.reservationId),
+    check("order_items_quantidade", sql`${t.quantity} between 1 and 8`),
+  ],
+);

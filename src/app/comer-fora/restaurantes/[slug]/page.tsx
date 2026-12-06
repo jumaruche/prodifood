@@ -107,9 +107,14 @@ export default async function Restaurante({
             </div>
           </fieldset>
           {disponiveis.length > 0 ? (
-            <button type="submit" className={`${botaoPrincipal} mt-4 cursor-pointer`}>
-              Reservar mesa
-            </button>
+            <div className="mt-4 flex flex-col gap-3">
+              <button type="submit" name="modo" value="completo" className={`${botaoPrincipal} cursor-pointer`}>
+                Continuar: pratos e transporte
+              </button>
+              <button type="submit" className={`${botaoSecundario} cursor-pointer`}>
+                Reservar só a mesa
+              </button>
+            </div>
           ) : (
             <p role="status" className="mt-4 rounded-xl bg-atencao-fundo p-3 text-sm font-semibold text-atencao">
               Sem horário para este grupo nesta data. Escolha outra data ou quantidade.

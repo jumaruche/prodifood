@@ -4,6 +4,7 @@ import { reservations, restaurants, restaurantSlots } from "@/db/schema";
 import { sincronizar } from "./capacidade";
 import { HORAS, inicioDoHorario, janelaDeDatas, MAX_PESSOAS, ocupacaoBase } from "./horarios";
 import type { Sessao } from "./sessoes";
+import { ajustarVisitaNoCancelamento, type ErroDeVisita, FalhaDeVisita, registrarVisita, type VisitaPedida } from "./visitas";
 
 export interface PedidoDeReserva {
   restaurante: string;
@@ -11,9 +12,11 @@ export interface PedidoDeReserva {
   hora: string;
   pessoas: number;
   chave: string;
+  // Reserva inteligente: pratos, pagamento e transporte simulados. Sem isto, a reserva é só de mesa.
+  visita?: VisitaPedida;
 }
 
-export type ErroDeReserva = "dados_invalidos" | "horario_passado" | "sem_vagas";
+export type ErroDeReserva = "dados_invalidos" | "horario_passado" | "sem_vagas" | ErroDeVisita;
 export type ResultadoDeReserva = { ok: true; id: string } | { ok: false; erro: ErroDeReserva };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -119,9 +122,22 @@ export async function criarReserva(
         .onConflictDoNothing()
         .returning({ id: reservations.id });
       if (!nova) throw new ChaveRepetida(); // desfaz a ocupação desta tentativa
+      if (pedido.visita)
+        await registrarVisita(
+          tx,
+          {
+            sessao,
+            reservaId: nova.id,
+            slotId: vaga.id,
+            restaurante: { id: restaurante.id, slug: restaurante.slug, kitchenLimit: restaurante.kitchenLimit },
+          },
+          pedido.visita,
+        );
       return { ok: true, id: nova.id };
     });
   } catch (erro) {
+    // A falha da visita desfaz a reserva e a ocupação da mesa na mesma transação.
+    if (erro instanceof FalhaDeVisita) return { ok: false, erro: erro.erro };
     if (!(erro instanceof ChaveRepetida)) throw erro;
     const existente = await buscarPorChave(banco);
     if (!existente) throw erro;
@@ -160,6 +176,7 @@ export async function cancelarReserva(
       .update(restaurantSlots)
       .set({ reservedSeats: sql`${restaurantSlots.reservedSeats} - ${mudou.pessoas}` })
       .where(eq(restaurantSlots.id, mudou.slotId));
+    await ajustarVisitaNoCancelamento(tx, sessao, id);
     return "cancelada";
   });
 }

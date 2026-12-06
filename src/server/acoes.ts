@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { comBanco } from "@/db/cliente";
 import { cancelarReserva, criarReserva, ehUuid, type PedidoDeReserva } from "@/domain/reservas";
 import { buscarSessao, criarSessao } from "@/domain/sessoes";
+import { lerPratos, PAGAMENTOS, TRANSPORTES, type Pagamento, type Transporte } from "@/domain/visita";
 import { COOKIE, comSessao } from "./sessao";
 
 const texto = (dados: FormData, nome: string) => {
@@ -40,7 +41,20 @@ export async function reservar(dados: FormData) {
     pessoas: Number(texto(dados, "pessoas")),
     chave: texto(dados, "chave"),
   };
-  const resultado = await comSessao((banco, sessao) => criarReserva(banco, sessao, pedido, new Date()));
+  const completa = texto(dados, "modo") === "completo";
+  const pratos = dados.getAll("prato").filter((v): v is string => typeof v === "string");
+  const pagamento = texto(dados, "pagamento");
+  const transporte = texto(dados, "transporte");
+  if (completa) {
+    const lidos = lerPratos(pratos);
+    if (lidos && PAGAMENTOS.includes(pagamento as Pagamento) && TRANSPORTES.includes(transporte as Transporte))
+      pedido.visita = { pratos: lidos, pagamento: pagamento as Pagamento, transporte: transporte as Transporte };
+  }
+  // Pedido completo com dados fora do formato esperado não vira uma reserva só de mesa por engano.
+  const resultado =
+    completa && !pedido.visita
+      ? ({ ok: false, erro: "dados_invalidos" } as const)
+      : await comSessao((banco, sessao) => criarReserva(banco, sessao, pedido, new Date()));
   if (resultado.ok) redirect(`/comer-fora/reservas/${resultado.id}`);
   const volta = new URLSearchParams({
     restaurante: pedido.restaurante,
@@ -49,6 +63,12 @@ export async function reservar(dados: FormData) {
     pessoas: String(pedido.pessoas),
     erro: resultado.erro,
   });
+  if (completa) {
+    volta.set("modo", "completo");
+    for (const prato of pratos) volta.append("prato", prato);
+    volta.set("pagamento", pagamento);
+    volta.set("transporte", transporte);
+  }
   redirect(`/comer-fora/reservar?${volta}`);
 }
 

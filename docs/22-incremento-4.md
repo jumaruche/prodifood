@@ -1,0 +1,49 @@
+# Incremento 4: Go, reserva inteligente
+06/12/2026, branch `incremento-4` (a partir da `incremento-3`). Autorização em [prompts/16](../prompts/16-aprovacao-incremento-3-e-inicio-do-4.md). Telas e regras aprovadas em [docs/17](17-incremento-2-refinamento.md) e [docs/09](09-prd.md). **Estado: implementado e testado na branch; sem merge, sem preview ainda.**
+
+## Entregue
+| Consumidor | Restaurante |
+|---|---|
+| Restaurante → data, grupo e horário → **Continuar: pratos e transporte** ou **Reservar só a mesa** | Painel **Cozinha e chegadas** (`/parceiro/cozinha`), em lista, com contadores por estado |
+| Pratos com preço e preparo, total, pagamento simulado (antecipado ou no restaurante), transporte (conta própria, UberX ou Comfort simulados) | Pedido com pratos, quantidades, total, estado do pagamento e pratos já pedidos no horário contra o limite da cozinha |
+| Planejamento: saída sugerida, início sugerido do preparo e chegada prevista, com o aviso de que o cálculo assume preparo em paralelo | Confirmar início do preparo, marcar pronto, registrar chegada, marcar entregue, concluir a visita |
+| Reserva confirmada com acompanhamento Aguardando → Preparando → Pronto → Entregue | Alerta quando o atraso é informado **depois** do início do preparo (o início planejado fica registrado) |
+| Atraso 0, 10, 20 ou 30 min: antes do preparo recalcula a programação; depois, avisa o restaurante | Aprovar ou recusar estorno quando o cancelamento vem depois do início do preparo |
+| Cancelamento: antes do preparo, estorno simulado automático; depois, em avaliação pelo restaurante | |
+| Avaliação de 1 a 5 depois da conclusão | |
+
+Almoço: o contexto de almoço entra pelos filtros de ocasião e período e usa a mesma reserva inteligente (a frase "pouco tempo para almoçar…" na busca por IA leva a `explorar?periodo=almoco&ocasiao=almoco-rapido`). Não há página própria.
+
+## Regras implementadas
+O horário reservado é a chegada prevista e nunca é sobrescrito; chegada prevista = reservado + atraso; início sugerido = chegada − maior tempo de preparo; preço e preparo são copiados do cardápio no servidor; capacidade da cozinha por horário, em pratos (`restaurants.kitchen_limit`), protegida pela trava do horário; pedido acima da capacidade é recusado e oferece **outro horário** ou **reservar só a mesa**; reserva, pedido, planejamento e capacidade numa única transação com reversão; envio repetido com a mesma chave não duplica; tudo isolado por sessão.
+
+## Decisões técnicas
+| Decisão | Justificativa |
+|---|---|
+| Tabelas novas `visit_plans` (1 por reserva de mesa) e `order_items`; a tabela `reservations` não muda | Migration 100% aditiva; reserva só de mesa continua igual e não cria linha nova |
+| Pagamento e transporte guardam estado e estimativas fictícias; nenhum cartão, gateway, API ou localização | Regra do projeto |
+| Transporte: duração entre 12 e 35 min derivada do restaurante, custo por tabela simples; UberX e Comfort | Reproduzível; sem dependência externa |
+| O painel mostra o início **planejado** do preparo, não o relógio do clique | Reservas são de datas futuras; o relógio real confundiria |
+
+## Migration `0004` (aditiva), seguindo o protocolo da `0002`
+Revisão do SQL (11 comandos: 3 tipos, 2 tabelas, chaves e índices; nada destrutivo) → impressão digital das tabelas antigas → ensaio com `ROLLBACK` (17 tabelas durante, 15 depois) → `npm run db:migrate` → comparação: seis tabelas antigas e suas colunas idênticas, migrations de 4 para 5, tabelas de 15 para 17. `scripts/recuperacao/0004_reverter.sql` remove só o que a `0004` criou; não foi executado e exige aprovação. O código das versões anteriores continua funcionando com ou sem as tabelas novas.
+
+## Verificações (06/12)
+| Verificação | Resultado |
+|---|---|
+| Testes unitários | 115 aprovados (7 novos do cálculo do planejamento e da leitura dos pratos) |
+| Testes de integração, Neon real, arquivos em sequência | 53 de 53; 12 são da reserva inteligente: preço e preparo copiados do servidor, só mesa sem planejamento, prato indisponível ou de outra casa recusado, envio repetido, capacidade da cozinha sob concorrência, atraso antes e depois do início, cancelamento e estorno uma única vez, ordem chegada → entrega → conclusão → nota, isolamento entre sessões |
+| Navegador, build local, 12 passos da jornada | Aroeira → 10/12 19h30, 2 pessoas → 2 Prato do dia + 1 Risoto (R$ 140,00) → pagamento antecipado simulado + UberX (R$ 34,50) → saída 19:00, início do preparo 19:05, chegada 19:30 → confirmada → +20 min: chegada 19:50, início 19:25 → cozinha confirma início → +30 min: alerta no painel com chegada 20:00 → pronto, chegada, entregue, concluída → nota 5 gravada e mantida ao recarregar |
+| Cozinha cheia (24 pratos contra o limite de 20) | Mensagem com **Escolher outro horário** e **Reservar só a mesa**; este último abre a reserva normal |
+| Cancelamento depois do início | "Estorno em avaliação" → restaurante aprova → "Estorno simulado de R$ 34,00" nos dois lados |
+| Busca por IA "pouco tempo para almoçar" | Critérios de almoço e link para as mesas do almoço |
+
+Evidências em [docs/evidencias-incremento-4](evidencias-incremento-4).
+
+## Limitações
+- Transporte, pagamento, atrasos e estornos são simulações. O horário de saída não acompanha o atraso informado: só a chegada e o início do preparo são recalculados.
+- O cálculo assume preparo em paralelo e ignora a fila; não garante comida pronta na chegada.
+- Capacidade da cozinha é por horário, em pratos; não distingue estação nem prato.
+- Atraso fixo em 0, 10, 20 ou 30 minutos.
+- Sem recomendação pós-visita; painel de cozinha em lista, sem gráficos.
+- Sem teste com usuários nem em aparelho físico.
