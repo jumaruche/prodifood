@@ -7,6 +7,7 @@ import { campo, rotulo } from "../estilos";
 const itens = [
   { href: "/parceiro", nome: "Painel" },
   { href: "/parceiro/oportunidades", nome: "Oportunidades" },
+  { href: "/parceiro/propostas", nome: "Propostas" },
   { href: "/parceiro/experiencias", nome: "Experiências" },
   { href: "/parceiro/reservas", nome: "Reservas" },
   { href: "/parceiro/cozinha", nome: "Cozinha" },
@@ -22,7 +23,7 @@ export function NavegacaoDoParceiro() {
           i.href === "/parceiro"
             ? rota === i.href
             : rota.startsWith(i.href) ||
-              (i.href === "/parceiro/oportunidades" && /\/parceiro\/(produtores|proposta)/.test(rota));
+              (i.href === "/parceiro/oportunidades" && /\/parceiro\/(produtores|proposta)(\/|$)/.test(rota));
         return (
           <Link
             key={i.href}

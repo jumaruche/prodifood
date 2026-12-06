@@ -25,6 +25,8 @@ import {
 import { ehData, inicioDoHorario, MAX_PESSOAS, type RegistroDeHorario } from "./horarios";
 import { disponibilidadeNaJanela, janelaPorInicio, limitesDaJanela, sobrepoe, type Janela } from "./janelas";
 import type { Produtor } from "./produtores";
+import { notificarInteressesAtendidos } from "./notificacoes";
+import { produtorVisivel } from "./produtorDaSessao";
 import { ehUuid, horariosDoDia } from "./reservas";
 import type { Sessao } from "./sessoes";
 import type { EntradaSimulacao } from "./simulador";
@@ -436,7 +438,7 @@ export async function publicarExperiencia(
     return { ok: false, erro: "dados_invalidos" };
   await sincronizar(banco, sessao, agora);
   try {
-    return await banco.transaction(async (tx): Promise<ResultadoDePublicacao> => {
+    const publicada = await banco.transaction(async (tx): Promise<ResultadoDePublicacao> => {
       // Uma publicação por vez em cada sessão: duas não podem usar as mesmas vagas.
       await bloquearSessao(tx, sessao);
       const [repetida] = await tx
@@ -446,7 +448,10 @@ export async function publicarExperiencia(
       if (repetida) return { ok: true, id: repetida.id };
 
       const [r] = await tx.select().from(restaurants).where(eq(restaurants.slug, pedido.restaurante));
-      const [p] = await tx.select().from(producers).where(eq(producers.slug, pedido.produtor));
+      const [p] = await tx
+        .select()
+        .from(producers)
+        .where(and(eq(producers.slug, pedido.produtor), produtorVisivel(sessao)));
       if (!r || !p) return { ok: false, erro: "dados_invalidos" };
 
       const { disponibilidade, produtoresOcupados } = ocupacaoDaJanela(
@@ -512,6 +517,9 @@ export async function publicarExperiencia(
       });
       return { ok: true, id: nova!.id };
     });
+    // Interesses desta sessão que a nova experiência atende viram notificação (sem duplicatas); falha aqui não desfaz a publicação.
+    if (publicada.ok) await notificarInteressesAtendidos(banco, sessao, publicada.id, agora).catch(() => 0);
+    return publicada;
   } catch (erro) {
     if (!(erro instanceof SemEspaco)) throw erro;
     return {

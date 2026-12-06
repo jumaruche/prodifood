@@ -48,6 +48,14 @@ describe("validação semântica da proposta da IA", () => {
     }
   });
 
+  it("agrupa o que está incluso por responsável e recusa o que passaria do limite de publicação", () => {
+    const v = validarProposta(boa(), entrada);
+    expect(v.ok && v.proposta.incluso).toBe("Ateliê Demo Barro: Condução e materiais de cerâmica. Cantina Demo Pitanga: Café e quitutes servidos à mesa.");
+    const longo = boa();
+    longo.composicao = Array.from({ length: 6 }, (_, i) => ({ item: "Condução da turma e acompanhamento ao grupo durante toda a oficina, com apoio individual a cada pessoa e orientação de cuidados".slice(0, 118), responsavel: i % 2 ? ("casa" as const) : ("produtor" as const) }));
+    expect(validarProposta(longo, entrada)).toEqual({ ok: false, motivo: "incluso" });
+  });
+
   it("recusa número que o sistema não forneceu", () => {
     const s = boa();
     s.porQueFazSentido = "Com 45 interesses em Pinheiros, a oportunidade é clara.";

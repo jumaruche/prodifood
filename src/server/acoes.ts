@@ -14,7 +14,8 @@ const texto = (dados: FormData, nome: string) => {
 };
 
 export async function entrar(dados: FormData) {
-  const destino = texto(dados, "destino") === "/parceiro" ? "/parceiro" : "/comer-fora";
+  const pedido = texto(dados, "destino");
+  const destino = pedido === "/parceiro" ? "/parceiro" : pedido === "/produtor" ? "/produtor" : "/comer-fora";
   const potes = await cookies();
   const atual = potes.get(COOKIE)?.value;
   const nova = await comBanco(async (banco) => {

@@ -11,6 +11,7 @@ import { OCASIOES } from "@/domain/filtros";
 import { reais } from "@/domain/formatos";
 import { janelaDeDatas } from "@/domain/horarios";
 import { destaquesDoInicio, fotoDoRestaurante, imagemDaOcasiao, imagemDoAcervo } from "@/domain/imagens";
+import { contarNaoLidas } from "@/domain/notificacoes";
 import { comSessao } from "@/server/sessao";
 
 const destaques = ["aroeira", "pitanga", "manaca"];
@@ -19,12 +20,14 @@ const atalhos = [
   { href: "/comer-fora/explorar", nome: "Reserva inteligente", texto: "Mesa, pratos e transporte.", icone: "agenda" },
   { href: "/comer-fora/experiencias", nome: "Experiências", texto: "Faça algo diferente.", icone: "balao" },
   { href: "/comer-fora/viagem", nome: "Estou viajando", texto: "Conheça novos sabores.", icone: "mala" },
+  { href: "/comer-fora/radar", nome: "Radar", texto: "Avisos por perto (simulado).", icone: "pino" },
 ] as const;
 
 export default async function InicioDoConsumidor() {
   const agora = new Date();
   const data = janelaDeDatas(agora)[0]!;
-  const { catalogo, experiencias } = await comSessao(async (banco, sessao) => ({
+  const { catalogo, experiencias, naoLidas } = await comSessao(async (banco, sessao) => ({
+    naoLidas: await contarNaoLidas(banco, sessao, "consumidor"),
     catalogo: await catalogoDoDia(banco, sessao, data, agora),
     experiencias: (await listarExperiencias(banco, sessao, agora)).filter((e) => noCatalogo(e, agora)),
   }));
@@ -42,11 +45,25 @@ export default async function InicioDoConsumidor() {
           <Link href="/" aria-label="Trocar de perfil" className="text-destaque">
             <Marca className="text-2xl" />
           </Link>
-          <span className="flex items-center gap-1 text-sm font-semibold text-secundario">
-            <span className="text-destaque">
-              <Icone nome="pino" tamanho={18} />
+          <span className="flex items-center gap-3">
+            <span className="flex items-center gap-1 text-sm font-semibold text-secundario">
+              <span className="text-destaque">
+                <Icone nome="pino" tamanho={18} />
+              </span>
+              São Paulo
             </span>
-            São Paulo
+            <Link
+              href="/comer-fora/notificacoes"
+              aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} nova(s)` : "Notificações"}
+              className="relative flex size-11 items-center justify-center text-destaque"
+            >
+              <Icone nome="sino" />
+              {naoLidas > 0 && (
+                <span className="absolute right-1 top-1 flex min-w-5 items-center justify-center rounded-full bg-destaque px-1 text-[0.6875rem] font-bold text-white">
+                  {naoLidas}
+                </span>
+              )}
+            </Link>
           </span>
         </div>
         <div className="mt-3">
@@ -63,7 +80,7 @@ export default async function InicioDoConsumidor() {
         </Link>
       </div>
 
-      <nav aria-label="Atalhos" className="grid grid-cols-3 gap-3 px-5 pt-4">
+      <nav aria-label="Atalhos" className="grid grid-cols-2 gap-3 px-5 pt-4 sm:grid-cols-4">
         {atalhos.map((a) => (
           <Link key={a.nome} href={a.href} className="flex flex-col gap-1.5 rounded-2xl border border-linha bg-fundo p-3">
             <span className="flex size-10 items-center justify-center rounded-full bg-rosa text-destaque">

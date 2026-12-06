@@ -97,7 +97,7 @@ export async function garantirCatalogo(banco: Banco, sessao: Sessao, agora: Date
       gravadas,
       registros,
       await tx.select().from(restaurants),
-      await tx.select().from(producers),
+      await tx.select().from(producers).where(isNull(producers.workspaceId)),
       agora,
     );
     for (const { modelo: m, ...p } of planos) {

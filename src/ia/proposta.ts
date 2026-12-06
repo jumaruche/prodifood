@@ -116,7 +116,15 @@ export function validarProposta(s: SaidaDeProposta, entrada: EntradaDaProposta):
   if (s.composicao.some((c) => PALAVRA_DE_MATERIAL.test(c.item) && c.responsavel !== dono))
     return { ok: false, motivo: "materiais_responsavel" };
 
-  const incluso = s.composicao.map((c) => `${c.responsavel === "produtor" ? entrada.produtor.nome : entrada.casa.nome}: ${c.item}`).join(". ");
+  // Agrupa por responsável (o nome aparece uma vez) e respeita o limite de 300 caracteres da publicação:
+  // um texto que depois seria bloqueado na revalidação é recusado aqui e cai no texto por regras.
+  const itensDe = (r: "produtor" | "casa") => s.composicao.filter((c) => c.responsavel === r).map((c) => c.item.trim().replace(/[.s]+$/, ""));
+  const incluso = (["produtor", "casa"] as const)
+    .map((r) => [r === "produtor" ? entrada.produtor.nome : entrada.casa.nome, itensDe(r)] as const)
+    .filter(([, itens]) => itens.length > 0)
+    .map(([nome, itens]) => `${nome}: ${itens.join("; ")}`)
+    .join(". ");
+  if (!tamanho(`${incluso}.`, 3, 300)) return { ok: false, motivo: "incluso" };
   return {
     ok: true,
     proposta: {

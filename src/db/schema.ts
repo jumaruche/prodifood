@@ -13,6 +13,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -144,21 +145,33 @@ export const reservations = pgTable(
 // --- Incremento 2: Descobrir e Crescer. Somente tabelas novas; nada acima é alterado. ---
 
 // Produtores e demanda de base: sintéticos, somente leitura e compartilhados entre sessões.
-export const producers = pgTable("producers", {
-  id: uuid("id").primaryKey(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
-  activities: text("activities").array().notNull(),
-  regions: text("regions").array().notNull(),
-  weekdays: integer("weekdays").array().notNull(),
-  periods: text("periods").array().notNull(),
-  capacityMax: integer("capacity_max").notNull(),
-  suppliesMaterials: boolean("supplies_materials").notNull(),
-  materialCostCents: integer("material_cost_cents").notNull(),
-  feeCents: integer("fee_cents").notNull(),
-  photo: text("photo"),
-  synthetic: boolean("synthetic").notNull().default(true),
-});
+export const producers = pgTable(
+  "producers",
+  {
+    id: uuid("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    activities: text("activities").array().notNull(),
+    regions: text("regions").array().notNull(),
+    weekdays: integer("weekdays").array().notNull(),
+    periods: text("periods").array().notNull(),
+    capacityMax: integer("capacity_max").notNull(),
+    suppliesMaterials: boolean("supplies_materials").notNull(),
+    materialCostCents: integer("material_cost_cents").notNull(),
+    feeCents: integer("fee_cents").notNull(),
+    photo: text("photo"),
+    synthetic: boolean("synthetic").notNull().default(true),
+    // Incremento 5: produtor cadastrado na sessão. Nulo = base sintética global, somente leitura.
+    workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+    description: text("description"),
+    capacityMin: integer("capacity_min"),
+    durationMin: integer("duration_min"),
+    infrastructure: text("infrastructure").array().notNull().default(sql`'{}'::text[]`),
+    acceptsProposals: boolean("accepts_proposals").notNull().default(true),
+    updatedAt: instante("updated_at"),
+  },
+  (t) => [uniqueIndex("producers_um_por_sessao").on(t.workspaceId).where(sql`${t.workspaceId} is not null`)],
+);
 
 // Interesses fictícios de outras pessoas. Não entram em consumers.
 export const demandSignals = pgTable(
@@ -465,3 +478,141 @@ export const orderItems = pgTable(
     check("order_items_quantidade", sql`${t.quantity} between 1 and 8`),
   ],
 );
+
+// --- Incremento 5: orquestração e engajamento. Somente tabelas novas (e colunas opcionais em producers). ---
+
+export const ESTADOS_DE_CONVITE = [
+  "enviado",
+  "visto",
+  "interessado",
+  "recusado",
+  "ajuste_solicitado",
+  "expirado",
+  "substituido",
+] as const;
+export const ESTADOS_DE_PROPOSTA = [
+  "aguardando_restaurante",
+  "reaprovacao_do_produtor",
+  "aguardando_produtor",
+  "publicada",
+  "recusada_pelo_restaurante",
+  "recusada_pelo_produtor",
+  "bloqueada",
+  "expirada",
+] as const;
+
+// Convite do sistema a um produtor para uma oportunidade (restaurante, atividade, data e janela).
+export const producerInvitations = pgTable(
+  "producer_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    opportunityKey: text("opportunity_key").notNull(),
+    restaurantId: uuid("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id),
+    producerId: uuid("producer_id")
+      .notNull()
+      .references(() => producers.id),
+    rank: integer("rank").notNull(),
+    terms: jsonb("terms").notNull(),
+    explanation: jsonb("explanation").notNull(),
+    status: text("status").notNull(),
+    response: jsonb("response"),
+    createdAt: instante("created_at").notNull().defaultNow(),
+    viewedAt: instante("viewed_at"),
+    respondedAt: instante("responded_at"),
+    expiresAt: instante("expires_at").notNull(),
+  },
+  (t) => [
+    unique("convites_sem_repeticao").on(t.workspaceId, t.opportunityKey, t.producerId),
+    uniqueIndex("convite_ativo_por_oportunidade")
+      .on(t.workspaceId, t.opportunityKey)
+      .where(sql`${t.status} in ('enviado','visto','interessado','ajuste_solicitado')`),
+    index("convites_do_produtor").on(t.workspaceId, t.producerId),
+    check("convites_estado", sql`${t.status} in ('enviado','visto','interessado','recusado','ajuste_solicitado','expirado','substituido')`),
+  ],
+);
+
+// Proposta ao restaurante, criada só depois do interesse de um produtor. Valores e datas vêm do sistema.
+export const experienceProposals = pgTable(
+  "experience_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    invitationId: uuid("invitation_id")
+      .notNull()
+      .references(() => producerInvitations.id),
+    opportunityKey: text("opportunity_key").notNull(),
+    restaurantId: uuid("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id),
+    producerId: uuid("producer_id")
+      .notNull()
+      .references(() => producers.id),
+    terms: jsonb("terms").notNull(),
+    termsVersion: integer("terms_version").notNull().default(1),
+    financial: jsonb("financial").notNull(),
+    content: jsonb("content").notNull(),
+    aiProposalId: uuid("ai_proposal_id").references(() => aiProposals.id, { onDelete: "set null" }),
+    status: text("status").notNull(),
+    blockReason: text("block_reason"),
+    experienceId: uuid("experience_id")
+      .references(() => experiences.id)
+      .unique(),
+    createdAt: instante("created_at").notNull().defaultNow(),
+    updatedAt: instante("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("propostas_um_convite").on(t.workspaceId, t.invitationId),
+    uniqueIndex("proposta_viva_por_oportunidade")
+      .on(t.workspaceId, t.opportunityKey)
+      .where(sql`${t.status} not in ('recusada_pelo_restaurante','recusada_pelo_produtor','expirada')`),
+    index("propostas_do_restaurante").on(t.workspaceId, t.restaurantId),
+    check("propostas_versao", sql`${t.termsVersion} >= 1`),
+    check(
+      "propostas_estado",
+      sql`${t.status} in ('aguardando_restaurante','reaprovacao_do_produtor','aguardando_produtor','publicada','recusada_pelo_restaurante','recusada_pelo_produtor','bloqueada','expirada')`,
+    ),
+  ],
+);
+
+// Central de notificações dentro do app. A chave de deduplicação impede repetir o mesmo aviso.
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    audience: text("audience").notNull(),
+    kind: text("kind").notNull(),
+    dedupKey: text("dedup_key").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    link: text("link").notNull(),
+    payload: jsonb("payload").notNull().default(sql`'{}'::jsonb`),
+    createdAt: instante("created_at").notNull().defaultNow(),
+    readAt: instante("read_at"),
+  },
+  (t) => [
+    unique("notificacoes_sem_repeticao").on(t.workspaceId, t.dedupKey),
+    index("notificacoes_nao_lidas").on(t.workspaceId, t.audience).where(sql`${t.readAt} is null`),
+    check("notificacoes_publico", sql`${t.audience} in ('consumidor','restaurante','produtor')`),
+  ],
+);
+
+// Ajustes do Radar Comer Fora (simulado): ligado/desligado, região e hora simuladas.
+export const radarSettings = pgTable("radar_settings", {
+  workspaceId: uuid("workspace_id")
+    .primaryKey()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+  region: text("region"),
+  simulatedAt: instante("simulated_at"),
+  updatedAt: instante("updated_at").notNull().defaultNow(),
+});

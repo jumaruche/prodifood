@@ -100,8 +100,8 @@ export function verificarPublicacao(
     },
     {
       codigo: "minimo",
-      ok: s !== null && minimoAceito(s, capacidade, p.minimo),
-      texto: "Mínimo para confirmar entre o mínimo econômico e a capacidade",
+      ok: s !== null && minimoAceito(s, capacidade, p.minimo) && p.minimo >= (c.produtor.capacityMin ?? 0),
+      texto: "Mínimo para confirmar entre o mínimo econômico (e o do produtor) e a capacidade",
     },
     {
       codigo: "prazo",
