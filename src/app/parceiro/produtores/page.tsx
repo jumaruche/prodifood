@@ -17,7 +17,7 @@ const selos: Record<SituacaoDoProdutor, [string, string]> = {
   ressalva: ["Compatível com ressalva", "bg-atencao-fundo text-atencao"],
   rejeitado: ["Rejeitado", "bg-rosa text-destaque-escuro"],
 };
-const motivos = { regiao: "região", disponibilidade: "disponibilidade", capacidade: "capacidade", contribuicao: "contribuição" };
+const motivos = { regiao: "região", disponibilidade: "disponibilidade", capacidade: "capacidade", contribuicao: "contribuição", indisponivel: "indisponível" };
 
 export default async function Produtores({ searchParams }: { searchParams: Promise<Parametros> }) {
   const q = await searchParams;

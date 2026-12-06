@@ -5,6 +5,7 @@ import { experienceBookings, experiences, producers, restaurants, restaurantSlot
 import { agregarDemanda } from "./demanda";
 import { listarExperiencias, ocupacaoDaJanela } from "./experiencias";
 import { sinaisDaDemanda } from "./interesses";
+import { produtorVisivel } from "./produtorDaSessao";
 import type { Janela } from "./janelas";
 import { emCartazDa, montarOportunidade, type Oportunidade } from "./propostas";
 import type { Sessao } from "./sessoes";
@@ -30,7 +31,7 @@ export async function carregarPainel(banco: Banco, sessao: Sessao, casa: string 
   const restaurante =
     todosRestaurantes.find((r) => r.slug === casa) ?? todosRestaurantes.find((r) => r.slug === CASA_PADRAO)!;
   const sinais = await sinaisDaDemanda(banco, sessao, agora);
-  const produtores = await banco.select().from(producers);
+  const produtores = await banco.select().from(producers).where(produtorVisivel(sessao));
   const registros = await banco
     .select()
     .from(restaurantSlots)

@@ -19,6 +19,12 @@ const acessos: { destino: string; icone: NomeIcone; titulo: string; texto: strin
     titulo: "Sou restaurante",
     texto: "Quero ver demanda, publicar experiências e acompanhar reservas.",
   },
+  {
+    destino: "/produtor",
+    icone: "grupo",
+    titulo: "Sou produtor de experiências",
+    texto: "Quero receber propostas de restaurantes e confirmar eventos.",
+  },
 ];
 
 const rotuloBanco = {
@@ -73,7 +79,7 @@ export default async function Inicio() {
         ))}
         <p className="text-center text-xs text-secundario">
           Ao entrar, criamos uma sessão demonstrativa anônima neste navegador, válida por 7 dias. Os
-          dois perfis compartilham dados somente nela.
+          três perfis compartilham dados somente nela.
         </p>
         <p role="status" className={`text-center text-xs font-semibold ${banco.cor}`}>
           {banco.texto}

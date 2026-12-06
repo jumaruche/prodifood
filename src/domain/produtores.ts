@@ -16,6 +16,13 @@ export interface Produtor {
   materialCostCents: number;
   feeCents: number;
   photo: string | null;
+  // Incremento 5: campos do produtor cadastrado na sessão (opcionais na base sintética).
+  workspaceId?: string | null;
+  description?: string | null;
+  capacityMin?: number | null;
+  durationMin?: number | null;
+  infrastructure?: string[];
+  acceptsProposals?: boolean;
 }
 
 export interface PedidoDeProdutor {
@@ -29,7 +36,7 @@ export interface PedidoDeProdutor {
 }
 
 export type SituacaoDoProdutor = "compativel" | "ressalva" | "rejeitado";
-export type MotivoDeRejeicao = "regiao" | "disponibilidade" | "capacidade" | "contribuicao";
+export type MotivoDeRejeicao = "regiao" | "disponibilidade" | "capacidade" | "contribuicao" | "indisponivel";
 
 export interface AvaliacaoDoProdutor {
   produtor: Produtor;
@@ -60,9 +67,11 @@ export function avaliarProdutor(p: Produtor, pedido: PedidoDeProdutor): Avaliaca
   const contribui = minimo !== null;
   const comporta = minimo !== null && minimo <= p.capacityMax;
   const quando = `${DIAS_DA_SEMANA[pedido.diaSemana]}, ${PERIODOS[pedido.periodo].toLowerCase()}`;
+  const recebe = p.acceptsProposals !== false;
 
   const regras = [
     { ok: true, texto: `Atividade: ${pedido.atividade.toLowerCase()}` },
+    { ok: recebe, texto: recebe ? "Recebendo propostas" : "Não está recebendo propostas no momento" },
     { ok: regiao, texto: regiao ? `Atende ${pedido.regiao}` : `Atende somente ${p.regions.join(", ")}` },
     {
       ok: agenda,
@@ -88,7 +97,9 @@ export function avaliarProdutor(p: Produtor, pedido: PedidoDeProdutor): Avaliaca
     },
   ];
 
-  const motivo: MotivoDeRejeicao | null = !regiao
+  const motivo: MotivoDeRejeicao | null = !recebe
+    ? "indisponivel"
+    : !regiao
     ? "regiao"
     : !agenda
       ? "disponibilidade"

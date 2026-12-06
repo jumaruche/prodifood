@@ -43,6 +43,13 @@
       "when": 1796578721034,
       "tag": "0005_preparo_planejamento_vigente",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796584379995,
+      "tag": "0006_orquestracao_engajamento",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ import {
   simularReserva,
 } from "@/domain/experiencias";
 import { registrarInteresse } from "@/domain/interesses";
+import { identificarOportunidades } from "@/domain/orquestracao";
 import { ehUuid } from "@/domain/reservas";
 import { comSessao } from "./sessao";
 
@@ -33,7 +34,12 @@ export async function enviarInteresse(dados: FormData) {
     pessoas: numero(dados, "pessoas"),
     confirmado: texto(dados, "confirmado") === "sim",
   };
-  const r = await comSessao((banco, sessao) => registrarInteresse(banco, sessao, pedido, new Date()));
+  const r = await comSessao(async (banco, sessao) => {
+    const registrado = await registrarInteresse(banco, sessao, pedido, new Date());
+    // Interesse novo é um evento: o sistema procura oportunidade, restaurante ocioso e produtor compatível.
+    if (registrado.ok) await identificarOportunidades(banco, sessao, new Date()).catch(() => null);
+    return registrado;
+  });
   if (r.ok) redirect(`/comer-fora/interesses?aviso=${r.repetido ? "repetido" : "registrado"}`);
   const volta = new URLSearchParams({
     atividade: pedido.atividade,
