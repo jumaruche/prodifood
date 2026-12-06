@@ -283,8 +283,8 @@ export function gerarPropostaPorModelo(
       ? `Condução e materiais por ${produtor.name}. Alimentação servida pela casa.`
       : `Condução por ${produtor.name}. Materiais e alimentação por conta da casa.`,
     justificativa:
-      `${demanda.interesses} interesses em ${restaurante.neighborhood} (${demanda.potencial} participantes potenciais); ` +
-      `${sugestao.interessesNaJanela} pedem ${dia}, ${periodo}. A janela costuma ter ${sugestao.ocupacao}% de ocupação. ` +
+      `${demanda.interesses} ${demanda.interesses === 1 ? "interesse" : "interesses"} em ${restaurante.neighborhood} (${demanda.potencial} ${demanda.potencial === 1 ? "participante potencial" : "participantes potenciais"}); ` +
+      `${sugestao.interessesNaJanela} ${sugestao.interessesNaJanela === 1 ? "pede" : "pedem"} ${dia}, ${periodo}. A janela costuma ter ${sugestao.ocupacao}% de ocupação. ` +
       (produtor.suppliesMaterials ? "O produtor fornece os materiais." : "A casa precisa providenciar os materiais."),
     limitacoes: [
       "Base de demanda e ocupação sintéticas.",

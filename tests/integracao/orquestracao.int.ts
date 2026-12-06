@@ -239,6 +239,17 @@ describe("decisão do restaurante e publicação", () => {
     expect(avisos).toHaveLength(1);
     expect(avisos[0]!.link).toBe(`/comer-fora/experiencias/${experiencias[0]!.ref}`);
   });
+  it("dois interesses compatíveis do mesmo consumidor geram um único aviso para a experiência", async () => {
+    const c = await atePropostaAprovada();
+    // Segundo interesse parecido (mesma atividade e região, outro dia próximo) antes da publicação.
+    const outro = await registrarInteresse(banco, c.sessao, { ...interesse, pessoas: interesse.pessoas + 1 }, agora);
+    expect(outro.ok).toBe(true);
+    expect((await decidirProposta(banco, c.sessao, c.propostaId, { acao: "aprovar" }, agora)).ok).toBe(true);
+    const [p] = await propostasDe(c.sessao);
+    expect((await confirmarDefinitivo(banco, c.sessao, c.propostaId, { versaoVista: p!.termsVersion, como: "produtor" }, agora)).ok).toBe(true);
+    const avisos = (await listarNotificacoes(banco, c.sessao, "consumidor")).filter((n) => n.title === "Seu interesse virou realidade!");
+    expect(avisos).toHaveLength(1);
+  });
   it("não publica sem a aprovação do restaurante", async () => {
     const c = await atePropostaAprovada();
     const r = await confirmarDefinitivo(banco, c.sessao, c.propostaId, { versaoVista: 1, como: "produtor" }, agora);
@@ -417,9 +428,13 @@ describe("Radar Comer Fora (simulado)", () => {
     await salvarRadar(banco, sessao, { ligado: true, regiao: "Pinheiros", hora: "12:15" }, agora);
     await rodarRadar(banco, sessao, agora);
     const antes = (await listarNotificacoes(banco, sessao, "consumidor")).length;
-    const leitura = await rodarRadar(banco, sessao, agora, { leitura: true });
+    const primeira = await rodarRadar(banco, sessao, agora);
+    const novas = primeira.estado === "ok" ? primeira.avisos.filter((x) => x.situacao === "enviada").map((x) => x.modalidade) : [];
+    const leitura = await rodarRadar(banco, sessao, agora, { leitura: true, novas });
     expect((await listarNotificacoes(banco, sessao, "consumidor")).length).toBe(antes);
-    if (leitura.estado === "ok") expect(leitura.avisos.every((x) => x.situacao === "enviada")).toBe(true);
+    // Nada novo foi enviado na segunda rodada: sem `novas`, tudo aparece como já avisado.
+    expect(novas).toHaveLength(0);
+    if (leitura.estado === "ok") expect(leitura.avisos.every((x) => x.situacao === "ja_enviada")).toBe(true);
   });
 });
 

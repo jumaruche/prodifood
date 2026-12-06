@@ -127,6 +127,7 @@ export async function notificarInteressesAtendidos(banco: Banco, sessao: Sessao,
     livres: e.x.capacity - e.x.baseParticipants - e.x.bookedSeats,
     inicio: e.x.startsAt,
   };
+  // Um aviso por experiência: vários interesses parecidos do mesmo consumidor não geram avisos repetidos.
   let criadas = 0;
   for (const i of meus) {
     const casa = interesseAtendido(
@@ -138,14 +139,15 @@ export async function notificarInteressesAtendidos(banco: Banco, sessao: Sessao,
     const ok = await criarNotificacao(banco, sessao, {
       publico: "consumidor",
       tipo: "interesse_atendido",
-      chave: `interesse:${i.id}:${experienciaId}`,
+      chave: `experiencia:${experienciaId}`,
       titulo: "Seu interesse virou realidade!",
-      texto: `${e.x.title} está disponível em ${e.bairro}, dentro do orçamento que você informou: ${diaDaData(dataLocal(e.x.startsAt))}, com ${alvo.livres} vagas livres.`,
+      texto: `${e.x.title} está disponível em ${e.bairro}, dentro do orçamento que você informou: ${diaDaData(dataLocal(e.x.startsAt))}, com ${alvo.livres} ${alvo.livres === 1 ? "vaga livre" : "vagas livres"}.`,
       link: `/comer-fora/experiencias/${experienciaId}`,
       dados: { interesseId: i.id, experienciaId },
       agora,
     });
     if (ok) criadas += 1;
+    break;
   }
   return criadas;
 }

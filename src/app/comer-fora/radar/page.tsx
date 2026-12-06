@@ -4,7 +4,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal, botaoSecundario, campo, rotulo } from "@/components/estilos";
 import { BAIRROS } from "@/domain/filtros";
 import { diaDaData } from "@/domain/formatos";
-import { HORAS_SIMULADAS, lerRadar, MAX_AVISOS_POR_DIA, RAIO_EM_KM, rodarRadar, diaSimulado } from "@/domain/radar";
+import { HORAS_SIMULADAS, lerRadar, MAX_AVISOS_POR_DIA, NOMES_DAS_MODALIDADES, RAIO_EM_KM, rodarRadar, diaSimulado } from "@/domain/radar";
 import { ajustarRadar, simularChegada } from "@/server/acoes-orquestracao";
 import { comSessao } from "@/server/sessao";
 
@@ -14,13 +14,13 @@ const SITUACOES = {
   limite_diario: ["Fora do limite do dia", "bg-atencao-fundo text-atencao"],
 } as const;
 
-export default async function Radar({ searchParams }: { searchParams: Promise<{ resultado?: string; erro?: string }> }) {
-  const { resultado, erro } = await searchParams;
+export default async function Radar({ searchParams }: { searchParams: Promise<{ resultado?: string; novas?: string; erro?: string }> }) {
+  const { resultado, novas, erro } = await searchParams;
   const agora = new Date();
   const { cfg, rodada } = await comSessao(async (banco, sessao) => {
     const cfg = await lerRadar(banco, sessao);
     // A simulação já rodou na ação; aqui só se descreve o que ela enviou (modo leitura, sem criar avisos).
-    return { cfg, rodada: resultado ? await rodarRadar(banco, sessao, agora, { leitura: true }) : null };
+    return { cfg, rodada: resultado ? await rodarRadar(banco, sessao, agora, { leitura: true, novas: (novas ?? "").split(",").filter((m) => m in NOMES_DAS_MODALIDADES) }) : null };
   });
   return (
     <>

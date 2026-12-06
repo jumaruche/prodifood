@@ -120,7 +120,7 @@ export function CartaoDeOportunidade({
         </div>
         <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${cor}`}>{rotulo}</span>
         <p className="text-sm">
-          Os {o.demanda.interesses} interesses em {o.demanda.atividade} continuam no radar. Nenhum outro horário ocioso
+          {o.demanda.interesses === 1 ? "O interesse" : `Os ${o.demanda.interesses} interesses`} em {o.demanda.atividade} {o.demanda.interesses === 1 ? "continua" : "continuam"} no radar. Nenhum outro horário ocioso
           tem interesse ainda sem oferta.
         </p>
         <Link

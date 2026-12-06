@@ -34,8 +34,8 @@ Arquivo `drizzle/0006_orquestracao_engajamento.sql`. Somente aditiva: colunas no
 
 ## 4. Testes
 
-- Unitários (`npm test`): 149 passando, incluindo `tests/orquestracao.test.ts` (validação do perfil, remuneração, o que exige reaprovação do produtor, "interesse atendido", distância do Radar).
-- Integração (`npm run test:integracao`), `tests/integracao/orquestracao.int.ts`, 23 casos contra o banco real, cada um com sessão própria removida ao final: unicidade e concorrência de convites (5 execuções paralelas, nenhuma duplicata), resposta duplicada/paralela gera uma só proposta, recusa não reconvida o mesmo produtor, expiração em 48 h simuladas, ajuste do produtor, fluxo completo até publicar uma única vez (idempotente), publicação bloqueada quando o produtor já está ocupado, reaprovação por mudança de mínimo e versão antiga recusada, ajustes inviáveis recusados, isolamento entre sessões, exclusão em cascata da sessão, dedup de notificações, limite do Radar inclusive com execuções paralelas.
+- Unitários (`npm test`): 153 passando (9 arquivos), incluindo `tests/orquestracao.test.ts` (validação do perfil, remuneração, o que exige reaprovação do produtor, "interesse atendido", distância do Radar).
+- Integração (`npm run test:integracao`), `tests/integracao/orquestracao.int.ts`, 26 casos contra o banco real (80 no total nos 6 arquivos de integração), cada um com sessão própria removida ao final: unicidade e concorrência de convites (5 execuções paralelas, nenhuma duplicata), resposta duplicada/paralela gera uma só proposta, recusa não reconvida o mesmo produtor, expiração em 48 h simuladas, ajuste do produtor, fluxo completo até publicar uma única vez (idempotente), publicação bloqueada quando o produtor já está ocupado, reaprovação por mudança de mínimo e versão antiga recusada, ajustes inviáveis recusados, isolamento entre sessões, exclusão em cascata da sessão, dedup de notificações, limite do Radar inclusive com execuções paralelas, um único aviso por experiência mesmo com dois interesses compatíveis. As suítes foram executadas em sequência (typecheck, lint, unitários, integração), todas verdes.
 
 ## 5. Jornada de demonstração (sessão nova)
 
@@ -59,4 +59,31 @@ Produtor da base sintética: na caixa do restaurante, "Simular resposta do produ
 - Os convites usam relógio real; a "validade de 48 h" é avaliada com a data do servidor.
 - O Radar usa distância estimada entre bairros (coordenadas fixas), não localização real.
 - A IA só é chamada depois do interesse do produtor e sob os limites existentes (kill switch, limite por sessão, teto de gasto, fallback por regras).
-- Ainda por fazer nesta branch: validação em preview da Vercel com chamada real de IA, capturas de tela de evidência e atualização do README/status do PRD após o merge aprovado.
+- O link de preview da Vercel (`prodifood-git-incremento-5-portfolio-c07a.vercel.app`) está protegido por SSO e a CLI/OIDC disponível nesta máquina não tem acesso ao time do projeto; a validação ponta a ponta foi feita em build de produção local (`next build` + `next start`) apontando para o mesmo banco e com chamadas reais de IA. A proteção não foi desligada nem contornada.
+- O texto da IA mostra a data em formato ISO em alguns casos (ex.: `2026-12-16`); é cosmético e não afeta valores.
+- Depois de o restaurante mudar um termo que exige nova aprovação, o texto volta ao modelo por regras até alguém pedir a IA de novo (decisão de custo).
+
+## 7. Validação ponta a ponta e problemas encontrados
+
+Sessões novas, build de produção local, IA real (Haiku 5.5, `proposta@v2`).
+
+- **Produtor cadastrado de verdade participa do matching:** perfil salvo dispara a identificação sozinho; convites apareceram em Oportunidades sem usar nenhum botão. Interesse novo do consumidor também dispara (convites para outros restaurantes).
+- **Respostas do produtor:** recusa (convite encerrado, restaurante reavalia), pedido de ajuste (restaurante vê o pedido; aceitar devolve o convite ao produtor com termos novos, cachê R$ 520 e mínimo recalculado para 11; remuneração R$ 762 a R$ 784 conferida: 520 + 22 x 11 e 520 + 22 x 12), expiração (validade vencida em uma linha de teste da própria sessão: convite vira Expirado, sem botões, e o restaurante convida o próximo produtor), interesse (proposta nasce só aqui), mudança de mínimo pelo restaurante (volta ao produtor, que vê os novos termos 670 a 714), confirmação definitiva (publica, agenda e ganhos atualizados).
+- **Radar:** desligado por padrão; desligado não envia nada; ligado em Pinheiros enviou 2 avisos (restaurante próximo com mesa e experiência próxima com vagas), limite de 3 por dia simulado, sem repetição; aviso abre a reserva; notificação lida persiste.
+- **Regressão em tela:** reserva inteligente com pagamento antecipado simulado e cancelamento com "Estorno simulado de R$ 29,00", atraso, painel da cozinha, avaliação de visita.
+
+### Problemas encontrados e corrigidos nesta validação
+
+1. **Texto da IA bloqueava a publicação:** o campo "incluso" era montado repetindo o nome do responsável em cada item e podia passar de 300 caracteres, limite da revalidação; a proposta ficava "Bloqueada na revalidação". Agora o incluso é agrupado por responsável e a validação da IA recusa o que passaria do limite (cai no texto por regras). Teste unitário novo.
+2. **Avisos duplicados:** dois interesses parecidos do mesmo consumidor geravam dois "Seu interesse virou realidade!" iguais. Agora há um aviso por experiência. Teste de integração novo.
+3. **Gramática:** "1 interesses", "1 vagas livres" e repetição do nome do restaurante no Radar corrigidos.
+4. **Radar:** a tela de resultado rotulava como "Já avisado" o que acabara de ser enviado; agora a ação informa as modalidades novas (`novas`) e a tela só descreve.
+5. **Expiração:** convites vencidos só eram tratados quando o produtor respondia; agora as telas do produtor e do restaurante expiram e reavaliam (`expirarEReavaliar`).
+
+### Custo de IA
+
+Comprometido no orçamento global: US$ 0,078866 antes da validação, US$ 0,083243 depois (US$ 0,004377 nesta rodada). Propostas do app: 9 chamadas `proposta@v2` ok, p50 6,9 s.
+
+### Evidências
+
+Capturas em `docs/evidencias-incremento-5/` (dados sintéticos, sem informação pessoal); índice em `docs/evidencias-incremento-5/LEIAME.md`.

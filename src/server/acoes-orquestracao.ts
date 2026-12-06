@@ -195,9 +195,10 @@ export async function ajustarRadar(dados: FormData) {
 
 export async function simularChegada(dados: FormData) {
   const agora = new Date();
-  await comSessao(async (banco, sessao) => {
+  const novas = await comSessao(async (banco, sessao) => {
     const ok = await salvarRadar(banco, sessao, { ligado: texto(dados, "ligado") !== "nao", regiao: texto(dados, "regiao"), hora: texto(dados, "hora") }, agora);
-    if (ok) await rodarRadar(banco, sessao, agora);
+    const r = ok ? await rodarRadar(banco, sessao, agora) : null;
+    return r?.estado === "ok" ? r.avisos.filter((a) => a.situacao === "enviada").map((a) => a.modalidade) : [];
   });
-  redirect("/comer-fora/radar?resultado=1");
+  redirect(`/comer-fora/radar?resultado=1&novas=${novas.join(",")}`);
 }

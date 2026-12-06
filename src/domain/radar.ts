@@ -45,6 +45,10 @@ export function distanciaKm(a: string, b: string): number {
     Math.sin(rad(q.lat - p.lat) / 2) ** 2 + Math.cos(rad(p.lat)) * Math.cos(rad(q.lat)) * Math.sin(rad(q.lng - p.lng) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
+const vagas = (n: number) => `${n} ${n === 1 ? "vaga livre" : "vagas livres"}`;
+// O título publicado pode já citar o restaurante; nesse caso só o bairro é acrescentado.
+const onde = (e: { titulo: string; restaurante: string; bairro: string }) =>
+  e.titulo.includes(e.restaurante) ? ` (${e.bairro})` : ` em ${e.restaurante} (${e.bairro})`;
 const descreverDistancia = (km: number) => (km < 0.5 ? "no mesmo bairro" : `a cerca de ${km.toFixed(1).replace(".", ",")} km (estimativa)`);
 
 export interface ConfigDoRadar {
@@ -101,8 +105,14 @@ interface Candidato {
 // Prioridade ao escolher quais avisos cabem no limite do dia: o mais específico para o momento vem primeiro.
 const PRIORIDADE: Modalidade[] = ["almoco_sem_perder_tempo", "experiencia_para_hoje", "explore_onde_esta", "tem_lugar"];
 
-// Com `leitura`, não cria avisos: só descreve o que a última simulação enviou (aviso criado há menos de 1 minuto) ou já tinha enviado.
-export async function rodarRadar(banco: Banco, sessao: Sessao, agora: Date, opcoes: { leitura?: boolean } = {}): Promise<ResultadoDoRadar> {
+// Com `leitura`, não cria avisos: descreve o dia simulado. `novas` lista as modalidades que a simulação anterior acabou de enviar;
+// os demais avisos já existentes aparecem como "já avisado".
+export async function rodarRadar(
+  banco: Banco,
+  sessao: Sessao,
+  agora: Date,
+  opcoes: { leitura?: boolean; novas?: string[] } = {},
+): Promise<ResultadoDoRadar> {
   const cfg = await lerRadar(banco, sessao);
   if (!cfg.ligado) return { estado: "desligado" };
   const dia = diaSimulado(agora);
@@ -164,7 +174,7 @@ export async function rodarRadar(banco: Banco, sessao: Sessao, agora: Date, opco
     candidatos.push({
       modalidade: "experiencia_para_hoje",
       alvo: hoje.id,
-      texto: `${hoje.titulo} em ${hoje.restaurante} (${hoje.bairro}), ${diaDaData(dia)}, ${hoje.livres} vagas livres por ${reais(hoje.precoCents)}.`,
+      texto: `${hoje.titulo}${onde(hoje)}, ${diaDaData(dia)}, ${vagas(hoje.livres)} por ${reais(hoje.precoCents)}.`,
       link: `/comer-fora/experiencias/${hoje.ref}`,
     });
   const explore = ordenadas.find((e) => e.id !== hoje?.id);
@@ -172,7 +182,7 @@ export async function rodarRadar(banco: Banco, sessao: Sessao, agora: Date, opco
     candidatos.push({
       modalidade: "explore_onde_esta",
       alvo: explore.id,
-      texto: `${explore.titulo} em ${explore.restaurante} (${explore.bairro}) em ${diaDaData(dataLocal(explore.inicio))}, ${explore.livres} vagas livres por ${reais(explore.precoCents)}.`,
+      texto: `${explore.titulo}${onde(explore)}, ${diaDaData(dataLocal(explore.inicio))}, ${vagas(explore.livres)} por ${reais(explore.precoCents)}.`,
       link: `/comer-fora/experiencias/${explore.ref}`,
     });
   const lugar = mesaPerto(cfg.hora, "20:30");
@@ -186,7 +196,7 @@ export async function rodarRadar(banco: Banco, sessao: Sessao, agora: Date, opco
 
   // Limite do dia simulado: no máximo 3 avisos do Radar, sem repetir o mesmo alvo.
   const existentes = await banco
-    .select({ chave: notifications.dedupKey, criada: notifications.createdAt })
+    .select({ chave: notifications.dedupKey })
     .from(notifications)
     .where(and(eq(notifications.workspaceId, sessao.workspaceId), eq(notifications.kind, "radar")));
   const jaDoDia = existentes.filter((e) => e.chave.endsWith(`:${dia}`));
@@ -200,8 +210,7 @@ export async function rodarRadar(banco: Banco, sessao: Sessao, agora: Date, opco
     const base = { modalidade: c.modalidade, titulo: NOMES_DAS_MODALIDADES[c.modalidade], texto: c.texto, link: c.link };
     const existente = jaDoDia.find((e) => e.chave === chave);
     if (existente) {
-      const nova = opcoes.leitura && agora.getTime() - existente.criada.getTime() < 60_000;
-      avisos.push({ ...base, situacao: nova ? "enviada" : "ja_enviada" });
+      avisos.push({ ...base, situacao: opcoes.novas?.includes(c.modalidade) ? "enviada" : "ja_enviada" });
       continue;
     }
     if (enviadas >= MAX_AVISOS_POR_DIA) {
