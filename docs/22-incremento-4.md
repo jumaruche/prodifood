@@ -75,3 +75,16 @@ Em cada largura, numa sessão nova: restaurante, cardápio, quantidades, pagamen
 - Atraso fixo em 0, 10, 20 ou 30 minutos.
 - Sem recomendação pós-visita; painel de cozinha em lista, sem gráficos.
 - Sem teste com usuários nem em aparelho físico.
+
+## Verificação integrada no preview (06/12, Incremento 3 + 4 + correção `0005`)
+Preview `prodifood-rgkz0n0y6` da branch `incremento-4` (já com `main` e o Incremento 3 incorporados), banco compartilhado, chamadas reais de IA.
+| Verificação | Resultado |
+|---|---|
+| Atrasos sucessivos +10, +20 antes do preparo; confirmação; +30 depois | Início sugerido 19:25 (original 19:05, exibido junto); confirmação grava 19:25; depois do +30 o consumidor vê "O preparo já começou conforme o planejamento das 19:25 … nova chegada às 20:00" e o painel mostra o alerta com o planejamento vigente 19:25 |
+| Saída | Rotulada "Saída sugerida original (simulada, sem novo agendamento de transporte)" depois do atraso |
+| Pronto → chegada → entrega → conclusão → nota 5, com recarga | Persistiu |
+| Cozinha cheia (24 pratos contra 20) | Mensagem com **Escolher outro horário** e **Reservar só a mesa**; este abre e confirma a reserva só da mesa |
+| Cancelamento antes do preparo | "Estorno simulado" |
+| Cancelamento depois do início; restaurante recusa | "Estorno em avaliação" → "Estorno recusado · pagamento mantido", nos dois lados |
+| Outra sessão | Painel da cozinha vazio; reserva alheia responde 404 |
+| IA 1 e IA 2 neste preview | "Pouco tempo para almoçar" → "Interpretado por IA · Claude Haiku 5.5" com link para `explorar?periodo=almoco&ocasiao=almoco-rapido` (4,0 s); proposta "Gerada por IA · Claude Haiku 5.5" (8,8 s) |
