@@ -116,6 +116,7 @@ export async function aprovarPublicacao(_: EstadoDaPublicacao, dados: FormData):
     minimo: numero(dados, "minimo"),
     prazoHoras: numero(dados, "prazoHoras"),
     chave: texto(dados, "chave"),
+    apoioIa: texto(dados, "apoioIa") || undefined,
   };
   const r = await comSessao((banco, sessao) => publicarExperiencia(banco, sessao, pedido, new Date()));
   if (r.ok) redirect(`/parceiro/experiencias/${r.id}?casa=${casa}&aviso=publicada`);

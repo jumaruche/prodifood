@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -332,4 +333,63 @@ export const experienceBookings = pgTable(
       foreignColumns: [consumers.workspaceId, consumers.id],
     }).onDelete("cascade"),
   ],
+);
+
+// --- Incremento 3: IA. Somente tabelas novas; nada acima é alterado. ---
+
+// Custo em nanodólares (1e-9 US$), inteiro, para não acumular erro de arredondamento.
+// Uma única linha global: soma o custo real das chamadas concluídas e o pior caso das em andamento
+// ou de consumo desconhecido. O teto é lido do ambiente, não gravado aqui.
+export const aiBudget = pgTable(
+  "ai_budget",
+  {
+    id: text("id").primaryKey(),
+    committedNano: bigint("committed_nano", { mode: "number" }).notNull().default(0),
+    updatedAt: instante("updated_at").notNull().defaultNow(),
+  },
+  (t) => [check("ai_budget_nao_negativo", sql`${t.committedNano} >= 0`)],
+);
+
+export const aiCallStatus = pgEnum("ai_call_status", ["reserved", "ok", "rejected", "failed", "unknown"]);
+
+// Telemetria sem texto: nem o pedido do consumidor nem a resposta do modelo são gravados aqui.
+// Sem chave estrangeira para a sessão: o histórico de gasto sobrevive à limpeza de sessões.
+export const aiCalls = pgTable(
+  "ai_calls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    task: text("task").notNull(),
+    purpose: text("purpose").notNull().default("app"),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    status: aiCallStatus("status").notNull(),
+    reason: text("reason"),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    reservedNano: bigint("reserved_nano", { mode: "number" }).notNull(),
+    actualNano: bigint("actual_nano", { mode: "number" }),
+    latencyMs: integer("latency_ms"),
+    createdAt: instante("created_at").notNull().defaultNow(),
+    finishedAt: instante("finished_at"),
+  },
+  (t) => [index("ai_calls_dia").on(t.createdAt), index("ai_calls_sessao").on(t.workspaceId, t.task)],
+);
+
+// Propostas geradas por IA, guardadas para que recarregar a página nunca chame o modelo de novo.
+// Contêm só dados derivados do sistema (nada digitado pelo consumidor).
+export const aiProposals = pgTable(
+  "ai_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    output: jsonb("output").notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    createdAt: instante("created_at").notNull().defaultNow(),
+  },
+  (t) => [unique("ai_proposals_chave").on(t.workspaceId, t.key)],
 );

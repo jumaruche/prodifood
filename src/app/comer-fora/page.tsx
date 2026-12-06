@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { botaoPrincipal } from "@/components/estilos";
+import { BuscaInteligente } from "@/components/BuscaInteligente";
 import { quando } from "@/components/Experiencia";
 import { Foto } from "@/components/Foto";
 import { Icone } from "@/components/Icone";
@@ -48,15 +49,9 @@ export default async function InicioDoConsumidor() {
             São Paulo
           </span>
         </div>
-        <Link
-          href="/comer-fora/experiencias"
-          className="mt-3 flex min-h-12 items-center gap-3 rounded-full bg-fundo px-4 text-sm text-secundario"
-        >
-          <span className="text-destaque">
-            <Icone nome="busca" tamanho={20} />
-          </span>
-          O que você quer viver hoje?
-        </Link>
+        <div className="mt-3">
+          <BuscaInteligente />
+        </div>
       </header>
 
       <div className="px-5 pt-4">

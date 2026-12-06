@@ -59,6 +59,11 @@ export default async function DetalheDaExperiencia({
           <h3 className="font-bold">O que está incluso</h3>
           <p className="mt-1">{e.incluso}</p>
         </div>
+        {e.apoioIa && (
+          <p className="rounded-xl bg-[#efe5fb] p-3 text-xs font-semibold text-[#5b2a91]">
+            ✨ Texto elaborado com apoio de IA e aprovado pelo restaurante.
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-linha">
             <Foto src={doProdutor} sizes="56px" />

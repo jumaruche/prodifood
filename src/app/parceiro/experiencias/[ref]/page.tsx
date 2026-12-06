@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { nomeDoModelo } from "@/ia/config";
 import { BotaoEnvio } from "@/components/BotaoEnvio";
 import { BarraDeParticipantes, composicao, quando, SituacaoDaExperiencia } from "@/components/Experiencia";
 import { botaoCompacto, botaoCompactoSecundario, cartao, Titulo } from "@/components/parceiro/Blocos";
@@ -63,7 +64,7 @@ export default async function GerenciarExperiencia({
 
   return (
     <>
-      <Titulo texto={e.titulo} apoio={`${e.restaurante} · ${quando(e)} · ${e.produtor}`} />
+      <Titulo texto={e.titulo} apoio={`${e.restaurante} · ${quando(e)} · ${e.produtor}${e.apoioIa ? " · texto com apoio de IA (" + nomeDoModelo(e.apoioIa.modelo) + ", " + e.apoioIa.versao + ")" : ""}`} />
       {typeof aviso === "string" && avisos[aviso] && (
         <p role="status" className="rounded-xl bg-rosa p-3 text-sm font-semibold">
           {avisos[aviso]}

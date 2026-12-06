@@ -158,7 +158,8 @@ describe("interesses", () => {
     expect(validarInteresse({ ...valido, atividade: "texto livre" }, agora).ok).toBe(false);
     expect(validarInteresse({ ...valido, regiao: "Centro" }, agora).ok).toBe(false);
     expect(validarInteresse({ ...valido, pessoas: 9 }, agora).ok).toBe(false);
-    expect(validarInteresse({ ...valido, orcamento: 999 }, agora).ok).toBe(false);
+    expect(validarInteresse({ ...valido, orcamento: 1001 }, agora).ok).toBe(false);
+    expect(validarInteresse({ ...valido, orcamento: 100 }, agora).ok).toBe(true); // valor exato, sem faixa
   });
 
   it("recusa datas passadas ou distantes e reconhece interesse vencido", () => {

@@ -18,15 +18,20 @@
     "db:migrate": "node scripts/migrar.mjs",
     "db:seed": "node scripts/seed.mjs",
     "test:integracao": "vitest run --config vitest.integracao.config.ts",
-    "verificar:exposicao": "node scripts/verificar-exposicao.mjs https://prodifood.vercel.app"
+    "verificar:exposicao": "node scripts/verificar-exposicao.mjs https://prodifood.vercel.app",
+    "ia:avaliar:regras": "node scripts/ia-avaliar.mjs regras",
+    "ia:avaliar": "node scripts/ia-avaliar.mjs ia",
+    "ia:relatorio": "node scripts/ia-relatorio.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "@neondatabase/serverless": "1.2.2",
     "drizzle-orm": "0.45.4",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

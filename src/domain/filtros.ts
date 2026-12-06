@@ -2,6 +2,12 @@ import { aceitaReserva, janelaDeDatas, MAX_PESSOAS, type Horario } from "./horar
 
 export const BAIRROS = ["Pinheiros", "Vila Madalena", "Vila Mariana", "Moema", "Itaim Bibi", "Santana"];
 export const ORCAMENTOS = [50, 80, 130, 200];
+// Sugestões de atalho. O valor informado pelo consumidor é preservado, sem arredondar para uma faixa.
+export const ORCAMENTO_MINIMO = 20;
+export const ORCAMENTO_MAXIMO = 1000;
+export const ehOrcamento = (n: number) => Number.isInteger(n) && n >= ORCAMENTO_MINIMO && n <= ORCAMENTO_MAXIMO;
+export const opcoesDeOrcamento = (atual?: number) =>
+  atual && !ORCAMENTOS.includes(atual) ? [...ORCAMENTOS, atual].sort((a, b) => a - b) : ORCAMENTOS;
 export const OCASIOES: Record<string, string> = {
   "almoco-rapido": "Almoço rápido",
   comemorar: "Comemorar",
@@ -37,7 +43,7 @@ export function lerFiltros(parametros: Parametros, agora: Date): Filtros {
     data: data && datas.includes(data) ? data : datas[0]!,
     pessoas: Number.isInteger(pessoas) && pessoas >= 1 && pessoas <= MAX_PESSOAS ? pessoas : 2,
     bairro: bairro && BAIRROS.includes(bairro) ? bairro : undefined,
-    orcamento: ORCAMENTOS.includes(orcamento) ? orcamento : undefined,
+    orcamento: ehOrcamento(orcamento) ? orcamento : undefined,
     periodo: periodo === "almoco" || periodo === "jantar" ? periodo : undefined,
     ocasiao: ocasiao && Object.hasOwn(OCASIOES, ocasiao) ? ocasiao : undefined,
   };

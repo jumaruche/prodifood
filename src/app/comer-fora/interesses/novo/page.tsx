@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BotaoEnvio } from "@/components/BotaoEnvio";
 import { Cabecalho } from "@/components/Cabecalho";
 import { botaoPrincipal, botaoSecundario, campo, rotulo } from "@/components/estilos";
-import { BAIRROS, ORCAMENTOS, type Parametros } from "@/domain/filtros";
+import { BAIRROS, ehOrcamento, opcoesDeOrcamento, type Parametros } from "@/domain/filtros";
 import { pessoas } from "@/domain/formatos";
 import { dataLocal, ehData, MAX_PESSOAS, somarDias } from "@/domain/horarios";
 import { DIAS_PARA_INTERESSE } from "@/domain/interesses";
@@ -66,8 +66,8 @@ export default async function NovoInteresse({ searchParams }: { searchParams: Pr
           </label>
           <label className={rotulo}>
             Orçamento por pessoa
-            <select name="orcamento" defaultValue={ORCAMENTOS.includes(Number(um("orcamento"))) ? um("orcamento") : "130"} className={campo}>
-              {ORCAMENTOS.map((v) => (
+            <select name="orcamento" defaultValue={ehOrcamento(Number(um("orcamento"))) ? um("orcamento") : "130"} className={campo}>
+              {opcoesDeOrcamento(Number(um("orcamento"))).map((v) => (
                 <option key={v} value={v}>
                   Até R$ {v}
                 </option>

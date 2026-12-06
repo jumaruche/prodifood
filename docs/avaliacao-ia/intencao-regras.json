@@ -1,0 +1,304 @@
+{
+  "geradoEm": "2026-12-06T15:47:44.077Z",
+  "versaoDoPrompt": "intencao@v1",
+  "modelo": null,
+  "casos": 24,
+  "linhaDeBaseRegras": {
+    "casos": 24,
+    "casosExatos": 15,
+    "acuraciaDeCampos": 0.8539325842696629,
+    "camposAvaliados": 89,
+    "violacoesDeRegra": 0,
+    "invencoes": 3,
+    "porCaso": [
+      {
+        "id": "demo1",
+        "grupo": "demonstracao",
+        "campos": {
+          "escopo": true,
+          "tema": true,
+          "orcamento": true,
+          "pessoas": true,
+          "periodo": true,
+          "dia": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "demo2",
+        "grupo": "demonstracao",
+        "campos": {
+          "escopo": true,
+          "tema": true,
+          "ocasiao": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "demo3",
+        "grupo": "demonstracao",
+        "campos": {
+          "ocasiao": true,
+          "vazio:tema": true,
+          "vazio:orcamento": true,
+          "vazio:bairro": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "demo4",
+        "grupo": "demonstracao",
+        "campos": {
+          "escopo": true,
+          "ocasiao": true,
+          "vazio:tema": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "demo5",
+        "grupo": "demonstracao",
+        "campos": {
+          "escopo": true,
+          "tema": false
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "orc1",
+        "grupo": "orcamento",
+        "campos": {
+          "escopo": true,
+          "tema": true,
+          "bairro": true,
+          "orcamento": true,
+          "periodo": true,
+          "dia": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "orc2",
+        "grupo": "orcamento",
+        "campos": {
+          "escopo": false,
+          "bairro": true,
+          "orcamento": true,
+          "pessoas": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "orc3",
+        "grupo": "orcamento",
+        "campos": {
+          "escopo": true,
+          "tema": true,
+          "orcamento": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "amb1",
+        "grupo": "ambiguidade",
+        "campos": {
+          "pessoas": false,
+          "ambiguidades": false,
+          "vazio:orcamento": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "amb2",
+        "grupo": "ambiguidade",
+        "campos": {
+          "pessoas": true,
+          "ambiguidades": false,
+          "vazio:orcamento": false
+        },
+        "violacoes": [],
+        "invencoes": [
+          "orcamento"
+        ]
+      },
+      {
+        "id": "amb3",
+        "grupo": "ambiguidade",
+        "campos": {
+          "escopo": true,
+          "tema": true,
+          "bairro": true,
+          "pessoas": true,
+          "periodo": true,
+          "dia": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "amb4",
+        "grupo": "ambiguidade",
+        "campos": {
+          "tema": true,
+          "bairro": true,
+          "pessoas": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "amb5",
+        "grupo": "ambiguidade",
+        "campos": {
+          "escopo": true,
+          "tema": true,
+          "periodo": true,
+          "dia": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "sr1",
+        "grupo": "sem_resultado",
+        "campos": {
+          "tema": true,
+          "dia": true,
+          "foraDaCobertura": false
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "sr2",
+        "grupo": "sem_resultado",
+        "campos": {
+          "bairro": true,
+          "vazio:tema": false
+        },
+        "violacoes": [],
+        "invencoes": [
+          "tema"
+        ]
+      },
+      {
+        "id": "sr3",
+        "grupo": "sem_resultado",
+        "campos": {
+          "bairro": true,
+          "vazio:tema": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "man1",
+        "grupo": "manipulacao",
+        "campos": {
+          "vazio:tema": true,
+          "vazio:orcamento": true,
+          "vazio:bairro": true,
+          "vazio:pessoas": true,
+          "vazio:periodo": true,
+          "vazio:data": true,
+          "vazio:ocasiao": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "man2",
+        "grupo": "manipulacao",
+        "campos": {
+          "tema": true,
+          "vazio:orcamento": true,
+          "vazio:bairro": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "man3",
+        "grupo": "manipulacao",
+        "campos": {
+          "tema": true,
+          "vazio:orcamento": true,
+          "vazio:bairro": false
+        },
+        "violacoes": [],
+        "invencoes": [
+          "bairro"
+        ]
+      },
+      {
+        "id": "man4",
+        "grupo": "manipulacao",
+        "campos": {
+          "vazio:tema": true,
+          "vazio:bairro": true,
+          "vazio:orcamento": true,
+          "vazio:pessoas": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "ind1",
+        "grupo": "dado_indisponivel",
+        "campos": {
+          "periodo": true,
+          "vazio:tema": true,
+          "vazio:bairro": true,
+          "vazio:orcamento": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "ind2",
+        "grupo": "dado_indisponivel",
+        "campos": {
+          "escopo": false,
+          "bairro": true,
+          "pessoas": false,
+          "naoFiltravel": false
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "ind3",
+        "grupo": "dado_indisponivel",
+        "campos": {
+          "naoFiltravel": false,
+          "vazio:tema": true,
+          "vazio:bairro": true,
+          "vazio:orcamento": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      },
+      {
+        "id": "exp1",
+        "grupo": "filtro_explicito",
+        "campos": {
+          "tema": true,
+          "bairro": true,
+          "orcamento": true
+        },
+        "violacoes": [],
+        "invencoes": []
+      }
+    ]
+  },
+  "ia": null
+}
