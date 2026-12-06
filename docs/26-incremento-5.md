@@ -1,6 +1,6 @@
 # Incremento 5 — Orquestração e Engajamento (implementação)
 
-Estado em 06/12/2026: implementado na branch `incremento-5`, **sem merge e sem deploy de produção** (aguardam aprovação). A migration `0006` foi aplicada ao banco compartilhado com ensaio e comparação prévios; o script de reversão existe e **não foi executado**.
+Estado em 06/12/2026: **integrado na `main` (merge `1707c89`) e em produção**, com aprovação final no [prompt 19](../prompts/19-aprovacao-final-incremento-5.md); validação em produção em [docs/23](23-entrega-final.md#41-incremento-5-em-produção-0612-sessões-anônimas-novas-sem-dados-de-outra-sessão). A migration `0006` foi aplicada ao banco compartilhado com ensaio e comparação prévios; o script de reversão existe e **não foi executado**. Ponto de recuperação: tag `estavel-incremento-4`.
 
 Refinamento e decisões: [docs/25](25-incremento-5-refinamento.md). Este documento registra o que foi de fato construído e onde divergiu daquele plano.
 

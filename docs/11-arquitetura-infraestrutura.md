@@ -1,5 +1,5 @@
 # Infraestrutura — decisão de arquitetura
-> **Estado final (06/12/2026):** a arquitetura efetivamente implementada e seus limites estão em [docs/23](23-entrega-final.md#2-arquitetura-efetivamente-implementada). O texto abaixo é o registro da decisão original.
+> **Estado final (06/12/2026, Incrementos 0 a 5):** a arquitetura efetivamente implementada e seus limites estão em [docs/23](23-entrega-final.md#2-arquitetura-efetivamente-implementada); procedimento de recuperação na seção 8 do mesmo documento. O texto abaixo é o registro da decisão original.
 
 04/12/2026. A candidata escolheu Vercel para hospedagem responsiva e gerenciamento do banco. PostgreSQL via Neon no Vercel Marketplace é a recomendação técnica que substitui a sugestão anterior de Supabase; provedor ainda precisa ser provisionado.
 

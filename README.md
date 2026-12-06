@@ -4,10 +4,10 @@ Projeto individual de avaliação GenAI 2027 — AI Builder. Proposta conceitual
 
 **Link:** https://prodifood.vercel.app
 
-**Status (06/12/2026):** em produção, na `main`, os Incrementos 0 a 4 ([estado, arquitetura, testes e limites](docs/23-entrega-final.md)): descobrir (filtros, reserva, busca por IA com critérios confirmados, interesse não atendido), crescer (demanda e ociosidade, produtores, proposta por IA, simulador, publicação, experiências com mínimo de participantes) e Go (pedido antecipado, pagamento e transporte **simulados**, planejamento de saída e preparo, atraso, cozinha, estorno simulado, avaliação). A IA (Claude Haiku 5.5) interpreta pedidos e escreve propostas; cálculos, capacidade e decisões são regras determinísticas, com fallback identificado e teto de gasto. Dados sintéticos; nenhuma hipótese comercial foi validada. Roteiros de demonstração: [docs/24](docs/24-roteiros-de-demonstracao.md).
+**Status (06/12/2026):** em produção, na `main` (merge `1707c89`), os Incrementos 0 a 5, desenvolvimento encerrado ([estado, arquitetura, testes e limites](docs/23-entrega-final.md)): descobrir (filtros, reserva, busca por IA com critérios confirmados, interesse não atendido), crescer (demanda e ociosidade, produtores, proposta por IA, simulador, publicação, experiências com mínimo de participantes), Go (pedido antecipado, pagamento e transporte **simulados**, planejamento de saída e preparo, atraso, cozinha, estorno simulado, avaliação) e Orquestração e engajamento (terceiro perfil, o produtor de experiências; detecção automática de oportunidades, convites, proposta comercial, aprovação do restaurante e confirmação do produtor, notificações "Seu interesse virou realidade!" e Radar Comer Fora **simulado**). A IA (Claude Haiku 5.5) interpreta pedidos e escreve propostas; cálculos, capacidade, convites e decisões são regras determinísticas, com fallback identificado e teto de gasto. Dados sintéticos; nenhuma hipótese comercial foi validada. **233 testes** (153 unitários + 80 de integração); custo acumulado da IA US$ 0,084677 de US$ 5. Roteiros (incluindo a versão de 4 a 5 minutos): [docs/24](docs/24-roteiros-de-demonstracao.md). Índice de capturas: [docs/27](docs/27-indice-de-evidencias.md).
 
 ## Como executar
-Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon (e, para a IA, `ANTHROPIC_API_KEY` e `ANTHROPIC_WORKSPACE_ID`; sem elas a IA fica indisponível e o fallback é usado), `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Verificações: `npm run check` (116 testes unitários), `npm run test:integracao` (54 testes no banco real), `npm run verificar:exposicao` (rodar uma vez: o firewall da Vercel reage a varreduras) e `npm run ia:avaliar` (consome crédito real).
+Node 24. `npm install`, copiar `.env.example` para `.env.local` com as variáveis do Neon (e, para a IA, `ANTHROPIC_API_KEY` e `ANTHROPIC_WORKSPACE_ID`; sem elas a IA fica indisponível e o fallback é usado), `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Verificações: `npm run check` (153 testes unitários), `npm run test:integracao` (80 testes no banco real), `npm run verificar:exposicao` (rodar uma vez: o firewall da Vercel reage a varreduras) e `npm run ia:avaliar` (consome crédito real).
 
 Hipótese central: conectar interesses de consumidores à capacidade ociosa de restaurantes por meio de experiências gastronômicas, eventualmente com produtores externos, e reduzir a espera em refeições com reserva e pré-pedido.
 
@@ -38,6 +38,9 @@ Referência vigente: [PRD](docs/09-prd.md) e [registro de decisões](docs/03-dec
 - [22 Incremento 4: Go, reserva inteligente](docs/22-incremento-4.md)
 - [23 Entrega final: estado, arquitetura, testes, limites e riscos](docs/23-entrega-final.md)
 - [24 Roteiros de demonstração](docs/24-roteiros-de-demonstracao.md)
+- [25 Incremento 5: refinamento](docs/25-incremento-5-refinamento.md)
+- [26 Incremento 5: orquestração e engajamento, implementação e validação](docs/26-incremento-5.md)
+- [27 Índice consolidado de evidências (Incrementos 0 a 5)](docs/27-indice-de-evidencias.md)
 - [Histórico de uso de IA](prompts/historico.md)
 
 Entrega: 07/12/2026. Usar somente dados sintéticos ou públicos permitidos, sem dados pessoais reais, dados internos ou segredos. Resultados simulados não constituem validação de negócio.

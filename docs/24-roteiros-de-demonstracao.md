@@ -27,5 +27,32 @@ O que isto demonstra: IA que interpreta e escreve, com regras que calculam e dec
 
 O que isto demonstra: pedido antecipado e planejamento consistentes entre os dois lados, com regras que preservam o horário original e separam o planejamento vigente da ação registrada. O que não demonstra: pagamento, corrida ou cozinha reais.
 
+## Roteiro 3: do interesse ao evento, com o produtor (Incremento 5)
+Cada perfil compartilha a mesma sessão; alternar por **Trocar perfil**. Tempo: 6 a 8 minutos.
+1. **Sou consumidor** → Interesses → **Registrar novo interesse**: Cerâmica, Pinheiros, 4 pessoas, confirmar.
+2. **Trocar perfil → Sou produtor de experiências** → **Criar meu perfil** (nome fictício; Cerâmica, Pinheiros, todos os dias e períodos).
+3. **Oportunidades**: o convite já chegou, sem nenhum botão (ex.: Doceria Demo Buriti, quarta 15h às 17h, **Total a receber** R$ 626 a R$ 714 = cachê R$ 450 + reembolso de materiais). Abrir e **Tenho interesse e disponibilidade** (a IA redige a proposta só agora).
+4. **Trocar perfil → Sou restaurante → Propostas** (escolher a casa do convite) → **Analisar e decidir**: texto com "Elaborado com IA", termos, tabela para mínimo, esperado e lotação, **Repasse total ao produtor**. **Aprovar e enviar ao produtor para confirmação**.
+5. **Produtor → Aguardando aprovação → Confirmar participação e publicar**. Agenda e **Ganhos estimados** são atualizados.
+6. **Consumidor → sino**: "Seu interesse virou realidade!" → abrir → **Reservar vagas → Confirmar reserva** (pendente). No restaurante, **Experiências → Gerenciar → Simular outras reservas** duas vezes: "Grupo confirmado"; a reserva do consumidor passa a **Confirmada**.
+7. Variações: o produtor pode **Recusar** ou **Pedir ajuste** (o restaurante aceita ou mantém); se o restaurante mudar o mínimo, o produtor precisa aprovar de novo.
+
+## Roteiro 4: Radar Comer Fora (simulado)
+**Radar** (atalho no Início do consumidor): começa **Desligado** → mudar para **Ligado**, escolher o bairro (ex.: Pinheiros) e o horário (Almoço, 12h15) → **Salvar ajustes** → **Simular chegada em Pinheiros**. Aparecem até 3 avisos por dia simulado (restaurante próximo com mesa e experiência próxima com vagas); repetir mostra "Já avisado hoje". **Abrir** no aviso do almoço inicia a reserva inteligente já preenchida; **Ver notificações** mostra os avisos guardados. Nada usa localização real nem push.
+
+## Demonstração ao vivo em 4 a 5 minutos (versão reduzida)
+Preparação: uma janela anônima em https://prodifood.vercel.app, tela inicial aberta. Falar o mínimo de cada tela e deixar o relógio correr.
+| Tempo | Ação | O que dizer |
+|---|---|---|
+| 0:00 | **Sou consumidor** → campo de pedido: "oficina de cerâmica com uma amiga na quarta à tarde em Pinheiros" → **Interpretar com IA** | A IA só transforma a frase em critérios; o consumidor confirma. A busca é por regras |
+| 0:40 | Sem oferta compatível → **Registrar meu interesse** (Cerâmica, Pinheiros, confirmar) | O interesse vira demanda de verdade |
+| 1:10 | **Trocar perfil → Sou produtor** → **Criar meu perfil** (valores já preenchidos) → **Oportunidades** | O sistema achou sozinho: demanda + janela ociosa + produtor compatível. Total a receber = cachê + reembolso de materiais |
+| 2:00 | Abrir o convite → **Tenho interesse e disponibilidade** | Só agora a IA redige a proposta, com os números do sistema |
+| 2:30 | **Trocar perfil → Sou restaurante → Propostas** → **Analisar e decidir** → **Aprovar e enviar** | O restaurante recebe a proposta pronta, com simulação financeira |
+| 3:10 | **Produtor → Aguardando aprovação → Confirmar participação e publicar** | Publica só com as duas confirmações, revalidando capacidade e agenda |
+| 3:30 | **Consumidor → sino → "Seu interesse virou realidade!"** → **Reservar vagas → Confirmar reserva** | Continuidade: a experiência é a do interesse original |
+| 4:10 | Restaurante → Experiências → **Simular outras reservas** (2×) → "Grupo confirmado" | Mínimo atingido; reserva confirmada. Pagamento, transporte e grupo são simulados |
+| 4:40 | (Se sobrar tempo) **Radar → Simular chegada** → **Abrir** o aviso do almoço | Do aviso à reserva inteligente. Encerrar com: dados sintéticos, nada é validação de negócio |
+
 ## Capturas finais (produção, 06/12)
-[docs/evidencias-final](evidencias-final): busca por IA, proposta por IA, checkout, reserva confirmada, painel da cozinha com o alerta e avaliação registrada. Capturas anteriores, por incremento, em [docs/avaliacao-ia/evidencias](avaliacao-ia/evidencias) e [docs/evidencias-incremento-4](evidencias-incremento-4).
+[docs/evidencias-final](evidencias-final): busca por IA, proposta por IA, checkout, reserva confirmada, painel da cozinha com o alerta e avaliação registrada. Capturas anteriores, por incremento, em [docs/avaliacao-ia/evidencias](avaliacao-ia/evidencias) e [docs/evidencias-incremento-4](evidencias-incremento-4); Incremento 5 em [docs/evidencias-incremento-5](evidencias-incremento-5) e [docs/evidencias-producao-incremento-5](evidencias-producao-incremento-5). Índice consolidado: [docs/27](27-indice-de-evidencias.md).

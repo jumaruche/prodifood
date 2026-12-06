@@ -25,6 +25,7 @@ A documentação inicial foi redigida com auxílio do ChatGPT e registrada via c
 - [Prompt 16 — aprovação do Incremento 3 e autorização do Incremento 4](16-aprovacao-incremento-3-e-inicio-do-4.md)
 - [Prompt 17 — aprovação do Incremento 4, QA final e release](17-aprovacao-incremento-4-qa-e-release.md)
 - [Prompt 18 — Incremento 5, orquestração e engajamento](18-incremento-5-orquestracao-e-engajamento.md)
+- [Prompt 19 — aprovação final do Incremento 5, merge, produção e documentação definitiva](19-aprovacao-final-incremento-5.md)
 
 ## Para próximas interações
 Registrar prompt efetivamente utilizado, ferramenta/modelo quando conhecido, objetivo, resultado, problemas, alterações, decisão humana e evidência de teste. Nunca inventar histórico nem incluir chaves, dados pessoais ou segredos.

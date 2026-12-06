@@ -148,3 +148,19 @@ A candidata aprovou direção visual, telas e jornadas e encerrou a prototipaç�
 | Saída exibida como sugestão original, sem reagendar o transporte simulado | Recalcular a saída com o atraso | Evitar a ideia de nova corrida | Exigida; implementada | Telas |
 | Merge do Incremento 3 depois do preview com IA real; merge do 4 depois da correção, da responsividade, da regressão e da integração | — | Publicar o que foi verificado | Autorizada (Prompts 16 e 17); executada | `main` = `c1d0879` |
 | 403 do firewall registrados como inconclusivos; uma única varredura de exposição | Repetir varreduras | Não acionar o firewall antes da avaliação | Exigida; observado que o checkpoint passou a aparecer para o IP do teste | docs/23 |
+
+## Incremento 5 e release final — 06/12/2026 (Prompts 18 e 19)
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Terceiro perfil "Sou produtor de experiências"; revoga o corte do portal do produtor | Manter só consumidor e restaurante | Fecha o ecossistema de três partes | Aprovada (Prompt 18) | docs/25 e 26 |
+| Detecção por eventos (interesse, perfil salvo, recusa, expiração) e por botão, determinística | Só botão; processo em segundo plano | O botão não pode ser o único caminho; sem worker | Exigida; implementada | docs/26 |
+| Proposta da IA só depois do interesse do produtor | Gerar ao convidar | Economiza crédito e evita proposta sem produtor | Aprovada | Custo de IA |
+| `material_cost_cents` é reembolso, contado uma vez; produtor vê "cachê + reembolso" | Somar como ganho; coluna nova | Sem dupla contagem nem leitura de materiais como ganho extra | Exigida (Prompt 18 e aprovação técnica); implementada | Convite, proposta, simulador, agenda e ganhos |
+| Mudança que afeta o produtor volta a ele (`terms_version + 1`); só preço mantém a aprovação | Reaprovar tudo | Cada parte aprova o que a afeta | Exigida; implementada | Teste de versão antiga recusada |
+| Radar: simulação, desligado por padrão, 3 avisos por dia simulado, um por alvo, raio de 3,5 km entre bairros | Geolocalização real, push | Sem dados pessoais nem segundo plano | Aprovada | docs/26 |
+| Um aviso "Seu interesse virou realidade!" por experiência | Um por interesse | Evitar duplicata visível | Corrigida na validação | Teste de integração |
+| Texto da IA: "incluso" agrupado por responsável e limitado a 300 caracteres, senão fallback | Truncar o texto | Texto bloqueava a publicação na revalidação | Corrigida na validação | `src/ia/proposta.ts` |
+| Preview da Vercel protegido por SSO: não desligar a proteção; validar em build de produção local e, depois do merge, no domínio público | Desproteger o preview | Segurança | Exigida; aceita (Prompt 19) | docs/23 |
+| Merge do Incremento 5 e deploy de produção, com tag `estavel-incremento-4` como ponto de recuperação | — | Entrega e apresentação do case | Autorizada (Prompt 19); executada (`1707c89`) | `main` |
+| Encerrar o desenvolvimento de funcionalidades, sem novos incrementos nem novas varreduras de segurança | — | Prioridade: entrega e apresentação | Exigida (Prompt 19) | — |
