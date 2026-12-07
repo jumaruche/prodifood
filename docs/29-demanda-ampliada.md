@@ -1,5 +1,5 @@
 # Demanda ampliada (enriquecimento da base sintética)
-06/12/2026. Branch `demanda-ampliada`. Ponto de recuperação: tag `estavel-incremento-5` (`9e99d6d`). **Estado: gravada no banco compartilhado (Neon) em 06/12/2026, depois de validada em PGlite isolado e com referência de 80/80 no Neon; validada em produção em sessões anônimas novas. Aguardando aprovação para o merge na `main`** (o código desta branch não altera regra de negócio; a gravação independe do deploy). Os testes isolados não substituem a validação no Neon, que foi feita.
+06/12/2026. Branch `demanda-ampliada`, integrada na `main` (merge `5c64509`) e publicada. Pontos de recuperação: tag `estavel-incremento-5` (`9e99d6d`, antes da demanda ampliada) e tag `estavel-demanda-ampliada` (`5c64509`, depois). **Estado: frente encerrada.** 128 sinais gravados no Neon em 06/12/2026 (186 no total), validados em PGlite isolado, no Neon e em produção. Os testes isolados não substituem a validação no Neon, que foi feita.
 
 ## Escopo e restrições
 Somente dados. Sem migration, sem alteração de regra de negócio, sem alteração de nenhum registro de sessão. Os 58 sinais originais (`scripts/dados/crescer.mjs`) permanecem como estão. Os 128 sinais novos ficam em `scripts/dados/demanda-ampliada.mjs`, em um espaço de identificadores próprio (`sinal-ampliado:<bairro>:<atividade>:<posição>`).
@@ -149,3 +149,16 @@ Testes unitários: 189 (153 anteriores, 18 de dados e cenários, 18 de operaçõ
 - Capturas de painel anteriores a 06/12 (Pinheiros com 22 interesses) refletem os 58 sinais; docs/18, 23 e 27 e o README foram atualizados e as capturas novas estão em `evidencias-demanda-ampliada`.
 - As sessões de validação de 06/12 (perfis "Ateliê Teste Cerâmica" e reservas) permanecem no banco até expirarem (7 dias); não afetam a demanda global.
 - O comando de gravação exige `--confirmar-banco-compartilhado`, mas continua sendo uma ação manual sobre dado compartilhado.
+
+## Encerramento: integração e publicação (06/12/2026)
+| Item | Resultado |
+|---|---|
+| Commits | `1f9d674` (dados, verificação, gravação idempotente e reversão), `e2ef52f` (PGlite isolado, reversão que preserva alterados), `1ecba22` (execução em produção, `visita.int.ts` sem dependência de horário, documentação) |
+| Merge na `main` | `5c64509` (`--no-ff`), a partir de `9e99d6d` sem divergência; 35 arquivos, todos da demanda ampliada; zip e imagens do refinamento visual fora |
+| Deploy da Vercel | Concluído com sucesso; `https://prodifood.vercel.app` responde 200 e `/api/saude` retorna `{"banco":"conectado"}` |
+| Banco depois do deploy | `--verificar` (somente leitura): 186 no banco, 58/58 originais, 128/128 novos, 0 a inserir; a gravação não foi repetida |
+| Verificação funcional em sessão anônima nova | Home com "Banco de dados conectado"; consumidor abre; restaurante: Aroeira 9, Araçá 9, Sapucaia 6, Guabiroba 7 e Juçara 8 cartões de oportunidade; painel de Pinheiros com 38 interesses |
+| Tag | `estavel-demanda-ampliada` em `5c64509`; `estavel-incremento-5` preservada |
+| Reversão dos dados | Independente do código: `npm run db:seed-demanda -- --reverter --confirmar-banco-compartilhado` (remove só os 128 ids novos intactos) e `--verificar` em seguida. Reverter o código (`git revert -m 1 5c64509` ou promover o deploy anterior) não remove os registros do banco |
+
+Frente de enriquecimento da demanda encerrada: sem novas gravações, funcionalidades ou mudanças de regra.
