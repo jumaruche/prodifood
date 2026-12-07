@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrar.mjs",
     "db:seed": "node scripts/seed.mjs",
+    "db:seed-demanda": "node scripts/seed-demanda.mjs",
     "test:integracao": "vitest run --config vitest.integracao.config.ts",
     "verificar:exposicao": "node scripts/verificar-exposicao.mjs https://prodifood.vercel.app",
     "ia:avaliar:regras": "node scripts/ia-avaliar.mjs regras",
