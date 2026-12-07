@@ -67,7 +67,7 @@ export default async function InicioDoConsumidor() {
           </span>
         </div>
         <div className="mt-3">
-          <BuscaInteligente />
+          <BuscaInteligente restaurantes={catalogo.map((i) => ({ slug: i.restaurante.slug, name: i.restaurante.name, neighborhood: i.restaurante.neighborhood }))} />
         </div>
       </header>
 
