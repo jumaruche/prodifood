@@ -5,6 +5,7 @@ import { Foto } from "@/components/Foto";
 import { SeloDaMinhaReserva, situacaoDaMinhaReserva } from "@/components/Experiencia";
 import { Situacao } from "@/components/Situacao";
 import { listarReservasDeExperiencia, processarPrazos } from "@/domain/experiencias";
+import { imagemDaExperiencia } from "@/domain/catalogoExperiencias";
 import { diaCurto, horaCurta, pessoas } from "@/domain/formatos";
 import { fotoDoRestaurante, imagemDoAcervo } from "@/domain/imagens";
 import { listarReservas } from "@/domain/reservas";
@@ -31,7 +32,7 @@ export default async function Reservas() {
                 <li key={r.id}>
                   <Link href={`/comer-fora/reservas/experiencia/${r.id}`} className="flex gap-3 rounded-2xl border border-linha p-3">
                     <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                      <Foto src={imagemDoAcervo(r.imagem)} sizes="80px" />
+                      <Foto src={imagemDoAcervo(imagemDaExperiencia(r.catalogo, r.imagem))} sizes="80px" />
                     </span>
                     <span className="flex flex-col items-start gap-1">
                       <span className="font-bold leading-tight">{r.titulo}</span>

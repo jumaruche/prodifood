@@ -60,21 +60,26 @@ export const MODELOS: readonly ModeloDeExperiencia[] = [
     "Uma noite de jazz ao vivo à luz de velas, na mesa da cantina.", "Apresentação ao vivo e um prato de entrada."),
   modelo("mao-na-massa", "Mão na massa", "Massas", "manaca", "chef-farina", [3, "18:00", "20:00"], [119, 14, 5, 8], "aula-culinaria",
     "Aprenda a abrir massa fresca e jante o que preparou.", "Ingredientes, utensílios e avental fornecidos pelo chef; jantar do que você preparar."),
-  modelo("brunch-e-pintura", "Brunch & Pintura", "Pintura", "buriti", "atelie-aquarela", [2, "10:00", "12:00"], [110, 12, 5, 6], "ceramica-pintura",
+  modelo("brunch-e-pintura", "Brunch & Pintura", "Pintura", "buriti", "atelie-aquarela", [2, "10:00", "12:00"], [110, 12, 5, 6], "pintura",
     "Uma manhã de pintura em tela com brunch da casa.", "Tela, tintas e pincéis do ateliê; brunch da casa."),
   modelo("entre-tacas-e-sabores", "Entre taças e sabores", "Harmonizações", "sapucaia", "coletivo-adega", [4, "20:00", "22:00"], [149, 16, 10, 8], "harmonizacao",
     "Degustação guiada com harmonizações para a mesa.", "Seleção para degustação e tábua da casa."),
-  modelo("cafe-e-croche", "Café & Crochê", "Crochê", "ipe", "atelie-ponto", [4, "15:00", "17:00"], [89, 10, 2, 5], null,
+  modelo("cafe-e-croche", "Café & Crochê", "Crochê", "ipe", "atelie-ponto", [4, "15:00", "17:00"], [89, 10, 2, 5], "croche-cafe",
     "Uma tarde para aprender os primeiros pontos, com café na mesa.", "Linhas e agulhas do ateliê; café da casa."),
   modelo("sabores-de-sao-paulo", "Sabores de São Paulo", "Gastronomia regional", "cedro", "coletivo-memoria", [6, "10:00", "12:00"], [99, 20, 9, 8], "sao-paulo",
     "Uma conversa à mesa sobre pratos e histórias da cidade.", "Degustação de pratos regionais e condução do coletivo."),
-  modelo("mesa-de-jogos", "Mesa de jogos", "Jogos de tabuleiro", "araca", "clube-tabuleiro", [1, "18:00", "20:00"], [69, 24, 10, 10], null,
+  modelo("mesa-de-jogos", "Mesa de jogos", "Jogos de tabuleiro", "araca", "clube-tabuleiro", [1, "18:00", "20:00"], [69, 24, 10, 10], "mesa-de-jogos",
     "Noite de tabuleiro com mediação, para ir sozinho ou em grupo.", "Jogos e mediação; porção para compartilhar."),
-  modelo("do-grao-a-xicara", "Do grão à xícara", "Cafés", "ipe", "torra-aurora", [5, "10:00", "12:00"], [79, 12, 7, 6], null,
+  modelo("do-grao-a-xicara", "Do grão à xícara", "Cafés", "ipe", "torra-aurora", [5, "10:00", "12:00"], [79, 12, 7, 6], "degustacao-de-cafes",
     "Do grão ao preparo: provas de cafés conduzidas pela torrefação.", "Cafés para degustação e condução da torra."),
 ];
 
 export const modeloPorSlug = (slug: string) => MODELOS.find((m) => m.slug === slug);
+
+// Imagem de exibição de uma experiência: a do modelo vigente do catálogo, para que sessões já abertas, que gravaram a
+// imagem anterior (ou nenhuma), mostrem o acervo atual sem alterar o banco. As demais usam a imagem gravada.
+export const imagemDaExperiencia = (catalogSlug: string | null, gravada: string | null) =>
+  (catalogSlug ? modeloPorSlug(catalogSlug)?.imagem : null) ?? gravada;
 
 export function ocorrencia(m: ModeloDeExperiencia, agora: Date) {
   const data = proximaData(m.diaSemana, agora, DIAS_DE_ANTECEDENCIA);
