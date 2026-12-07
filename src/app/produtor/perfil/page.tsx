@@ -26,7 +26,6 @@ export default async function Perfil({ searchParams }: { searchParams: Promise<{
     maximo: p?.capacityMax ?? 12,
     cache: ((p?.feeCents ?? 45000) / 100).toString().replace(".", ","),
     custo: ((p?.materialCostCents ?? 2200) / 100).toString().replace(".", ","),
-    materiais: p?.suppliesMaterials ?? true,
     infra: (p?.infrastructure ?? ["Mesa grande", "Pia por perto"]).join(", "),
     recebe: p?.acceptsProposals ?? true,
   };
@@ -118,13 +117,9 @@ export default async function Perfil({ searchParams }: { searchParams: Promise<{
               <input name="custo" inputMode="decimal" defaultValue={v.custo} className={campo} />
             </label>
           </div>
-          <label className={rotulo}>
-            Materiais
-            <select name="materiais" defaultValue={v.materiais ? "produtor" : "casa"} className={campo}>
-              <option value="produtor">Eu forneço (a casa reembolsa o custo; não é ganho extra)</option>
-              <option value="casa">O restaurante providencia</option>
-            </select>
-          </label>
+          <p className="text-xs text-secundario">
+            Você leva o material. A casa reembolsa o custo informado acima, por participante; é devolução do gasto, não ganho extra.
+          </p>
         </section>
         <section className={`${cartao} flex flex-col gap-3`}>
           <h2 className="text-lg font-extrabold">Receber propostas</h2>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { botaoCompacto, cartao, Titulo } from "@/components/parceiro/Blocos";
+import { BotaoDeExemplo } from "@/components/produtor/BotaoDeExemplo";
 import { Selo, ROTULO_DO_CONVITE } from "@/components/produtor/Termos";
 import { carregarAreaDoProdutor, faixaDeRemuneracao } from "@/domain/areaDoProdutor";
 import { diaDaData, hora, reais } from "@/domain/formatos";
@@ -12,9 +13,12 @@ export default async function Convites() {
     return (
       <>
         <Titulo texto="Oportunidades recebidas" />
-        <p className={`${cartao} text-sm`}>
-          Cadastre o seu perfil para receber convites. <Link href="/produtor/perfil" className="font-bold text-destaque underline">Criar perfil</Link>
-        </p>
+        <div className={`${cartao} flex flex-col gap-3 text-sm`}>
+          <p>
+            Cadastre o seu perfil para receber convites. <Link href="/produtor/perfil" className="font-bold text-destaque underline">Criar perfil</Link>
+          </p>
+          <BotaoDeExemplo />
+        </div>
       </>
     );
   return (
