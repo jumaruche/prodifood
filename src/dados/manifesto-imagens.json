@@ -149,8 +149,8 @@
       "categoria": "banners",
       "arquivo": "/fotos/acervo/banners/amigos-jantar.webp",
       "descricao": "Amigos em um jantar",
-      "largura": 457,
-      "altura": 151,
+      "largura": 1600,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -158,8 +158,8 @@
       "categoria": "banners",
       "arquivo": "/fotos/acervo/banners/sao-paulo.webp",
       "descricao": "Vista urbana de São Paulo, ilustrativa",
-      "largura": 400,
-      "altura": 151,
+      "largura": 1600,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -185,8 +185,8 @@
       "categoria": "experiencias",
       "arquivo": "/fotos/acervo/experiencias/jazz.webp",
       "descricao": "Apresentação de jazz",
-      "largura": 310,
-      "altura": 122,
+      "largura": 1200,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -194,8 +194,8 @@
       "categoria": "experiencias",
       "arquivo": "/fotos/acervo/experiencias/aula-culinaria.webp",
       "descricao": "Aula de culinária em grupo",
-      "largura": 303,
-      "altura": 122,
+      "largura": 1200,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -203,8 +203,8 @@
       "categoria": "experiencias",
       "arquivo": "/fotos/acervo/experiencias/harmonizacao.webp",
       "descricao": "Harmonização de vinhos e queijos",
-      "largura": 307,
-      "altura": 122,
+      "largura": 1200,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -311,8 +311,8 @@
       "categoria": "experiencias",
       "arquivo": "/fotos/acervo/experiencias/ceramica-cafe.webp",
       "descricao": "Café da manhã com cerâmica",
-      "largura": 204,
-      "altura": 118,
+      "largura": 1200,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -500,8 +500,8 @@
       "categoria": "experiencias",
       "arquivo": "/fotos/acervo/experiencias/pintura.webp",
       "descricao": "Oficina de pintura em tela",
-      "largura": 177,
-      "altura": 167,
+      "largura": 1200,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     },
     {
@@ -511,6 +511,33 @@
       "descricao": "Encontro entre amigos",
       "largura": 203,
       "altura": 167,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "croche-cafe",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/croche-cafe.webp",
+      "descricao": "Café & Crochê",
+      "largura": 1200,
+      "altura": 800,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "mesa-de-jogos",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/mesa-de-jogos.webp",
+      "descricao": "Mesa de jogos",
+      "largura": 1200,
+      "altura": 800,
+      "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
+    },
+    {
+      "id": "degustacao-de-cafes",
+      "categoria": "experiencias",
+      "arquivo": "/fotos/acervo/experiencias/degustacao-de-cafes.webp",
+      "descricao": "Do grão à xícara",
+      "largura": 1200,
+      "altura": 800,
       "origem": "Imagem gerada por IA; ilustrativa, não representa estabelecimento, prato servido ou pessoa real identificada."
     }
   ],

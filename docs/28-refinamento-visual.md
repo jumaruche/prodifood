@@ -169,3 +169,7 @@ Os P1 são os produtores das 8 experiências do catálogo.
 2. Nesta branch: substituir os arquivos, atualizar manifesto, mapas e testes do acervo. Sem migration nem mudança de regra.
 3. Antes do merge: `npm run check`, testes de integração em sequência, validação das telas em 360, 390, 768 e 1280 px (sem imagem quebrada, largura natural maior ou igual à exibida), atualização de `docs/16` e do índice de evidências.
 4. O merge só ocorre com aprovação. A tag `estavel-incremento-5` é o ponto de recuperação.
+
+## 8. Andamento
+- **Lote 1 (06/12/2026): integrado na branch, sem merge.** 10 imagens (2 banners e 5 experiências substituídos, 3 experiências novas). Detalhes, verificações e observações em [docs/16](16-acervo-de-imagens.md#refinamento-visual-lote-1-06122026-branch-refinamento-visual-ainda-sem-merge). Recuperação: tag `estavel-demanda-ampliada`.
+- **Aguardam lotes:** Sabores de São Paulo, restaurantes, pratos, ocasiões e produtores. O merge definitivo só ocorre depois deles e com aprovação.

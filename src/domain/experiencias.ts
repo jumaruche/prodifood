@@ -14,7 +14,7 @@ import {
   type Registro,
   type Transacao,
 } from "./capacidade";
-import { modeloPorSlug } from "./catalogoExperiencias";
+import { imagemDaExperiencia, modeloPorSlug } from "./catalogoExperiencias";
 import {
   avaliarEvento,
   impedimentoDeReserva,
@@ -115,7 +115,7 @@ function daLinha(e: Registro, r: Restaurante, p: Produtor, simulados: number, ag
     situacao: e.status,
     alerta: avaliarEvento(evento, agora).alerta,
     motivoDoCancelamento: e.cancelReason,
-    imagem: e.photo,
+    imagem: imagemDaExperiencia(e.catalogSlug, e.photo),
     apoioIa: apoioIaDe(e.simulation),
   };
 }
@@ -533,12 +533,17 @@ export async function publicarExperiencia(
 // Imagem ilustrativa apenas quando o acervo tem o mesmo assunto; as demais ficam sem foto.
 export const IMAGEM_DA_ATIVIDADE: Record<string, string> = {
   Cerâmica: "ceramica-cafe",
-  Pintura: "ceramica-pintura",
+  Pintura: "pintura",
+  Crochê: "croche-cafe",
+  Bordado: "croche-cafe",
   Jazz: "jazz",
   Massas: "aula-culinaria",
   Pizzas: "pizza-artesanal",
   Harmonizações: "harmonizacao",
   Queijos: "vinhos-queijos",
+  Cafés: "degustacao-de-cafes",
+  "Jogos de tabuleiro": "mesa-de-jogos",
+  "Atividades coletivas": "mesa-de-jogos",
   "Gastronomia regional": "sao-paulo",
 };
 
@@ -562,6 +567,7 @@ export function listarReservasDeExperiencia(banco: Banco, sessao: Sessao, id?: s
       minimo: experiences.minParticipants,
       participantes: sql<number>`${experiences.baseParticipants} + ${experiences.bookedSeats}`,
       imagem: experiences.photo,
+      catalogo: experiences.catalogSlug,
       restaurante: restaurants.name,
       bairro: restaurants.neighborhood,
     })

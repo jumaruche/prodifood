@@ -48,3 +48,34 @@ Conferência leve em https://prodifood.vercel.app, em 390 px, sem varredura, par
 Pedido com captura de referência: "quero que a home inicial se pareça mais com isso". Cabeçalho branco com marca e busca claras, um destaque grande com faixa vermelha, dois cards quadrados, bloco "Está viajando?" e ocasiões abaixo. Substitui o carrossel de três banners.
 
 Diferenças deliberadas em relação à referência: o nome mantém "iFood"; os dois cards mostram restaurantes, porque experiências ainda não existem; a busca usa lupa, sem o símbolo associado a IA, ainda não integrada; sem botões de compartilhar ou rolar. As fotografias da referência não estão no acervo; foram usadas "Amigos em um jantar" e "Vista urbana de São Paulo", ambas pequenas para esse tamanho.
+
+## Refinamento visual, lote 1 (06/12/2026, branch `refinamento-visual`, ainda sem merge)
+Integração de `banco-imagens-comer-fora-refinamento-lote-1.zip` conforme [docs/28](28-refinamento-visual.md). Só imagens e mapas de exibição; nenhuma migration, regra de negócio ou dado do banco foi alterado. Ponto de recuperação da versão anterior: tag `estavel-demanda-ampliada` (`5c64509`).
+
+| Item | Resultado |
+|---|---|
+| Substituídas (mesmo nome e caminho) | Banners `amigos-jantar` e `sao-paulo` (1600×800); experiências `aula-culinaria`, `ceramica-cafe`, `harmonizacao`, `jazz` e `pintura` (1200×800) |
+| Novas | `experiencias/croche-cafe`, `experiencias/degustacao-de-cafes`, `experiencias/mesa-de-jogos` (1200×800) |
+| Preservadas | Todos os arquivos anteriores, inclusive `ceramica-pintura`, `mesa-compartilhada` e `vinhos-queijos`; nada foi removido |
+| Manifesto | 57 para 60 imagens: largura e altura das 7 existentes atualizadas, 3 entradas novas com a mesma origem padrão (gerada por IA, ilustrativa); mapas de pratos e restaurantes intactos |
+| Modelos do catálogo | Pintura e Brunch usam `pintura`; Café e Crochê, `croche-cafe`; Mesa de jogos, `mesa-de-jogos`; Do grão à xícara, `degustacao-de-cafes` |
+| Mapa por atividade | Crochê e Bordado, `croche-cafe`; Cafés, `degustacao-de-cafes`; Jogos de tabuleiro e Atividades coletivas, `mesa-de-jogos`; Pintura, `pintura`; Gastronomia regional, `sao-paulo` |
+
+**Experiências de sessões já existentes.** Cada sessão grava o identificador da imagem na criação (`experiences.photo`) e não pode ser alterado sem escrita no banco. A exibição passou a usar `imagemDaExperiencia(catalogo, gravada)`: a imagem do modelo do catálogo, em código, tem prioridade e a gravada serve de reserva. Resultado: sessões antigas mostram as imagens novas sem migração. Leitura apenas, sem mudança de regra.
+
+**Verificações locais (build de produção, 06/12).**
+| Verificação | Resultado |
+|---|---|
+| Typecheck, lint e testes unitários | Aprovado; 203 testes (imagens: 18, incluindo dimensões de cada arquivo, arquivos anteriores preservados, modelos com imagem e prioridade do modelo) |
+| Integração em banco isolado (PGlite) | 80 de 80, sem usar o banco compartilhado |
+| Telas em 360, 390, 768 e 1280 px (Início, Viagem, De viagem, Experiências) | Nenhuma imagem quebrada, nenhum espaço neutro, nenhuma rolagem horizontal |
+| Resolução | O arquivo servido pelo otimizador é maior ou igual à área exibida em todas as imagens do lote (por exemplo, 128 px para 104 px e 384 px para 305 px). A propriedade `naturalWidth` do navegador aparece 1 px abaixo em miniaturas porque o `sizes` declarado a converte por densidade; não é falta de resolução |
+
+**Observações.**
+- Sem captura de tela de evidência neste lote; ficam para o conjunto final, depois dos demais lotes.
+- Os detalhes de experiência e as Reservas não foram abertos no navegador com as três experiências novas: exigiria criar reservas no banco compartilhado. A troca da imagem nesses pontos é coberta por teste unitário.
+- A validação local criou uma sessão anônima no banco compartilhado, pelo uso normal da interface. Nenhum dado de demanda, catálogo ou seed foi alterado.
+- Em `explorar`, `cantina-intimista.webp` (restaurante, fora deste lote) não completou o carregamento em 360, 390 e 768 px em uma medição anterior e carregou nas demais; não foi investigado.
+- A limitação de resolução citada acima continua valendo para restaurantes, pratos, ocasiões e produtores, que ainda não foram substituídos.
+
+Pendentes: Sabores de São Paulo e as demais categorias (restaurantes, pratos, ocasiões, produtores). Merge só após os próximos lotes e com aprovação.
