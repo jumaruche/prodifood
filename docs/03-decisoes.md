@@ -164,3 +164,17 @@ A candidata aprovou direção visual, telas e jornadas e encerrou a prototipaç�
 | Preview da Vercel protegido por SSO: não desligar a proteção; validar em build de produção local e, depois do merge, no domínio público | Desproteger o preview | Segurança | Exigida; aceita (Prompt 19) | docs/23 |
 | Merge do Incremento 5 e deploy de produção, com tag `estavel-incremento-4` como ponto de recuperação | — | Entrega e apresentação do case | Autorizada (Prompt 19); executada (`1707c89`) | `main` |
 | Encerrar o desenvolvimento de funcionalidades, sem novos incrementos nem novas varreduras de segurança | — | Prioridade: entrega e apresentação | Exigida (Prompt 19) | — |
+
+## Demanda ampliada — 06/12/2026 (frente 2 das entregas finais)
+
+| Decisão | Alternativas consideradas | Justificativa | Status | Impacto |
+|---|---|---|---|---|
+| Ampliar a demanda sintética de 58 para 186 sinais (128 novos) em seis bairros e 18 atividades, só dados, sem migration nem mudança de regra | Alterar regras ou limiares; ampliar só um bairro | Mais cenários comerciais para sessões novas, sem mexer no produto | Aprovada (distribuição e preservação dos cenários congelados) | docs/29 |
+| Congelar Vila Madalena, os 11 pares originais, Cerâmica×Pinheiros, Cerâmica×Moema e Jazz×Pinheiros | Redistribuir tudo | Testes de integração e jornadas prioritárias dependem desses números | Exigida; implementada | `tests/demanda-ampliada.test.ts` |
+| Ids estáveis (`sinal-ampliado:...`), gravação idempotente por `on conflict do nothing` e reversão exclusiva por ids | Seed que reescreve tudo | Poder gravar de novo e desfazer sem tocar nos originais nem nas sessões | Exigida; implementada | `scripts/demanda/operacoes.mjs` |
+| A reversão só remove o sinal novo com o conteúdo declarado; alterado depois é preservado (saída 3) | Apagar por id | Evita apagar registro modificado depois | Exigida na revisão; implementada | docs/29 |
+| Manter o seed ampliado separado do `db:seed` | Incorporar ao `db:seed` | `db:seed` é rotineiro e o banco é compartilhado; a gravação exige autorização e confirmação | Aprovada | docs/29 |
+| PGlite 0.6.1 como dependência só de desenvolvimento (versão fixa) para validar SQL e reversão em banco isolado; não substitui o Neon | Contêiner Postgres; só testes simulados | Ambiente sem contêiner; SQL real precisa ser exercitado | Aprovada (opção A) | `tests/isolado/` |
+| Corrigir só a preparação dos dados de `visita.int.ts` (datas calculadas do dia, não da janela de reservas) e permitir fixar a hora nos testes (`INTEGRACAO_HORA`, `ISOLADO_HORA`) | Rodar só antes das 20:30; mudar a janela de datas da aplicação | Teste dependia da hora; regras e relógio de produção intocados | Exigida; validada antes e depois das 20:30, no PGlite e no Neon | `tests/integracao/visita.int.ts` |
+| Gravar os 128 sinais no Neon depois do isolado, da referência 80/80 no Neon e do `--verificar` | Gravar direto | Banco compartilhado; vale na hora para a produção | Autorizada; executada (186 sinais, 0 inseridos na repetição, demais tabelas intactas) | docs/29 |
+| Painel real como referência oficial; divergência de 2 combinações da simulação unitária registrada como limitação conhecida, sem alterar regras | Ajustar regras para igualar | Escopo: sem mudar regra de negócio | Exigida | docs/23 e 29 |
