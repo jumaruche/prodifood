@@ -29,6 +29,10 @@ interface Props {
   agora: number;
   // Proposta de IA que originou os textos, quando houver.
   apoioIa?: string;
+  // Interessados na atividade e região, só para o resumo.
+  interessados: number;
+  // Texto da proposta (servidor), mostrado logo abaixo do resumo.
+  children?: React.ReactNode;
 }
 
 const decimal = (cents: number) => String(cents / 100).replace(".", ",");
@@ -120,21 +124,30 @@ export function Simulador(p: Props) {
       ]
     : [];
 
-  const verificacoes = (
-    <ul className="flex flex-col gap-1 text-sm">
-      {resultado.verificacoes.map((c) => (
-        <li key={c.codigo} className="flex gap-2">
-          <span aria-hidden="true" className={`font-extrabold ${c.ok ? "text-sucesso" : "text-destaque"}`}>
-            {c.ok ? "✓" : "✕"}
-          </span>
-          <span>
-            <span className="sr-only">{c.ok ? "Atendida: " : "Não atendida: "}</span>
-            {c.texto}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
+  const pendentes = resultado.verificacoes.filter((c) => !c.ok);
+  const verificacoes =
+    pendentes.length === 0 ? (
+      <p className="flex gap-2 text-sm">
+        <span aria-hidden="true" className="font-extrabold text-sucesso">
+          ✓
+        </span>
+        <span>Tudo conferido: produtor, vagas, valores e prazo.</span>
+      </p>
+    ) : (
+      <ul className="flex flex-col gap-1 text-sm">
+        {pendentes.map((c) => (
+          <li key={c.codigo} className="flex gap-2">
+            <span aria-hidden="true" className="font-extrabold text-destaque">
+              ✕
+            </span>
+            <span>
+              <span className="sr-only">Não atendida: </span>
+              {c.texto}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
 
   const ocultos: Record<string, string | number> = {
     casa: p.casa,
@@ -198,8 +211,42 @@ export function Simulador(p: Props) {
       </form>
     );
 
+  const quando = `${diaCurto(inicio)} · ${p.janela.inicio.replace(":", "h")} às ${p.janela.fim.replace(":", "h")}`;
+  const resumo: [string, string][] = [
+    ["Quando", quando],
+    ["Com", p.produtor.name],
+    ["Preço por pessoa", reais(entrada.precoCents)],
+    ["Pessoas", economico === null ? "—" : `mínimo ${minimo} · até ${entrada.capacidade}`],
+    ["Sobra estimada para a casa", s ? `${reais(s.contribuicaoCents)} com ${s.participantes} pessoas` : "—"],
+  ];
+
   return (
     <div className="flex flex-col gap-4">
+      <section className={`${cartao} flex flex-col gap-3`}>
+        <h2 className="text-lg font-extrabold">Resumo</h2>
+        <p className="text-sm">
+          <strong>{p.interessados}</strong> {p.interessados === 1 ? "pessoa pediu" : "pessoas pediram"} {p.atividade.toLowerCase()} perto da sua casa.
+        </p>
+        <dl>
+          {resumo.map(([nome, valor]) => (
+            <div key={nome} className="flex justify-between gap-4 border-b border-linha py-2 text-sm last:border-0">
+              <dt className="text-secundario">{nome}</dt>
+              <dd className="text-right font-bold">{valor}</dd>
+            </div>
+          ))}
+        </dl>
+        <div role="status" className={`rounded-xl p-3 ${cores}`}>
+          <strong className="block">{status.titulo}</strong>
+          <span className="text-sm">{status.texto}</span>
+        </div>
+        <p className="text-xs text-secundario">Estimativa com dados fictícios; interesse não é venda.</p>
+      </section>
+
+      {p.children}
+
+      <details className={`${cartao} group`}>
+        <summary className="cursor-pointer text-lg font-extrabold">Ajustar texto e valores (opcional)</summary>
+        <div className="mt-4 flex flex-col gap-4">
       <section className={`${cartao} grid grid-cols-1 gap-3 md:grid-cols-2`}>
         <h2 className="text-lg font-extrabold md:col-span-2">Texto da experiência</h2>
         <label className={rotulo}>
@@ -251,10 +298,6 @@ export function Simulador(p: Props) {
 
         <section className={`${cartao} flex flex-col gap-3`}>
           <h2 className="text-lg font-extrabold">Resultado estimado</h2>
-          <div role="status" className={`rounded-xl p-3 ${cores}`}>
-            <strong className="block">{status.titulo}</strong>
-            <span className="text-sm">{status.texto}</span>
-          </div>
           <dl>
             {linhas.map(([nome, valor]) => (
               <div key={nome} className="flex justify-between gap-4 border-b border-linha py-2 text-sm last:border-0">
@@ -268,9 +311,11 @@ export function Simulador(p: Props) {
           </p>
         </section>
       </div>
+        </div>
+      </details>
 
       <section className={`${cartao} flex flex-col gap-4`}>
-        <h2 className="text-lg font-extrabold">Condições de publicação</h2>
+        <h2 className="text-lg font-extrabold">Publicar</h2>
         <div className="flex flex-wrap gap-8">
           <div>
             <p className="text-xs font-bold text-secundario">Mínimo para confirmar (só pode subir)</p>
