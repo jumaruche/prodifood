@@ -30,7 +30,10 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
       <Cabecalho titulo="Explorar" voltar="/comer-fora" />
       <main className="flex flex-col gap-5 px-5 py-5">
         <AbasDeExplorar atual="restaurantes" />
-        <BuscaInteligente explicitos={explicitos} />
+        <BuscaInteligente
+          explicitos={explicitos}
+          restaurantes={catalogo.map((i) => ({ slug: i.restaurante.slug, name: i.restaurante.name, neighborhood: i.restaurante.neighborhood }))}
+        />
         {filtros.ocasiao === "de-viagem" && (
           <div className="relative mx-auto aspect-[8/3] w-full max-w-[25rem] overflow-hidden rounded-2xl bg-[#3b2214]">
             <Foto src={doAcervo("sao-paulo").src} sizes="(min-width: 440px) 400px, 90vw" prioridade />

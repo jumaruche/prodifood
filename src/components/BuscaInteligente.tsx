@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { type RestauranteBuscavel, restaurantesDoTexto } from "@/domain/buscaDeRestaurante";
 import { BAIRROS, opcoesDeOrcamento } from "@/domain/filtros";
 import { diaDaData, pessoas as nomeDePessoas } from "@/domain/formatos";
 import { MAX_PESSOAS } from "@/domain/horarios";
@@ -244,12 +245,16 @@ function Painel({ r }: { r: Extract<ResultadoDaBusca, { tipo: "criterios" }> }) 
 
 export function BuscaInteligente({
   explicitos,
+  restaurantes = [],
 }: {
   /** Filtros que o consumidor já escolheu na tela; valem mais que a interpretação. */
   explicitos?: { bairro?: string; orcamento?: number; pessoas?: number; data?: string };
+  /** Restaurantes que podem ser achados pelo nome, sem IA. */
+  restaurantes?: RestauranteBuscavel[];
 }) {
   const [estado, enviar, pendente] = useActionState<EstadoDaBusca, FormData>(interpretarBusca, null);
   const [texto, setTexto] = useState("");
+  const porNome = restaurantesDoTexto(texto, restaurantes);
 
   return (
     <div className="flex flex-col gap-3">
@@ -274,6 +279,23 @@ export function BuscaInteligente({
             className="w-full rounded-xl border border-linha bg-fundo p-3 text-sm font-normal text-texto"
           />
         </label>
+        {porNome.length > 0 && (
+          <nav aria-label="Restaurantes com esse nome" className="flex flex-col gap-1 rounded-xl border border-linha bg-white p-3">
+            <p className="text-xs font-bold text-secundario">{porNome.length === 1 ? "Restaurante encontrado" : "Restaurantes encontrados"}</p>
+            {porNome.map((r) => (
+              <Link
+                key={r.slug}
+                href={`/comer-fora/restaurantes/${r.slug}`}
+                className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-sm font-bold text-destaque hover:bg-fundo"
+              >
+                <span>
+                  {r.name} <span className="font-normal text-secundario">· {r.neighborhood}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-secundario">
             {texto.length}/{LIMITE_DO_PEDIDO} · não escreva dados pessoais
@@ -287,8 +309,9 @@ export function BuscaInteligente({
           </button>
         </div>
         <p className="text-xs text-secundario">
-          A IA só transforma sua frase em critérios. Ela não vê restaurantes, preços nem vagas: a busca é feita por regras e
-          filtros. Nada do que você escreve é guardado.
+          Procurando um restaurante? Digite o nome e ele aparece acima. Para experiências, a IA só transforma sua frase em
+          critérios: ela não vê restaurantes, preços nem vagas, e a busca é feita por regras e filtros. Nada do que você
+          escreve é guardado.
         </p>
       </form>
 
