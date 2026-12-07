@@ -74,7 +74,15 @@ class BancoSimulado implements ClienteSql {
     }
     if (t === SQL.remover) {
       if (this.somenteLeitura) throw new Error("cannot execute DELETE in a read-only transaction");
-      const removidas = (parametros[0] as string[]).filter((id) => this.linhas.delete(id)).map((id) => ({ id }));
+      // Como o SQL real: só remove a linha cujo conteúdo inteiro ainda é o declarado.
+      const declaradas = JSON.parse(String(parametros[0])) as Linha[];
+      const igual = (a: Linha, b: Linha) => Object.keys(b).every((c) => String(a[c]) === String(b[c]));
+      const removidas = declaradas
+        .filter((d) => {
+          const atual = this.linhas.get(String(d.id));
+          return atual !== undefined && igual(atual, d) && this.linhas.delete(String(d.id));
+        })
+        .map((d) => ({ id: d.id }));
       this.escritas += removidas.length;
       return { rows: removidas };
     }
@@ -186,6 +194,20 @@ describe("demanda ampliada: reverter", () => {
     expect(r.removidos).toBe(128);
     expect(b.linhas.get(String(alheia.id))).toEqual(alheia);
     expect(b.linhas.size).toBe(59);
+  });
+
+  it("não apaga um sinal novo que foi alterado depois da gravação: preserva e informa", async () => {
+    const b = new BancoSimulado();
+    await gravar(b);
+    b.linhas.set(IDS_NOVOS[7]!, { ...LINHAS_NOVAS[7]!, budget_cents: 99900 });
+    b.linhas.set(IDS_NOVOS[20]!, { ...LINHAS_NOVAS[20]!, people: 9 });
+    const r = await reverter(b);
+    expect(r.removidos).toBe(126);
+    expect(r.preservadosPorDivergencia.sort()).toEqual([IDS_NOVOS[7]!, IDS_NOVOS[20]!].sort());
+    expect(b.linhas.get(IDS_NOVOS[7]!)).toMatchObject({ budget_cents: 99900 });
+    expect(b.linhas.get(IDS_NOVOS[20]!)).toMatchObject({ people: 9 });
+    expect(b.linhas.size).toBe(60);
+    for (const o of LINHAS_ORIGINAIS) expect(b.linhas.get(String(o.id))).toEqual(o);
   });
 
   it("é idempotente e recusa agir se os originais não estiverem íntegros", async () => {

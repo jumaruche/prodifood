@@ -5,7 +5,8 @@
 //   npm run db:seed-demanda -- --reverter --confirmar-banco-compartilhado
 //
 // Gravar e reverter exigem a confirmação explícita porque o banco é compartilhado por produção e preview:
-// a mudança vale na hora para o site publicado. Reverter remove somente os 128 ids novos.
+// a mudança vale na hora para o site publicado. Reverter remove somente os 128 ids novos que ainda têm o conteúdo
+// declarado: uma linha alterada depois é preservada e o comando sai com código 3.
 // Mudar o código de volta (git revert, rollback na Vercel) NÃO remove o que já foi gravado no banco.
 import { existsSync } from "node:fs";
 import { Pool } from "@neondatabase/serverless";
@@ -55,9 +56,13 @@ try {
     mostrar("Depois", r.depois);
   } else {
     const r = await reverter(cliente);
-    console.log(`Revertido: ${r.removidos} sinais removidos (somente os ids novos).`);
+    console.log(`Revertido: ${r.removidos} sinais removidos (somente ids novos com o conteúdo declarado).`);
     mostrar("Antes", r.antes);
     mostrar("Depois", r.depois);
+    if (r.preservadosPorDivergencia.length > 0) {
+      console.warn(`ATENÇÃO: ${r.preservadosPorDivergencia.length} sinal(is) novo(s) foram alterados depois da gravação e NÃO foram removidos: ${r.preservadosPorDivergencia.join(", ")}`);
+      process.exitCode = 3;
+    }
   }
 } catch (erro) {
   const codigo = erro instanceof ErroDeDemanda ? ` [${erro.codigo}]` : "";

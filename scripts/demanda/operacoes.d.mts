@@ -22,4 +22,4 @@ export declare function distribuir(linhas: { region: unknown; activity: unknown 
 };
 export declare function verificar(cliente: ClienteSql): Promise<{ diagnostico: Diagnostico; aInserir: number; planoDoSql: Record<string, string> }>;
 export declare function gravar(cliente: ClienteSql): Promise<{ inseridos: number; antes: Diagnostico; depois: Diagnostico }>;
-export declare function reverter(cliente: ClienteSql): Promise<{ removidos: number; antes: Diagnostico; depois: Diagnostico }>;
+export declare function reverter(cliente: ClienteSql): Promise<{ removidos: number; preservadosPorDivergencia: string[]; antes: Diagnostico; depois: Diagnostico }>;

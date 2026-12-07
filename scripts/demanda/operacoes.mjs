@@ -13,7 +13,12 @@ export const SQL = {
     from jsonb_to_recordset($1::jsonb) as r(id uuid, region text, activity text, profile_key text, people integer, budget_cents integer, weekday integer, period text, synthetic boolean)
     on conflict (id) do nothing
     returning id`,
-  remover: "delete from demand_signals where id = any($1::uuid[]) returning id",
+  // Remove só a linha cujo CONTEÚDO inteiro ainda é o declarado: uma linha alterada depois da gravação é preservada.
+  remover: `delete from demand_signals d
+    using jsonb_to_recordset($1::jsonb) as r(id uuid, region text, activity text, profile_key text, people integer, budget_cents integer, weekday integer, period text, synthetic boolean)
+    where d.id = r.id and d.region = r.region and d.activity = r.activity and d.profile_key = r.profile_key
+      and d.people = r.people and d.budget_cents = r.budget_cents and d.weekday = r.weekday and d.period = r.period and d.synthetic = r.synthetic
+    returning d.id`,
 };
 
 const paraLinha = (s) => ({
@@ -102,7 +107,7 @@ export async function verificar(cliente) {
     const plano = {};
     for (const [nome, texto, parametro] of [
       ["inserir", SQL.inserir, JSON.stringify(LINHAS_NOVAS)],
-      ["remover", SQL.remover, IDS_NOVOS],
+      ["remover", SQL.remover, JSON.stringify(LINHAS_NOVAS)],
     ]) {
       await cliente.query("savepoint plano");
       try {
@@ -134,16 +139,24 @@ export async function gravar(cliente) {
   });
 }
 
-// Remove exclusivamente os ids novos. Os originais e qualquer outra linha permanecem.
+// Remove exclusivamente os ids novos cujo conteúdo ainda é o declarado. Uma linha nova que alguém alterou depois
+// da gravação NÃO é apagada: fica registrada em "preservadosPorDivergencia" para decisão humana.
+// Originais e qualquer outra linha permanecem. Aborta se os originais não estiverem íntegros.
 export async function reverter(cliente) {
   return emTransacao(cliente, null, async () => {
     const antes = diagnosticar(await lerTudo(cliente));
     if (!originaisIntegros(antes))
       throw new ErroDeDemanda("originais_alterados", "Os 58 sinais originais não estão íntegros; nada foi removido.");
-    const { rows } = await cliente.query(SQL.remover, [IDS_NOVOS]);
+    const { rows } = await cliente.query(SQL.remover, [JSON.stringify(LINHAS_NOVAS)]);
     const depois = diagnosticar(await lerTudo(cliente));
-    if (!originaisIntegros(depois) || depois.novos.presentes !== 0 || depois.outros !== antes.outros || depois.totalNoBanco !== antes.totalNoBanco - rows.length)
+    const preservadosPorDivergencia = antes.novos.diferentes;
+    if (
+      !originaisIntegros(depois) ||
+      depois.novos.presentes !== preservadosPorDivergencia.length ||
+      depois.outros !== antes.outros ||
+      depois.totalNoBanco !== antes.totalNoBanco - rows.length
+    )
       throw new ErroDeDemanda("verificacao_final", "A conferência final falhou; a transação foi desfeita.");
-    return { removidos: rows.length, antes, depois };
+    return { removidos: rows.length, preservadosPorDivergencia, antes, depois };
   });
 }
