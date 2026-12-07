@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { botaoCompacto, botaoCompactoSecundario, cartao, Indicador, Titulo } from "@/components/parceiro/Blocos";
 import { BotaoEnvio } from "@/components/BotaoEnvio";
+import { BotaoDeExemplo } from "@/components/produtor/BotaoDeExemplo";
 import { carregarAreaDoProdutor, faixaDeRemuneracao } from "@/domain/areaDoProdutor";
 import { reais } from "@/domain/formatos";
 import { rodarDeteccao } from "@/server/acoes-orquestracao";
 import { comSessao } from "@/server/sessao";
 
-export default async function VisaoGeral({ searchParams }: { searchParams: Promise<{ radar?: string }> }) {
-  const { radar } = await searchParams;
+export default async function VisaoGeral({ searchParams }: { searchParams: Promise<{ radar?: string; exemplo?: string }> }) {
+  const { radar, exemplo } = await searchParams;
   const area = await comSessao((banco, sessao) => carregarAreaDoProdutor(banco, sessao, new Date()));
   if (!area.produtor)
     return (
@@ -18,9 +19,17 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
             Com o perfil pronto, o sistema compara a demanda de consumidores da região e as janelas ociosas dos restaurantes com a sua
             agenda, e envia convites quando há compatibilidade.
           </p>
-          <Link href="/produtor/perfil" className={`${botaoCompacto} w-fit`}>
-            Cadastrar meu perfil
-          </Link>
+          <div className="flex flex-wrap items-start gap-4">
+            <Link href="/produtor/perfil" className={`${botaoCompacto} w-fit`}>
+              Cadastrar meu perfil
+            </Link>
+            <BotaoDeExemplo />
+          </div>
+          {exemplo === "erro" && (
+            <p role="alert" className="rounded-xl bg-rosa p-3 text-sm font-semibold text-destaque-escuro">
+              Não foi possível carregar o exemplo agora. Tente de novo.
+            </p>
+          )}
         </div>
       </>
     );
@@ -31,6 +40,11 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
   return (
     <>
       <Titulo texto={`Olá, ${area.produtor.name}`} apoio="Convites, propostas e eventos que dependem de você, em um só lugar." />
+      {exemplo === "1" && (
+        <p role="status" className="rounded-xl bg-sucesso-fundo p-3 text-sm font-semibold text-sucesso">
+          Produtor de exemplo carregado: veja Oportunidades, Aguardando aprovação, Eventos e Agenda.
+        </p>
+      )}
       {radar !== undefined && (
         <p role="status" className="rounded-xl bg-sucesso-fundo p-3 text-sm font-semibold text-sucesso">
           {Number(radar) > 0 ? `${radar} novo(s) convite(s) encontrado(s).` : "Nenhuma oportunidade nova agora. O sistema procura de novo quando há interesse novo ou mudança no seu perfil."}

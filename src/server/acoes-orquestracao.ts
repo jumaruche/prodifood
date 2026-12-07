@@ -12,6 +12,7 @@ import {
 } from "@/domain/orquestracao";
 import { marcarComoLida, marcarTodasComoLidas } from "@/domain/notificacoes";
 import { salvarPerfil } from "@/domain/produtorDaSessao";
+import { carregarProdutorDeExemplo } from "@/domain/produtorDeExemplo";
 import { rodarRadar, salvarRadar } from "@/domain/radar";
 import { ehUuid } from "@/domain/reservas";
 import { gerarTextoDaProposta } from "@/ia/propostaDoConvite";
@@ -48,7 +49,7 @@ export async function salvarPerfilDoProdutor(dados: FormData) {
     maximo: inteiro(dados, "maximo"),
     cacheCents: centavos(dados, "cache"),
     custoVariavelCents: centavos(dados, "custo"),
-    fornecemMateriais: texto(dados, "materiais") === "produtor",
+    fornecemMateriais: true,
     infraestrutura: texto(dados, "infraestrutura").split(/[\n,]/),
     recebePropostas: texto(dados, "recebe") === "sim",
   };
@@ -60,6 +61,12 @@ export async function salvarPerfilDoProdutor(dados: FormData) {
     return salvo;
   });
   redirect(r.ok ? "/produtor/perfil?aviso=salvo" : `/produtor/perfil?erro=${r.erro}`);
+}
+
+// Demonstração: cria um produtor fictício na sessão e leva alguns convites até cada etapa, pelas regras normais.
+export async function carregarExemplo() {
+  const r = await comSessao((banco, sessao) => carregarProdutorDeExemplo(banco, sessao, new Date()));
+  redirect(r.ok ? "/produtor?exemplo=1" : r.erro === "ja_tem_perfil" ? "/produtor" : "/produtor?exemplo=erro");
 }
 
 export async function abrirConvite(dados: FormData) {
