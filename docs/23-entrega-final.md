@@ -35,6 +35,42 @@ Next.js 16 (App Router, React 19), TypeScript, Tailwind 4, Drizzle ORM e Postgre
 ### 3.1 Atualização: demanda ampliada (06/12, noite)
 Depois do Incremento 5, a base de demanda passou de 58 para 186 sinais (128 novos, só dados, sem alteração de regra; detalhes e reversão em [docs/29](29-demanda-ampliada.md)). Nova contagem: **189 testes unitários** (11 arquivos) e **80 de integração** (6 arquivos) = **269**, executados no banco real (Neon) antes (58 sinais) e depois (186 sinais) da gravação, 80 de 80 nas duas vezes, e 80 de 80 em PGlite isolado nos estados 58, 186 e revertido. O `visita.int.ts` deixou de depender do horário do dia (antes falhava depois das 20:30). Em produção: painéis das 15 casas em sessão anônima nova, jornadas de cerâmica e MPB à mesa, Radar, busca por IA e reserva inteligente, sem falha.
 
+## 3.2 Entrega final (07/12/2026): refinamento visual e números definitivos
+O refinamento visual foi encerrado com o lote 1 de imagens (merge `d2ec8fc` na `main`, deploy em https://prodifood.vercel.app, tag **`entrega-final`**). Só imagens, manifesto, mapas de exibição e testes; nenhuma regra de negócio, migration, script ou dado do banco foi alterado (diferença contra `estavel-demanda-ampliada`: `git diff estavel-demanda-ampliada..d2ec8fc -- src/domain src/app` contém só os identificadores de imagem dos modelos e das atividades, a função `imagemDaExperiencia` e o campo `catalogo` lido na lista de reservas). Tags de recuperação preservadas: `estavel-incremento-4`, `estavel-incremento-5`, `estavel-demanda-ampliada`.
+
+| Verificação | Resultado |
+|---|---|
+| Tipos, lint, build (`npm run check`) | Sem erros |
+| Testes unitários | **203** em 11 arquivos, todos passando |
+| Integração no Neon (`npm run test:integracao`, 06/12 às 23:56, relógio real depois das 20:30) | **80 de 80** em 6 arquivos |
+| Integração em PGlite isolado | 80 de 80 (executado antes do merge, no lote 1) |
+| **Total de testes** | **283** (203 unitários + 80 de integração) |
+| Produção, sessões anônimas novas (07/12) | Consumidor, restaurante e produtor sem falha; ver abaixo |
+
+**Produção em 07/12 (duas sessões anônimas novas, 390 e 1280 px).**
+- `/api/saude`: `{"banco":"conectado"}`; telas do consumidor sem imagem quebrada, espaço neutro ou rolagem horizontal.
+- **IA real:** busca "algo criativo com uma amiga no sábado à tarde, até R$ 130 por pessoa" → "Interpretado por IA · Claude Haiku 5.5" com critérios confirmáveis (Arte e artesanato, até R$ 130, sábado 12/12, tarde, 2 pessoas); proposta "Gerada por IA · Claude Haiku 5.5" no simulador do restaurante; proposta comercial "Elaborado com IA (proposta@v2)" na jornada prioritária.
+- **Jornada prioritária (12 passos, sessão nova):** interesse em Cerâmica (Pinheiros, 4 pessoas, qua. 16/12, tarde, até R$ 130) → perfil do produtor "Ateliê Argila Viva (fictício)" → convite automático da Doceria Demo Buriti (R$ 626,00 a R$ 714,00) → aceite → proposta recebida pelo restaurante → aprovação → confirmação e publicação pelo produtor → "Seu interesse virou realidade!" → reserva de 4 pessoas (pendente, 4 de 8) → simulação do grupo (8 de 12, "Grupo confirmado") → reserva "Confirmada" com a imagem nova na tela de Reservas.
+- **Reserva inteligente:** Restaurante Demo Aroeira, 2 pessoas às 19h, 2× Prato do dia + 1× Risoto (R$ 140,00), pagamento antecipado simulado, UberX R$ 34,50: saída 18:30, preparo 18:35, chegada 19:00; "+20 min": chegada 19:20, preparo 18:55; o painel da cozinha mostra o planejamento atualizado (original 18:35).
+- **Radar:** ligado, Pinheiros, 19h30: 2 de 3 avisos do dia ("Explore onde você está" para a Oficina de Cerâmica e "Tem lugar para você" no Café Demo Ipê).
+- **Reserva de experiência com imagem nova:** "Café & Crochê" (antes sem foto) reservada em sessão separada e exibida com `croche-cafe` em Reservas.
+
+**Números definitivos do projeto.**
+| Item | Valor |
+|---|---|
+| Perfis | 3 (consumidor, restaurante, produtor de experiências) |
+| Restaurantes fictícios / pratos no cardápio | 15 / 90 |
+| Produtores fictícios no catálogo | 17 |
+| Sinais de demanda sintéticos | 186 (58 originais + 128 da demanda ampliada) |
+| Modelos de experiência no catálogo | 8 |
+| Imagens no acervo | 60 (todas geradas por IA, com aviso em todas as telas) |
+| Banco | 21 tabelas, 7 migrations (`0000` a `0006`) |
+| Testes | 283 (203 unitários + 80 de integração no Neon) |
+| IA | Claude Haiku 5.5; 158 chamadas registradas; custo acumulado US$ 0,0905 (90.457.900 nanodólares; teto global US$ 4,50) |
+| Sessões anônimas no banco (acumulado, inclui testes) | 103 |
+
+Limitações visuais restantes (fotografias ausentes, arquivos de baixa resolução e avatares neutros): [docs/16](16-acervo-de-imagens.md#limitações-visuais-restantes). Capturas definitivas: [evidencias-entrega-final](evidencias-entrega-final), índice em [docs/27](27-indice-de-evidencias.md).
+
 ## 4. Validação em produção (06/12, depois do deploy da `main`)
 | Item | Resultado |
 |---|---|

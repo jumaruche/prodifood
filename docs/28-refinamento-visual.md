@@ -171,5 +171,6 @@ Os P1 são os produtores das 8 experiências do catálogo.
 4. O merge só ocorre com aprovação. A tag `estavel-incremento-5` é o ponto de recuperação.
 
 ## 8. Andamento
-- **Lote 1 (06/12/2026): integrado na branch, sem merge.** 10 imagens (2 banners e 5 experiências substituídos, 3 experiências novas). Detalhes, verificações e observações em [docs/16](16-acervo-de-imagens.md#refinamento-visual-lote-1-06122026-branch-refinamento-visual-ainda-sem-merge). Recuperação: tag `estavel-demanda-ampliada`.
-- **Aguardam lotes:** Sabores de São Paulo, restaurantes, pratos, ocasiões e produtores. O merge definitivo só ocorre depois deles e com aprovação.
+- **Lote 1 (06/12/2026): integrado.** 10 imagens (2 banners e 5 experiências substituídos, 3 experiências novas). Detalhes em [docs/16](16-acervo-de-imagens.md#refinamento-visual-lote-1-06122026-branch-refinamento-visual-ainda-sem-merge).
+- **Encerrado em 06/12/2026 com o lote 1, sem novos lotes.** Merge `d2ec8fc` na `main` e deploy em produção; validação e limitações restantes em [docs/16](16-acervo-de-imagens.md#encerramento-do-refinamento-visual-06-e-07122026). As tabelas das seções 3 e 6 acima ficam como diagnóstico e registro do que não foi substituído (restaurantes, pratos, ocasiões, produtores e as fotos de 14 produtores).
+- Recuperação: tag `estavel-demanda-ampliada` (`5c64509`).

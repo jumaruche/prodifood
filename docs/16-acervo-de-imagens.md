@@ -73,9 +73,34 @@ Integração de `banco-imagens-comer-fora-refinamento-lote-1.zip` conforme [docs
 
 **Observações.**
 - Sem captura de tela de evidência neste lote; ficam para o conjunto final, depois dos demais lotes.
-- Os detalhes de experiência e as Reservas não foram abertos no navegador com as três experiências novas: exigiria criar reservas no banco compartilhado. A troca da imagem nesses pontos é coberta por teste unitário.
+- Detalhes de experiência e Reservas: validados depois, no encerramento (seção abaixo).
 - A validação local criou uma sessão anônima no banco compartilhado, pelo uso normal da interface. Nenhum dado de demanda, catálogo ou seed foi alterado.
-- Em `explorar`, `cantina-intimista.webp` (restaurante, fora deste lote) não completou o carregamento em 360, 390 e 768 px em uma medição anterior e carregou nas demais; não foi investigado.
+- `cantina-intimista.webp`: sem defeito (ver seção abaixo).
 - A limitação de resolução citada acima continua valendo para restaurantes, pratos, ocasiões e produtores, que ainda não foram substituídos.
 
-Pendentes: Sabores de São Paulo e as demais categorias (restaurantes, pratos, ocasiões, produtores). Merge só após os próximos lotes e com aprovação.
+O lote 1 foi o único: o refinamento visual foi encerrado com ele (decisão de 06/12/2026).
+
+## Encerramento do refinamento visual (06 e 07/12/2026)
+Decisão: encerrar com as imagens do lote 1, sem novos lotes. Merge `d2ec8fc` na `main` e deploy em https://prodifood.vercel.app.
+
+**`cantina-intimista.webp` não tem defeito.** O arquivo é um WebP válido (199×181) e o otimizador de imagens responde 200 em todas as larguras. O que se observou foi uma imagem que nunca carrega porque está num item `<li class="hidden lg:block">` da Início (terceiro cartão de "Restaurantes em destaque"), oculto abaixo de 1024 px e com `loading=lazy`; no desktop ela carrega e aparece. Sem correção necessária e sem mudança de código.
+
+**Detalhes das experiências (build local, 06/12).** As 8 experiências do catálogo, em 360, 768 e 1280 px: imagem principal carregada (arquivo servido de 640, 828 e 750 px para 345, 448 e 672 px exibidos), sem rolagem horizontal. O espaço neutro que aparece em 6 delas é o avatar do produtor sem foto (limitação já conhecida), não a imagem da experiência.
+
+**Reservas.** Validadas em produção (aviso: não foram abertas localmente, pois reservar grava no banco compartilhado). Reserva de "Café & Crochê" (antes sem foto) e de "Oficina de Cerâmica": miniatura `croche-cafe` e `ceramica-cafe` (arquivo de 96 px para 80 exibidos), sem espaço neutro, em celular e desktop.
+
+**Produção (07/12, depois do deploy).** Início, Explorar, "De viagem", Viagem, Experiências e Reservas em 390 e 1280 px: nenhuma imagem quebrada, nenhum espaço neutro, nenhuma rolagem horizontal. `croche-cafe.webp` responde 200 pelo otimizador. Capturas em [evidencias-entrega-final](evidencias-entrega-final).
+
+### Limitações visuais restantes
+Não há fotografias reais: todas as imagens são ilustrações geradas por IA (aviso no rodapé de todas as telas). Largura dos arquivos do acervo por categoria, depois do lote 1:
+| Categoria | Arquivos | Largura | Efeito |
+|---|---|---|---|
+| Banners | 3 (2 renovados) | 1600 e 411 | Os dois principais ficaram nítidos; 1 banner antigo continua pequeno |
+| Experiências | 15 (8 do lote com 1200) | 180 a 1200 | Os 7 anteriores continuam pequenos e sem uso nas telas principais |
+| Restaurantes | 13 | 177 a 313 | Os mais afetados: cartões e capas ficam suavizados, principalmente em telas de alta densidade (visível em "Sabores tradicionais") |
+| Pratos | 16 | 380 | Aceitáveis; 14 nomes de prato do cardápio continuam sem imagem (cardápios de cafeteria e vegetariano com espaço neutro) |
+| Ocasiões | 4 | 106 a 122 | Muito pequenas; só aparecem como miniaturas |
+| Produtores | 4 | 147 a 165 | 14 dos 17 produtores do catálogo sem foto: avatar neutro |
+| Extras | 5 | 108 a 250 | Miniaturas |
+- Experiências distintas compartilham imagem (Crochê e Bordado usam `croche-cafe`; Jogos e Atividades coletivas, `mesa-de-jogos`; "Sabores de São Paulo" usa o banner da cidade).
+- Teste em aparelho físico de alta densidade não foi feito.
