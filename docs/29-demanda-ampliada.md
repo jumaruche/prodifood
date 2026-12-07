@@ -1,5 +1,5 @@
 # Demanda ampliada (enriquecimento da base sintética)
-06/12/2026. Branch `demanda-ampliada`. Ponto de recuperação: tag `estavel-incremento-5` (`9e99d6d`). **Estado: implementada, testada em banco isolado (PGlite) e aguardando autorização; NADA foi gravado no banco compartilhado.** A gravação depende de autorização explícita e os testes isolados **não substituem** a validação final no Neon.
+06/12/2026. Branch `demanda-ampliada`. Ponto de recuperação: tag `estavel-incremento-5` (`9e99d6d`). **Estado: gravada no banco compartilhado (Neon) em 06/12/2026, depois de validada em PGlite isolado e com referência de 80/80 no Neon; validada em produção em sessões anônimas novas. Aguardando aprovação para o merge na `main`** (o código desta branch não altera regra de negócio; a gravação independe do deploy). Os testes isolados não substituem a validação no Neon, que foi feita.
 
 ## Escopo e restrições
 Somente dados. Sem migration, sem alteração de regra de negócio, sem alteração de nenhum registro de sessão. Os 58 sinais originais (`scripts/dados/crescer.mjs`) permanecem como estão. Os 128 sinais novos ficam em `scripts/dados/demanda-ampliada.mjs`, em um espaço de identificadores próprio (`sinal-ampliado:<bairro>:<atividade>:<posição>`).
@@ -29,7 +29,7 @@ Quando: noite 60, tarde 39, manhã 29; quarta 35, quinta 26, sábado 25, sexta 2
 O motor de oportunidades não tem limite mínimo de demanda: a viabilidade vem do orçamento mediano, da janela preferida, da agenda, da região e do cachê do produtor, e das vagas ociosas da casa. Por isso "demanda insuficiente" é representada por potencial menor que o mínimo econômico. Nenhuma regra foi criada.
 
 ## Efeito esperado (sessão nova, caminho real banco → painel, 15 restaurantes)
-Medido em banco isolado com o código real do painel (`carregarPainel`), uma sessão nova com as 8 experiências do catálogo.
+Medido em banco isolado com o código real do painel (`carregarPainel`), uma sessão nova com as 8 experiências do catálogo, `agora` fixo de 07/12/2026 15:00 UTC. **Em produção, com o relógio real, o painel mostra 80 viáveis e 14 inviáveis (o resto igual); ver "Números do painel real em produção".**
 
 | | Antes (58) | Depois (186) |
 |---|---|---|
@@ -58,13 +58,41 @@ As 38 combinações originais ficam **idênticas** (classificação, produtor, m
 
 Nenhuma tabela de sessão é referenciada nem alterada: `demand_signals` não tem chaves estrangeiras de entrada. Sessões abertas não têm linha apagada nem alterada; elas passam a ver a demanda nova (ou deixam de ver, após reverter) na próxima leitura.
 
-## Plano de execução após a autorização de gravação
-1. `npm run db:seed-demanda` (confirma 58/58 e 0/128; nada mudou desde a verificação).
-2. `npm run db:seed-demanda -- --gravar --confirmar-banco-compartilhado`; repetir o comando padrão para confirmar 58/58 e 128/128; repetir `--gravar` e confirmar 0 inseridos.
-3. `npm run test:integracao` contra o banco já com os 186 sinais (cria e remove só as próprias sessões), **antes das 20:30 de Brasília**; esta é a validação final de concorrência e transações que o PGlite não faz.
-4. Sessões anônimas novas na produção: jornada prioritária (Cerâmica em Pinheiros), roteiro 1 (MPB à mesa na Aroeira), um cenário positivo e um negativo em cada um dos cinco bairros que ganham demanda, painel de Pinheiros e dos bairros novos, Radar e regressão geral.
-5. Em caso de problema crítico: `--reverter` e nova verificação. Em seguida repetir os passos 3 e 4 com os 58 originais.
-6. Atualizar evidências definitivas (painel do restaurante, docs/18 e docs/27, README) e registrar o resultado.
+## Execução em produção (06/12/2026, depois da autorização)
+| Passo | Resultado |
+|---|---|
+| Correção da dependência de horário em `visita.int.ts` | Validada antes e depois das 20:30 (PGlite e Neon) |
+| `npm run db:seed-demanda` (verificar) | 58/58 originais, 0/128 novos, SQL aceito; nada gravado |
+| Instantâneo de todas as tabelas públicas (contagem e md5) e referência no Neon com 58 sinais | `npm run test:integracao`: **80/80**. Única diferença nas tabelas: `ai_budget.updated_at` (os testes de IA ajustam e restauram o valor por desenho); sem falha sem explicação |
+| `--gravar --confirmar-banco-compartilhado` (uma execução, sem concorrência) | 128 inseridos; antes 58 (originais 58/58, novos 0/128), depois **186** (originais 58/58, novos 128/128, 0 divergentes) |
+| Repetir `--gravar` | **0 inseridos**, estado idêntico |
+| Instantâneo depois | **Só `demand_signals` mudou** (58 para 186); todas as outras 19 tabelas idênticas, incluindo as sessões existentes |
+| `npm test` / `npm run test:integracao` / tipos / lint / build | 189/189; **80/80 no Neon com 186 sinais**; sem erros |
+| Sessões anônimas novas no domínio público | Ver abaixo |
+
+### Números do painel real em produção (referência oficial)
+Contagem dos cartões de oportunidade das 15 casas em sessão nova, com o relógio real: **116 combinações**: 80 viáveis, 5 apertadas, 14 inviáveis, 15 sem produtor compatível e 2 em cartaz (os 2 em cartaz não exibem "Ver produtores"). Os mesmos números saem do isolado com o `agora` real (80/5/14/15/2); com o `agora` fixo de 07/12 15:00 UTC dos testes saem 79/5/15/15/2 (uma combinação cruza o limite de horário). Painel de Pinheiros: **38 interesses**. Restaurantes com oportunidade viável ou apertada: 15 de 15, nos seis bairros.
+
+| Bairro | Positivo | Negativo |
+|---|---|---|
+| Pinheiros | Jatobá: Entre taças e sabores viável (mín. 6); Ipê: Café & Pintura viável | Jatobá: MPB à mesa inviável; Cerâmica e Jazz sem demanda de base (preservado) |
+| Vila Madalena | Pitanga: Café & Cerâmica viável (mín. 14), inalterado | Pitanga: Jazz inviável; Gastronomia regional sem produtor (inalterados) |
+| Vila Mariana | Araçá: Café & Cerâmica viável (mín. 10) | Araçá: Jazz e Harmonizações sem produtor; Manacá: Jazz inviável |
+| Moema | Sapucaia: Degustação de chocolates viável (mín. 6) | Sapucaia: Doces sem produtor; Caju: Noite acústica inviável |
+| Itaim Bibi | Guabiroba: MPB à mesa viável (mín. 10) | Guabiroba: Pintura sem produtor; Jazz inviável |
+| Santana | Juçara: Mesa coletiva viável (mín. 11) | Juçara: Crochê sem produtor; Jazz inviável |
+
+### Jornadas em sessões anônimas novas (https://prodifood.vercel.app)
+- **Cerâmica em Pinheiros (prioritária):** interesse (4 pessoas, quarta à tarde) → perfil de produtor → convite "Cerâmica · Doceria Demo Buriti", R$ 626 a R$ 714, mínimo 8, **"1 interesse em Pinheiros"** (o único da sessão, como antes) → proposta elaborada com IA → aprovação do restaurante → confirmação do produtor → "Seu interesse virou realidade!" → reserva pendente (2 de 8) → grupo confirmado → reserva **Confirmada**; Ganhos estimados: cachê R$ 450,00, total R$ 626,00 a R$ 714,00.
+- **MPB à mesa (Aroeira):** oportunidade viável (mín. 13) → "Gerada por IA · Claude Haiku 5.5" → publicada como "Noite de MPB ao vivo na Aroeira" → reserva pendente (2 de 13) → grupo confirmado → reserva **Confirmada**.
+- **Radar:** Pinheiros, Moema e Vila Mariana (12h15): avisos de almoço com mesa, limite de 3 avisos por dia simulado respeitado ("Fora do limite do dia").
+- **Busca inteligente:** "oficina de cerâmica com um amigo na sexta à tarde em Vila Mariana, até R$ 130" → "Interpretado por IA · Claude Haiku 5.5" com Cerâmica, Vila Mariana, R$ 130, tarde, 2 pessoas para confirmar.
+- **Reserva inteligente (Aroeira, 19h30, 2 Prato do dia + 1 Risoto, R$ 140,00, UberX R$ 34,50):** saída 19:00, preparo 19:05, chegada 19:30 → +20 min: chegada 19:50, preparo vigente 19:25 → cozinha confirma → pronto, chegada, entregue, concluída; reserva "Concluída".
+- Nenhuma falha crítica; **a reversão não foi necessária**. Se for, o procedimento validado é `npm run db:seed-demanda -- --reverter --confirmar-banco-compartilhado` seguido de `--verificar` (58/58, 0/128) e da repetição dos testes de integração e das jornadas com os 58 sinais.
+- Capturas de produção: [evidencias-demanda-ampliada](evidencias-demanda-ampliada).
+
+### Limitação conhecida: simulação unitária × painel real
+A simulação sem banco (`tests/dados/oportunidades-simuladas.ts`) aproxima a ocupação das vagas e difere do painel real em 2 das 38 combinações originais (Massas em `jequitiba`: viável na simulação, inviável no painel; Jazz em `pitanga`: apertada na simulação, inviável no painel), com ou sem a demanda nova. É preexistente, não foi corrigida e as regras de negócio não foram tocadas. A referência oficial é o painel real; os testes unitários garantem a demanda e os cenários nomeados, e o teste isolado de banco para painel (`tests/isolado/demanda.iso.ts`) fixa os números reais.
 
 ## Revisão da reversão: registros alterados depois da gravação
 Pergunta: a reversão pode apagar um registro que alguém modificou depois? **Na primeira versão, sim**: apagava por id. Corrigido: o `delete` agora casa pelo id **e** por todos os campos declarados (região, atividade, perfil, pessoas, orçamento, dia, período, sintético). Uma linha nova alterada deixa de casar, não é apagada, é listada em `preservadosPorDivergencia` e o comando termina com código 3 e um aviso. A conferência final exige que as linhas presentes depois sejam exatamente as preservadas. `gravar` já recusava (`novos_divergentes`) um id novo existente com outro conteúdo. Cobertura: testes com cliente simulado e com SQL real (`NÃO apaga um sinal novo modificado…`, `não remove linhas alheias`, `recusa agir se um original estiver alterado`). Linhas fora dos 186 ids nunca são consideradas. Limite conhecido: uma alteração que devolva exatamente o conteúdo declarado é indistinguível do original e será apagada; nenhuma coluna de auditoria foi adicionada porque não há migration.
@@ -90,8 +118,8 @@ Dependência de desenvolvimento `@electric-sql/pglite` na versão exata `0.6.1` 
 
 Testes unitários: 189 (153 anteriores, 18 de dados e cenários, 18 de operações). Tipos, lint e build sem erros. `npm run db:seed-demanda` no banco compartilhado: 58/58 originais, 0/128 novos, nada gravado.
 
-### Achado fora do escopo: teste de integração depende da hora
-`tests/integracao/visita.int.ts` usa 14 datas distintas, mas a janela de datas perde o dia de hoje depois do último horário (20:30, horário local). Depois disso o teste "outra sessão não enxerga nem altera a visita" falha com `Invalid time value`. Reproduzido no PGlite com o relógio real às 22:52 nos estados 58 e 186; é falha de dado de teste, não do banco nem da demanda. Para a execução isolada, o preparo fixa o relógio (apenas `Date`) às 09:00 do dia (`ISOLADO_RELOGIO_REAL=1` desativa). **Para a validação no Neon, rodar `npm run test:integracao` antes das 20:30 (horário de Brasília)**, ou o mesmo teste falhará. Não foi alterado, por estar fora do escopo.
+### Achado: teste de integração dependia da hora (corrigido)
+`tests/integracao/visita.int.ts` usa 14 datas distintas, mas a janela de reservas perde o dia de hoje depois do último horário (20:30, horário local). Depois disso o teste "outra sessão não enxerga nem altera a visita" falhava com `Invalid time value`, com ou sem banco isolado (reproduzido às 22:52). **Correção, restrita aos dados de teste:** as datas passam a ser calculadas do dia (`somarDias(dataLocal(agora), i)`, de hoje a hoje + 13) em vez de saírem da janela de reservas; nenhuma assertion foi removida ou enfraquecida, e nenhuma regra nem o relógio de produção foi tocado. **Validação:** PGlite com a hora fixada em 09:00, 20:29, 20:31, 23:59 e 00:05 (`ISOLADO_HORA`), 13/13 em todas e suíte completa de 80/80 às 20:29, 20:31 e 23:59; Neon com `INTEGRACAO_HORA=09:00` e `20:29` (visita 13/13) e com o relógio real depois das 20:30 (23:04, suíte completa 80/80). As variáveis `INTEGRACAO_HORA` e `ISOLADO_HORA` só fixam o `Date` do processo de teste; sem elas vale o relógio real.
 
 ## Diferenças entre o PGlite e o Neon (por que o isolado não substitui a validação final)
 | Aspecto | Neon (real) | PGlite (isolado) | Consequência |
@@ -103,7 +131,7 @@ Testes unitários: 189 (153 anteriores, 18 de dados e cenários, 18 de operaçõ
 | Níveis de isolamento e `SKIP LOCKED`/esperas | Comportamento real do servidor | Aceitos, sem competição | Não exercitado |
 | Driver e tipos | `@neondatabase/serverless` + `drizzle-orm/neon-serverless` | `drizzle-orm/pglite` (adaptadores em `tests/isolado/`) | Mapeamento de tipos (datas, inteiros, jsonb) é do driver; nenhuma divergência observada nas 80 + 14 execuções |
 | Versão e extensões | Postgres gerenciado, `gen_random_uuid()` nativo | Postgres em WebAssembly, mesmas migrations | Migrations aplicaram sem alteração |
-| Relógio | Hora real do servidor | `Date` fixado às 09:00 só na integração isolada | Ver achado acima |
+| Relógio | Hora real do servidor | Hora real, ou fixada só se `ISOLADO_HORA` for definida | Ver achado acima |
 | Latência, limites, timeouts, WebSocket | Reais | Inexistentes | Não avaliados |
 | Dados | Banco compartilhado com sessões reais | Vazio, só catálogo e 58 sinais | Efeito sobre sessões existentes só se confirma no Neon |
 
@@ -114,9 +142,10 @@ Testes unitários: 189 (153 anteriores, 18 de dados e cenários, 18 de operaçõ
 
 ## Riscos residuais
 - O banco é compartilhado: gravar vale na hora para a produção e para o preview. Mitigação: gravação só após autorização, idempotente e reversível por ids.
-- A simulação sem banco aproxima a ocupação das vagas (2 das 38 combinações originais diferem do caminho real); os números oficiais são os do caminho real. A confirmação definitiva vem das sessões anônimas na produção após a gravação.
-- O PGlite não reproduz concorrência nem bloqueios do Neon: gravação e testes de concorrência só se validam no Neon.
-- `visita.int.ts` falha depois das 20:30 (horário local) por dado de teste; rodar a integração no Neon antes desse horário.
+- A simulação sem banco aproxima a ocupação das vagas (2 das 38 combinações originais diferem do caminho real); os números oficiais são os do caminho real, confirmados em produção.
+- O PGlite não reproduz concorrência nem bloqueios do Neon: a integração foi executada no Neon (80/80 antes e depois da gravação); a concorrência do próprio seed ampliado não foi exercitada e a gravação foi feita uma vez por vez.
+- `visita.int.ts` dependia da hora do dia; corrigido só nos dados de teste (ver o achado acima). Outros testes de integração que usem `janelaDeDatas(agora)[n]` com índices altos teriam o mesmo problema; nenhum existe hoje (o `reservas.int.ts` usa o índice 5).
 - Sessões de teste abertas (até 7 dias) passam a ver os números novos do painel. Nenhuma linha delas muda.
-- As capturas de evidência do painel (Pinheiros: 22 para 38 interesses) e o docs/18 (58 sinais) ficam defasados até a atualização final.
+- Capturas de painel anteriores a 06/12 (Pinheiros com 22 interesses) refletem os 58 sinais; docs/18, 23 e 27 e o README foram atualizados e as capturas novas estão em `evidencias-demanda-ampliada`.
+- As sessões de validação de 06/12 (perfis "Ateliê Teste Cerâmica" e reservas) permanecem no banco até expirarem (7 dias); não afetam a demanda global.
 - O comando de gravação exige `--confirmar-banco-compartilhado`, mas continua sendo uma ação manual sobre dado compartilhado.

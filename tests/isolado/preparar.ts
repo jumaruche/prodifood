@@ -10,13 +10,14 @@ import { definirBancoIsolado } from "./instancia";
 process.env.DATABASE_URL = "pglite://isolado";
 process.env.DATABASE_URL_UNPOOLED = "pglite://isolado";
 
-// Relógio fixo às 09:00 do dia local (só o Date). Motivo: tests/integracao/visita.int.ts reserva 14 datas distintas, mas a
-// janela de datas perde o dia de hoje depois do último horário (20:30); depois disso o teste falha com "Invalid time value",
-// com ou sem banco isolado. Fixar a hora torna a execução reprodutível a qualquer hora do dia.
-if (process.env.ISOLADO_RELOGIO_REAL !== "1") {
-  const manha = new Date();
-  manha.setHours(9, 0, 0, 0);
-  vi.useFakeTimers({ toFake: ["Date"], now: manha });
+// ISOLADO_HORA=HH:MM fixa a hora do dia local (somente o Date deste processo de teste) para validar comportamentos que
+// dependem do horário, como a janela de datas que perde o dia de hoje depois das 20:30. Sem a variável, vale o relógio real.
+const hora = process.env.ISOLADO_HORA;
+if (hora) {
+  const [h, m] = hora.split(":").map(Number);
+  const fixo = new Date();
+  fixo.setHours(h!, m!, 0, 0);
+  vi.useFakeTimers({ toFake: ["Date"], now: fixo });
 }
 
 const banco = await criarBancoIsolado();

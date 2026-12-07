@@ -5,7 +5,7 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Banco } from "@/db/cliente";
 import * as schema from "@/db/schema";
-import { inicioDoHorario, janelaDeDatas } from "@/domain/horarios";
+import { DIAS_JANELA, dataLocal, inicioDoHorario, somarDias } from "@/domain/horarios";
 import { cancelarReserva, criarReserva, type PedidoDeReserva } from "@/domain/reservas";
 import { criarSessao } from "@/domain/sessoes";
 import {
@@ -20,7 +20,10 @@ import {
 } from "@/domain/visitas";
 
 const agora = new Date();
-const dias = janelaDeDatas(agora);
+// Datas de hoje até hoje + 13, calculadas do dia e não da janela de reservas: a janela perde o dia de hoje depois do
+// último horário (20:30), o que antes encurtava esta lista e quebrava o teste à noite. Cada teste usa uma data
+// (a partir de amanhã) e todas ficam dentro da janela de reservas em qualquer hora do dia.
+const dias = Array.from({ length: DIAS_JANELA }, (_, i) => somarDias(dataLocal(agora), i));
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 12 });
 const banco: Banco = drizzle(pool, { schema });
 const criadas: string[] = [];
