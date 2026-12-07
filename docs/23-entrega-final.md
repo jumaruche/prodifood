@@ -32,6 +32,9 @@ Next.js 16 (App Router, React 19), TypeScript, Tailwind 4, Drizzle ORM e Postgre
 | Preview da Vercel, IA real | busca e proposta nos previews das duas branches; recargas sem novas chamadas (contagens de `ai_calls` idênticas) |
 | **Produção, sessão anônima, `https://prodifood.vercel.app`** | ver seção 4 |
 
+### 3.1 Atualização: demanda ampliada (06/12, noite)
+Depois do Incremento 5, a base de demanda passou de 58 para 186 sinais (128 novos, só dados, sem alteração de regra; detalhes e reversão em [docs/29](29-demanda-ampliada.md)). Nova contagem: **189 testes unitários** (11 arquivos) e **80 de integração** (6 arquivos) = **269**, executados no banco real (Neon) antes (58 sinais) e depois (186 sinais) da gravação, 80 de 80 nas duas vezes, e 80 de 80 em PGlite isolado nos estados 58, 186 e revertido. O `visita.int.ts` deixou de depender do horário do dia (antes falhava depois das 20:30). Em produção: painéis das 15 casas em sessão anônima nova, jornadas de cerâmica e MPB à mesa, Radar, busca por IA e reserva inteligente, sem falha.
+
 ## 4. Validação em produção (06/12, depois do deploy da `main`)
 | Item | Resultado |
 |---|---|
@@ -70,6 +73,8 @@ Capturas desta validação em [docs/evidencias-producao-incremento-5](evidencias
 - Evidência literal não prova sentido: a IA 1 pode citar um trecho real com interpretação errada (caso demo5); por isso o consumidor confirma os critérios.
 - O horário de saída não é recalculado com o atraso; o cálculo do preparo assume pratos em paralelo e não garante comida pronta; capacidade da cozinha por horário, em pratos.
 - Banco compartilhado por desenvolvimento, preview e produção; testes de integração gravam sessões próprias e as removem.
+- **Limitação conhecida (demanda ampliada):** a simulação sem banco dos testes unitários (`tests/dados/oportunidades-simuladas.ts`) aproxima a ocupação das vagas e difere do painel real em 2 das 38 combinações originais (Massas em `jequitiba` e Jazz em `pitanga`), com ou sem a demanda nova. O painel real é a referência oficial; as regras de negócio não foram alteradas para igualá-los (docs/29).
+- Testes de concorrência e bloqueios só têm valor no Neon: o PGlite isolado serializa tudo (docs/29).
 - Cota de crédito da IA é finita e compartilhada com quem avalia: ao atingir o teto, o sistema usa fallback e avisa.
 - Firewall da Vercel pode exibir verificação a quem faz muitas requisições automatizadas; navegadores comuns passam.
 - Sem teste com usuários reais nem em aparelho físico; sem push, sem integração real de pagamento, transporte ou iFood.

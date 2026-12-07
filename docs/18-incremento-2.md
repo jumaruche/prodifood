@@ -4,7 +4,7 @@
 ## Entregue
 - Consumidor: Início com atalhos e experiências; catálogo de experiências com filtros; detalhe, reserva, estado do grupo e cancelamento; registro de interesse e Meus interesses, com indicação de experiência compatível; modo viagem; Minhas reservas com experiências e mesas.
 - Restaurante: seletor de casa fictícia; painel com indicadores, mapa de ocupação, funil e radar de demanda; oportunidades; produtores compatíveis e rejeitados com a regra; proposta, simulador e publicação; experiências, participantes, simulação de outras reservas, fim de prazo e cancelamento; reservas recebidas.
-- Dados: 17 produtores e 58 sinais de demanda sintéticos; 8 experiências iniciais.
+- Dados: 17 produtores e 58 sinais de demanda sintéticos; 8 experiências iniciais. (Posição de 05/12; em 06/12 a demanda foi ampliada para 186 sinais, ver [docs/29](29-demanda-ampliada.md).)
 
 Todos os estados ficam no banco, compartilhados entre consumidor e restaurante da mesma sessão.
 
@@ -30,7 +30,7 @@ Todos os estados ficam no banco, compartilhados entre consumidor e restaurante d
 | Antes | `/api/saude` em produção | 200 |
 | Depois | `npm run db:migrate` | Aplicada; migrations de 2 para 3; 12 tabelas |
 | Depois | 6 tabelas anteriores | Estrutura e conteúdo idênticos (13 sessões, 13 consumidores, 15 restaurantes, 90 pratos, 4 horários, 4 reservas) |
-| Depois | `npm run db:seed` | 17 produtores e 58 sinais; tabelas anteriores idênticas |
+| Depois | `npm run db:seed` | 17 produtores e 58 sinais; tabelas anteriores idênticas (o `db:seed` segue carregando só estes 58; os 128 adicionais vêm de `db:seed-demanda`, docs/29) |
 | Depois | Testes de integração do Incremento 1 | 7 de 7 |
 | Depois | Produção publicada, no navegador | Reserva de mesa criada, vista pelo restaurante e cancelada; sem erro de página |
 

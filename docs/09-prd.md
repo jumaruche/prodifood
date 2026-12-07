@@ -37,7 +37,7 @@ Direção aprovada com ajustes; implementação ainda não autorizada.
 Aprovada para prototipação; a implementação depende da aprovação do Artifact (docs/17).
 - Pilares integrados: Descobrir, Planejar e Crescer. A reserva convencional tem destaque próprio na Início.
 - DIS-07: interesse pode ser registrado também quando há resultados que não atendem; incluir Meus interesses e indicação de experiência compatível, sem notificações reais. Seis categorias com atividades em vocabulário controlado.
-- Demanda: base sintética global somada aos registros da sessão, com contagens separadas.
+- Demanda: base sintética global somada aos registros da sessão, com contagens separadas. A base passou de 58 para 186 sinais em 06/12/2026, sem mudança de regra (docs/29).
 - GRO-01/02: janelas de manhã, tarde e noite sugeridas pela ocupação habitual sintética; capacidade validada durante toda a duração, sem comprometer reservas de mesa.
 - GRO-03: priorizar produtor que fornece materiais, com responsabilidade explícita.
 - GRO-04: no Incremento 2 a proposta é gerada por regras e modelo de texto, sem se apresentar como IA; o requisito de IA permanece no Incremento 3.
