@@ -99,18 +99,15 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
   if (!opcoes.some((o) => o.valor === atual))
     opcoes.unshift({ valor: atual, texto: `${diaDaData(data)} · ${hora(janela.inicio)} às ${hora(janela.fim)}` });
 
-  return (
-    <>
-      <Titulo
-        texto={`Proposta: ${proposta.titulo}`}
-        apoio={`${r.name} · ${produtor.name} · ${disponibilidade.livres} vagas livres na data durante toda a duração`}
-      />
-      <form className={`${cartao} flex flex-wrap items-end gap-3`}>
+  const seletor = (
+    <details className={`${cartao} group`}>
+      <summary className="cursor-pointer font-bold">Mudar data ou horário</summary>
+      <form className="mt-3 flex flex-wrap items-end gap-3">
         {["casa", "atividade", "produtor"].map((n) => (
           <input key={n} type="hidden" name={n} value={n === "casa" ? r.slug : um(n)} />
         ))}
         <label className={`${rotulo} min-w-64 flex-1`}>
-          Data e horário (janelas ociosas em que o produtor atende)
+          Datas e horários em que o produtor atende
           <select key={atual} name="quando" defaultValue={atual} className={campo}>
             {opcoes.map((o) => (
               <option key={o.valor} value={o.valor}>
@@ -123,6 +120,81 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
           Atualizar proposta
         </button>
       </form>
+    </details>
+  );
+
+  const textoDaProposta = (
+    <section className={`${cartao} flex flex-col gap-3`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-extrabold">O que será oferecido</h2>
+        {guardada ? (
+          <span className="rounded-full bg-[#efe5fb] px-3 py-1 text-xs font-bold text-[#5b2a91]">
+            ✨ Texto de IA · {nomeDoModelo(guardada.modelo)}
+          </span>
+        ) : (
+          <span className="rounded-full bg-[#e5eefb] px-3 py-1 text-xs font-bold text-[#1d4f91]">
+            Texto padrão, não é IA
+          </span>
+        )}
+      </div>
+      {aviso && (
+        <p
+          role="status"
+          className={`rounded-xl p-3 text-sm font-semibold ${aviso.tom === "ok" ? "bg-sucesso-fundo" : "bg-atencao-fundo text-atencao"}`}
+        >
+          {aviso.texto}
+        </p>
+      )}
+      <p className="text-sm">{proposta.descricao}</p>
+      <p className="text-sm text-secundario">
+        <strong className="text-texto">Incluso:</strong> {proposta.incluso}
+      </p>
+      {preparada && iaAtiva && (
+        <form action={gerarPropostaIA} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="casa" value={r.slug} />
+          <input type="hidden" name="atividade" value={demanda.atividade} />
+          <input type="hidden" name="produtor" value={produtor.slug} />
+          <input type="hidden" name="quando" value={atual} />
+          <BotaoEnvio className={`${botaoCompactoSecundario} cursor-pointer`} enviando="Gerando com IA…">
+            {guardada ? "Escrever outra versão com IA" : "Escrever com IA"}
+          </BotaoEnvio>
+          <span className="text-xs text-secundario">A IA só reescreve o texto. Valores, vagas e produtor não mudam.</span>
+        </form>
+      )}
+      {preparada && !iaAtiva && (
+        <p className="text-xs text-secundario">IA indisponível nesta configuração: o texto padrão segue disponível.</p>
+      )}
+      <details>
+        <summary className="cursor-pointer text-sm font-bold">Por que esta proposta</summary>
+        <div className="mt-2 flex flex-col gap-2 text-sm">
+          <p>{proposta.justificativa}</p>
+          <p className="text-secundario">{proposta.limitacoes.join(" ")}</p>
+          {proposta.rejeitados.length > 0 && (
+            <div>
+              <strong>Outros produtores avaliados</strong>
+              <ul className="text-secundario">
+                {proposta.rejeitados.map((x) => (
+                  <li key={x.produtor}>
+                    {x.produtor}: {x.motivo}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Link
+            href={`/parceiro/produtores?${new URLSearchParams({ casa: r.slug, atividade: demanda.atividade, data, janela: janela.inicio })}`}
+            className={`${botaoCompactoSecundario} w-fit`}
+          >
+            Comparar produtores
+          </Link>
+        </div>
+      </details>
+    </section>
+  );
+
+  return (
+    <>
+      <Titulo texto={`Proposta: ${proposta.titulo}`} apoio={`${r.name} com ${produtor.name}`} />
 
       {repetida && (
         <p role="status" className="rounded-xl bg-atencao-fundo p-4 text-sm font-semibold text-atencao">
@@ -134,97 +206,39 @@ export default async function Proposta({ searchParams }: { searchParams: Promise
         </p>
       )}
 
-      <section className={`${cartao} flex flex-col gap-3`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold">Proposta sugerida</h2>
-          {guardada ? (
-            <span className="rounded-full bg-[#efe5fb] px-3 py-1 text-xs font-bold text-[#5b2a91]">
-              ✨ Gerada por IA · {nomeDoModelo(guardada.modelo)} · revisão do restaurante
-            </span>
-          ) : (
-            <span className="rounded-full bg-[#e5eefb] px-3 py-1 text-xs font-bold text-[#1d4f91]">
-              Gerada por regras e modelo de texto, não é IA
-            </span>
-          )}
-        </div>
-        {aviso && (
-          <p
-            role="status"
-            className={`rounded-xl p-3 text-sm font-semibold ${aviso.tom === "ok" ? "bg-sucesso-fundo" : "bg-atencao-fundo text-atencao"}`}
-          >
-            {aviso.texto}
-          </p>
-        )}
-        {preparada && iaAtiva && (
-          <form action={gerarPropostaIA} className="flex flex-wrap items-center gap-3">
-            <input type="hidden" name="casa" value={r.slug} />
-            <input type="hidden" name="atividade" value={demanda.atividade} />
-            <input type="hidden" name="produtor" value={produtor.slug} />
-            <input type="hidden" name="quando" value={atual} />
-            <BotaoEnvio className={`${botaoCompactoSecundario} cursor-pointer`} enviando="Gerando com IA…">
-              {guardada ? "Gerar outra versão com IA" : "Gerar proposta com IA"}
-            </BotaoEnvio>
-            <span className="text-xs text-secundario">
-              A IA só escreve o texto com os dados desta página; cálculos, produtor, vagas e publicação continuam por regras.
-            </span>
-          </form>
-        )}
-        {preparada && !iaAtiva && (
-          <p className="text-xs text-secundario">IA indisponível nesta configuração: a proposta por regras segue disponível.</p>
-        )}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-xl bg-sucesso-fundo p-3 text-sm">
-            <strong className="block">Por que agora</strong>
-            {proposta.justificativa}
-          </div>
-          <div className="rounded-xl bg-atencao-fundo p-3 text-sm">
-            <strong className="block">Limitações</strong>
-            {proposta.limitacoes.join(" ")}
-          </div>
-          <div className="rounded-xl bg-rosa p-3 text-sm">
-            <strong className="block">Candidatos rejeitados</strong>
-            {proposta.rejeitados.length === 0 ? (
-              "Nenhum para esta atividade e horário."
-            ) : (
-              <ul>
-                {proposta.rejeitados.map((x) => (
-                  <li key={x.produtor}>
-                    {x.produtor}: {x.motivo}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-        <Link href={`/parceiro/produtores?${new URLSearchParams({ casa: r.slug, atividade: demanda.atividade, data, janela: janela.inicio })}`} className={`${botaoCompactoSecundario} w-fit`}>
-          Comparar produtores
-        </Link>
-      </section>
-
       {avaliacao.motivo === "regiao" || avaliacao.motivo === "disponibilidade" || produtoresOcupados.has(produtor.id) ? (
-        <p role="alert" className="rounded-xl bg-rosa p-4 text-sm font-semibold text-destaque-escuro">
-          {produtoresOcupados.has(produtor.id)
-            ? "Este produtor já tem evento neste horário. Escolha outra data ou outro produtor."
-            : "Este produtor não atende esta região ou horário. Escolha outra data ou outro produtor."}
-        </p>
+        <>
+          <p role="alert" className="rounded-xl bg-rosa p-4 text-sm font-semibold text-destaque-escuro">
+            {produtoresOcupados.has(produtor.id)
+              ? "Este produtor já tem evento neste horário. Escolha outra data ou outro produtor."
+              : "Este produtor não atende esta região ou horário. Escolha outra data ou outro produtor."}
+          </p>
+          {seletor}
+        </>
       ) : (
-        <Simulador
-          key={`${atual}|${produtor.slug}|${guardada?.id ?? "regras"}`}
-          casa={r.slug}
-          regiao={r.neighborhood}
-          atividade={demanda.atividade}
-          data={data}
-          janela={janela}
-          produtor={produtor}
-          produtorOcupado={false}
-          livres={disponibilidade.livres}
-          textos={{ titulo: proposta.titulo, descricao: proposta.descricao, incluso: proposta.incluso }}
-          apoioIa={guardada?.id}
-          entrada={entrada}
-          orcamentos={sinais.map((s) => s.orcamentoCents)}
-          chave={randomUUID()}
-          agora={agora.getTime()}
-        />
+        <>
+          <Simulador
+            key={`${atual}|${produtor.slug}|${guardada?.id ?? "regras"}`}
+            casa={r.slug}
+            regiao={r.neighborhood}
+            atividade={demanda.atividade}
+            data={data}
+            janela={janela}
+            produtor={produtor}
+            produtorOcupado={false}
+            livres={disponibilidade.livres}
+            textos={{ titulo: proposta.titulo, descricao: proposta.descricao, incluso: proposta.incluso }}
+            apoioIa={guardada?.id}
+            entrada={entrada}
+            orcamentos={sinais.map((s) => s.orcamentoCents)}
+            interessados={oportunidade.sugestao.interessesNaJanela}
+            chave={randomUUID()}
+            agora={agora.getTime()}
+          >
+            {textoDaProposta}
+          </Simulador>
+          {seletor}
+        </>
       )}
     </>
   );

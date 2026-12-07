@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { botaoCompacto, cartao, CartaoDeOportunidade, Indicador, MapaDeOcupacao, Titulo } from "@/components/parceiro/Blocos";
+import { botaoCompacto, cartao, CartaoDeOportunidade, MapaDeOcupacao, oportunidadesViaveis, Titulo } from "@/components/parceiro/Blocos";
 import { SeletorDeCasa } from "@/components/parceiro/Navegacao";
 import type { Parametros } from "@/domain/filtros";
 import { reais } from "@/domain/formatos";
@@ -22,14 +22,14 @@ export default async function Painel({ searchParams }: { searchParams: Promise<P
   const soComSimulacao = confirmadas.filter((e) => e.participantes - e.simulados < e.minimo).length;
   const iniciais = p.experiencias.filter((e) => e.origem === "catalog" && e.situacao !== "cancelled" && e.inicio > agora);
   const emCartaz = p.oportunidades.filter((o) => o.emCartaz.length > 0).length;
-  const viaveis = p.oportunidades.filter((o) => o.viabilidade === "viavel" || o.viabilidade === "apertada").length;
+  const viaveis = oportunidadesViaveis(p.oportunidades);
   const alertas = p.experiencias.filter((e) => e.alerta || (e.origem === "partner" && e.motivoDoCancelamento === "prazo"));
   const maior = demanda.atividades[0]?.interesses ?? 1;
 
   const origemDosInteresses = `${demanda.totais.base} sintéticos iniciais · ${demanda.totais.novos} ${demanda.totais.novos === 1 ? "registrado" : "registrados"} nesta sessão`;
   const funil = [
     ["Interesses na região", demanda.totais.interesses, origemDosInteresses],
-    ["Novas oportunidades viáveis", viaveis, `${emCartaz} ${emCartaz === 1 ? "atividade já está" : "atividades já estão"} em cartaz`],
+    ["Novas oportunidades viáveis", viaveis.length, `${emCartaz} ${emCartaz === 1 ? "atividade já está" : "atividades já estão"} em cartaz`],
     [
       "Experiências publicadas a partir da demanda",
       publicadas.length,
@@ -75,21 +75,6 @@ export default async function Painel({ searchParams }: { searchParams: Promise<P
           ))}
         </ul>
       )}
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Indicador
-          nome="Interesses na região"
-          valor={demanda.totais.interesses}
-          nota={origemDosInteresses}
-        />
-        <Indicador nome="Consumidores únicos" valor={demanda.totais.consumidores} nota="Quem registrou interesse na região" />
-        <Indicador nome="Participantes potenciais" valor={demanda.totais.potencial} nota="Soma dos grupos; interesse não é venda" />
-        <Indicador
-          nome="Lugares reservados pelo consumidor"
-          valor={lugares("consumer")}
-          nota={`À parte: ${lugares("simulation")} simulados para demonstração, que não são adesão`}
-        />
-      </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <section className={`${cartao} lg:col-span-3`}>
@@ -161,16 +146,16 @@ export default async function Painel({ searchParams }: { searchParams: Promise<P
         )}
       </section>
 
-      {p.oportunidades.length > 0 && (
+      {viaveis.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">Oportunidades em destaque</h2>
             <Link href={`/parceiro/oportunidades?casa=${r.slug}`} className={botaoCompacto}>
-              Ver todas ({p.oportunidades.length})
+              Ver todas ({viaveis.length})
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {p.oportunidades.slice(0, 3).map((o) => (
+            {viaveis.slice(0, 3).map((o) => (
               <CartaoDeOportunidade key={o.demanda.atividade} casa={r} o={o} />
             ))}
           </div>
